@@ -13,6 +13,7 @@ Infraestrutura de banco: pool de conexões, runner de migrations e a função de
 | `migrations/001_init.sql` | 7 tabelas (`families`, `users`, `categories`, `items`, `purchases`, `purchase_items`, `session`), índices, view `item_prices` e índice único parcial `purchases_one_open` |
 | `migrations/002_seed_categories.sql` | Função SQL `seed_family_categories(uuid)` com 11 categorias padrão. Idempotente |
 | `migrations/003_cart.sql` | Loja padrão “Mercado”, coluna `purchase_items.unit_price` com backfill (`price ÷ quantity`) e recriação da view `item_prices` usando o unitário novo |
+| `migrations/004_cart_units.sql` | Coluna `purchase_items.unit` com backfill de `items.unit` e check de unidades válidas: a unidade passa a ser por item da compra (M10) |
 | `seed-demo.js` | Cria a família de demonstração (`demo@lista.local` / `demo1234`) com itens, 2 compras finalizadas e 1 aberta; idempotente e com `--reset` |
 
 ## Comportamento
@@ -47,4 +48,5 @@ Infraestrutura de banco: pool de conexões, runner de migrations e a função de
 - Nunca usar `pool.query` dentro de `withTransaction`: usar o `client` recebido.
 - `gen_random_uuid()` é nativo no Postgres 13+ (ok no 16), sem extensão.
 - A view `item_prices` só considera compras `finished` com `price` preenchido.
+- `purchase_items.unit` é um retrato da unidade usada na compra; `items.unit` não muda por causa do carrinho.
 - O índice parcial `purchases_one_open` garante no máximo uma compra aberta por família; violação deve virar erro de conflito no service.

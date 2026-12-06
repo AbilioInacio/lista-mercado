@@ -2,6 +2,7 @@
 
 const db = require('../db/pool')
 const purchaseModel = require('../models/purchase.model')
+const itemModel = require('../models/item.model')
 const purchasesRepo = require('../repositories/purchases.repo')
 const purchaseItemsRepo = require('../repositories/purchase-items.repo')
 const itemsRepo = require('../repositories/items.repo')
@@ -241,6 +242,104 @@ async function saveCart(user, id, input = {}) {
 }
 
 /**
+ * Cria um item na lista da família e já o coloca no carrinho como “No carrinho”.
+ * `atalho=1` exige apenas o nome (defaults) e não apaga valores já informados.
+ * O preço só é gravado se vier preenchido no formulário.
+ */
+async function addItemToCart(user, id, input = {}) {
+  const familyId = familyIdOf(user)
+  const purchase = await loadOpenCart(user, id)
+  const quick = ['1', 'true', 'on', 'sim', 'yes'].includes(
+    String(input.atalho || '').toLowerCase()
+  )
+  const data = quick ? itemModel.validateQuickItem(input) : itemModel.validateItem(input)
+
+  if (data.categoryId) {
+    const category = await categoriesRepo.findById(data.categoryId, familyId)
+    if (!category) {
+      throw new ValidationError({
+        categoryId: 'Escolha uma categoria válida da sua família.'
+      })
+    }
+  }
+
+  const entry = purchaseModel.validateCartEntry({
+    bought: 'true',
+    quantity: data.quantity,
+    unit: data.unit,
+    unitPrice: input.price,
+    note: ''
+  })
+
+  return db.withTransaction(async (client) => {
+    const current = await purchasesRepo.findById(purchase.id, familyId, client)
+    if (!current) throw new NotFoundError('Carrinho não encontrado.')
+    if (current.status !== 'open') {
+      throw new ConflictError('Este carrinho já foi finalizado.')
+    }
+
+    const item = await itemsRepo.create(
+      {
+        familyId,
+        name: data.name,
+        categoryId: data.categoryId,
+        priority: data.priority,
+        quantity: data.quantity,
+        unit: data.unit,
+        notes: data.notes,
+        createdBy: user.id
+      },
+      client
+    )
+
+    const line = await purchaseItemsRepo.addItem(
+      {
+        purchaseId: current.id,
+        familyId,
+        itemId: item.id,
+        quantity: entry.quantity,
+        unit: entry.unit,
+        unitPrice: entry.unitPrice,
+        price: entry.price,
+        note: entry.note,
+        updatedBy: user.id
+      },
+      client
+    )
+
+    if (!line) {
+      throw new ConflictError('Não foi possível adicionar o item ao carrinho.')
+    }
+
+    const summary = await purchaseItemsRepo.summary(current.id, client)
+    return { item, line, purchase: current, summary }
+  })
+}
+
+/**
+ * Atalho da linha: salva o lote enviado e marca aquele item como “No carrinho”.
+ * Reaproveita `saveCart`, então os demais valores digitados também são salvos.
+ */
+async function markItemBought(user, purchaseId, itemId, body = {}) {
+  if (!isUuid(itemId)) {
+    throw new NotFoundError('Item não encontrado nesta compra.')
+  }
+
+  const ids = Array.isArray(body.itemId)
+    ? body.itemId.slice()
+    : body.itemId
+      ? [body.itemId]
+      : []
+  if (!ids.includes(itemId)) ids.push(itemId)
+
+  return saveCart(user, purchaseId, {
+    ...body,
+    itemId: ids,
+    [`bought_${itemId}`]: 'true'
+  })
+}
+
+/**
  * Salva o lote e finaliza na mesma transação. Só dá baixa nos itens
  * marcados como “No carrinho”.
  */
@@ -455,6 +554,8 @@ module.exports = {
   startPurchase,
   getPurchase,
   saveCart,
+  addItemToCart,
+  markItemBought,
   finishCart,
   updateStore,
   saveItemState,

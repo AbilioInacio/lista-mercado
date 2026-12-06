@@ -9,8 +9,8 @@ const purchaseModel = require('../models/purchase.model')
  */
 async function syncPending(purchaseId, familyId, client = db) {
   const { rowCount } = await client.query(
-    `INSERT INTO purchase_items (purchase_id, item_id, quantity)
-     SELECT $1, i.id, i.quantity
+    `INSERT INTO purchase_items (purchase_id, item_id, quantity, unit)
+     SELECT $1, i.id, i.quantity, i.unit
      FROM items i
      WHERE i.family_id = $2 AND i.status = 'pending'
      ON CONFLICT (purchase_id, item_id) DO NOTHING`,
@@ -23,7 +23,7 @@ async function listByPurchase(purchaseId, familyId, filters = {}, client = db) {
   const { rows } = await client.query(
     `SELECT pi.id, pi.purchase_id, pi.item_id, pi.bought,
             pi.quantity::text AS quantity, pi.price::text AS price,
-            pi.unit_price::text AS unit_price, pi.note,
+            pi.unit_price::text AS unit_price, pi.unit AS purchase_unit, pi.note,
             pi.updated_by, pi.updated_at,
             i.name, i.priority, i.unit, i.category_id, i.notes AS item_notes,
             c.name AS category_name, c.position AS category_position,
@@ -95,7 +95,7 @@ async function updateState(
   purchaseId,
   familyId,
   itemId,
-  { bought, quantity, price, note, updatedBy },
+  { bought, quantity, price, note, updatedBy, unit },
   client = db
 ) {
   const { rows } = await client.query(
@@ -107,6 +107,7 @@ async function updateState(
            WHEN $6::numeric IS NULL THEN NULL
            ELSE round($6::numeric / NULLIF($5::numeric, 0), 2)
          END,
+         unit = coalesce($9::text, pi.unit),
          note = $7,
          updated_by = $8,
          updated_at = now()
@@ -118,9 +119,9 @@ async function updateState(
        AND pi.item_id = $3
      RETURNING pi.id, pi.purchase_id, pi.item_id, pi.bought,
                pi.quantity::text AS quantity, pi.price::text AS price,
-               pi.unit_price::text AS unit_price, pi.note,
+               pi.unit_price::text AS unit_price, pi.unit AS purchase_unit, pi.note,
                pi.updated_by, pi.updated_at`,
-    [purchaseId, familyId, itemId, bought, quantity, price, note, updatedBy]
+    [purchaseId, familyId, itemId, bought, quantity, price, note, updatedBy, unit || null]
   )
   return purchaseModel.fromItemRow(rows[0])
 }
@@ -140,6 +141,7 @@ async function updateBatch(purchaseId, familyId, entries, updatedBy, client = db
            quantity = $5,
            price = $6,
            unit_price = $7,
+           unit = $10,
            note = $8,
            updated_by = $9,
            updated_at = now()
@@ -158,7 +160,8 @@ async function updateBatch(purchaseId, familyId, entries, updatedBy, client = db
         entry.price,
         entry.unitPrice,
         entry.note,
-        updatedBy
+        updatedBy,
+        entry.unit
       ]
     )
 
@@ -167,6 +170,38 @@ async function updateBatch(purchaseId, familyId, entries, updatedBy, client = db
   }
 
   return { updated, missing }
+}
+
+/**
+ * Coloca um item recém-criado no carrinho como “No carrinho”.
+ * Se a linha já existir (sync), apenas atualiza os valores.
+ */
+async function addItem(
+  { purchaseId, familyId, itemId, quantity, unit, unitPrice, price, note, updatedBy },
+  client = db
+) {
+  const { rows } = await client.query(
+    `INSERT INTO purchase_items
+       (purchase_id, item_id, bought, quantity, unit, unit_price, price, note, updated_by)
+     SELECT p.id, $2, TRUE, $3, $4, $5, $6, $7, $8
+     FROM purchases p
+     WHERE p.id = $1 AND p.family_id = $9 AND p.status = 'open'
+     ON CONFLICT (purchase_id, item_id) DO UPDATE
+       SET bought = TRUE,
+           quantity = EXCLUDED.quantity,
+           unit = EXCLUDED.unit,
+           unit_price = EXCLUDED.unit_price,
+           price = EXCLUDED.price,
+           note = EXCLUDED.note,
+           updated_by = EXCLUDED.updated_by,
+           updated_at = now()
+     RETURNING id, purchase_id, item_id, bought,
+               quantity::text AS quantity, price::text AS price,
+               unit_price::text AS unit_price, unit AS purchase_unit, note,
+               updated_by, updated_at`,
+    [purchaseId, itemId, quantity, unit, unitPrice, price, note, updatedBy, familyId]
+  )
+  return purchaseModel.fromItemRow(rows[0])
 }
 
 /**
@@ -197,5 +232,6 @@ module.exports = {
   summary,
   updateState,
   updateBatch,
+  addItem,
   markBoughtItems
 }

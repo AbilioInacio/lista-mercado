@@ -2,7 +2,7 @@
 
 const { ValidationError } = require('./errors')
 const itemModel = require('./item.model')
-const { PURCHASE_LIMITS, isUuid } = require('./constants')
+const { PURCHASE_LIMITS, isUuid, UNIT_VALUES } = require('./constants')
 
 const DEFAULT_STORE_NAME = 'Mercado'
 
@@ -19,6 +19,20 @@ function normalizeStoreName(value) {
 function normalizeNotes(value) {
   const notes = String(value || '').trim()
   return notes.length > 0 ? notes : null
+}
+
+/**
+ * Aceita apenas caminho interno para redirecionamentos (“Salvar e sair”).
+ * Bloqueia `//host`, `http:`, barras invertidas e quebras de linha.
+ */
+function safeNextPath(value) {
+  const raw = String(value === undefined || value === null ? '' : value).trim()
+
+  if (!raw.startsWith('/')) return null
+  if (raw.startsWith('//')) return null
+  if (raw.includes('\\') || /[\r\n]/.test(raw)) return null
+
+  return raw
 }
 
 /**
@@ -195,6 +209,11 @@ function validateCartEntry(input = {}) {
     errors.note = `A observação deve ter no máximo ${PURCHASE_LIMITS.notesMax} caracteres.`
   }
 
+  const unit = String(input.unit || '').trim() || 'un'
+  if (!UNIT_VALUES.includes(unit)) {
+    errors.unit = 'Escolha uma unidade válida.'
+  }
+
   if (Object.keys(errors).length > 0) throw new ValidationError(errors)
 
   const totalCents =
@@ -203,6 +222,7 @@ function validateCartEntry(input = {}) {
   return {
     bought,
     quantity,
+    unit,
     unitPrice,
     unitPriceCents: moneyToCents(unitPrice),
     lineTotalCents: totalCents,
@@ -237,6 +257,7 @@ function entriesFromCartBody(body = {}) {
       body[`quantity_${itemId}`] === undefined ? '' : String(body[`quantity_${itemId}`]),
     unitPrice:
       body[`unitPrice_${itemId}`] === undefined ? '' : String(body[`unitPrice_${itemId}`]),
+    unit: body[`unit_${itemId}`] === undefined ? '' : String(body[`unit_${itemId}`]),
     note: body[`note_${itemId}`] === undefined ? '' : String(body[`note_${itemId}`])
   }))
 }
@@ -255,6 +276,7 @@ function cartValuesFromBody(body = {}) {
         body[`quantity_${itemId}`] === undefined ? '' : String(body[`quantity_${itemId}`]),
       unitPrice:
         body[`unitPrice_${itemId}`] === undefined ? '' : String(body[`unitPrice_${itemId}`]),
+      unit: body[`unit_${itemId}`] === undefined ? '' : String(body[`unit_${itemId}`]),
       note: body[`note_${itemId}`] === undefined ? '' : String(body[`note_${itemId}`])
     }
   }
@@ -293,7 +315,7 @@ function fromItemRow(row) {
     name: row.name,
     priority: row.priority,
     priorityLabel: row.priority === 1 ? 'Alta' : row.priority === 3 ? 'Baixa' : 'Média',
-    unit: row.unit,
+    unit: row.purchase_unit || row.unit,
     categoryId: row.category_id,
     categoryName: row.category_name || null,
     categoryPosition: row.category_position,
@@ -377,6 +399,7 @@ module.exports = {
   DEFAULT_STORE_NAME,
   normalizeStoreName,
   normalizeNotes,
+  safeNextPath,
   parsePrice,
   formatPrice,
   moneyToCents,

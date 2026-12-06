@@ -30,6 +30,8 @@
 | M7   | Ajustes de navegação e lista                 | ✅     |
 | M8   | Meu carrinho (modo mercado)                  | ✅     |
 | M9   | Comparação de produtos                       | ✅     |
+| M10  | Carrinho rápido e compacto                   | ✅     |
+| M11  | Preços vistos, mercados e embalagem          | ⬜     |
 
 ## Tarefas detalhadas (M8+)
 
@@ -103,6 +105,20 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M9-5  | M9    | Testes, validação, documentação e commit                                 | Agente      | ✅     | 2026-12-06    |
 | GIT-1 | GIT   | `git init`, `.gitattributes`, identidade local e commits iniciais         | Agente      | ✅     | 2026-12-06    |
 | GIT-2 | GIT   | Conectar remote do GitHub e `push -u origin main`                         | Agente      | ✅     | 2026-12-06    |
+| M10-1 | M10   | Migration 004: unidade por item da compra e backfill                      | Agente      | ✅     | 2026-12-06    |
+| M10-2 | M10   | Modelo, serviço e rotas: adicionar item, atalho ✓ e unidade no lote       | Agente      | ✅     | 2026-12-06    |
+| M10-3 | M10   | Views: filtros retráteis, novo produto, linha compacta e stepper          | Agente      | ✅     | 2026-12-06    |
+| M10-4 | M10   | CSS compacto e responsivo                                                 | Agente      | ✅     | 2026-12-06    |
+| M10-5 | M10   | JS: stepper, chips com foco e guarda de saída                             | Agente      | ✅     | 2026-12-06    |
+| M10-6 | M10   | Testes, validação, documentação e commit                                  | Agente      | ✅     | 2026-12-06    |
+| M11-1 | M11   | Migration 005: mercados, marca/embalagem, observações e view unificada    | Agente      | ⬜     | —             |
+| M11-2 | M11   | Modelos de marca, embalagem e observação de preço                         | Agente      | ⬜     | —             |
+| M11-3 | M11   | Repositórios de mercados, observações, histórico e sugestões              | Agente      | ⬜     | —             |
+| M11-4 | M11   | Serviços/rotas: item com preço, registrar preço e sugestões               | Agente      | ⬜     | —             |
+| M11-5 | M11   | Views: campos de marca/embalagem e formulário de preço                    | Agente      | ⬜     | —             |
+| M11-6 | M11   | JS: autocomplete e revelação do mercado                                   | Agente      | ⬜     | —             |
+| M11-7 | M11   | Comparação usando o conteúdo da embalagem                                 | Agente      | ⬜     | —             |
+| M11-8 | M11   | Testes, validação, documentação e commit                                  | Agente      | ⬜     | —             |
 
 > Ordem executada: M4 → M5 → GIT-2 → **M6** (redesign). O M6 começou após o push do M5 e usa apenas a skill local em `skills/frontend-mobile-first/` (sem skill global e sem dependência de runtime), com a paleta contextual em variáveis `:root`.
 >
@@ -148,3 +164,5 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | 2026-12-06 | DOC-3: estratégia de arquivos formalizada no `AGENTS.md` (seção 10) |
 | 2026-12-06 | M8 concluído (carrinho em lote, preço unitário, total previsto, filtros e rodapé fixo) |
 | 2026-12-06 | M9 concluído (comparador de embalagens, rendimento, melhor loja e integração no carrinho) |
+| 2026-12-06 | M10 e M11 planejados e registrados em `.devSpecs/tasks/`; M10 em andamento |
+| 2026-12-06 | M10 concluído (filtros retráteis, novo produto no carrinho, ✓, chips, setinhas, unidade por compra e guarda de saída) |

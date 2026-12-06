@@ -13,7 +13,7 @@ Camada HTTP: define rotas, lê entrada, valida o mínimo, chama um service e res
 | `family.routes.js` | `GET /familia`, `POST /familia/renomear`, `POST /familia/codigo`, `GET/POST /familia/entrar` |
 | `items.routes.js` | `GET /` (lista), `POST /itens`, `GET /itens/:id/precos`, `GET/POST /itens/:id/editar`, `POST /itens/:id/reativar`, `POST /itens/:id/remover` |
 | `categories.routes.js` | `GET /categorias`, `POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` |
-| `purchases.routes.js` | `GET/POST /carrinho`, `POST /carrinho/:id/loja`, `POST /carrinho/:id/salvar`, `POST /carrinho/:id/finalizar`, `POST /carrinho/:id/cancelar`; `GET /compras/nova` e `GET /compras/:id` redirecionam para `/carrinho`; `POST /compras/:id/itens/:itemId` fica por compatibilidade com o checklist antigo |
+| `purchases.routes.js` | `GET/POST /carrinho`, `POST /carrinho/:id/loja`, `POST /carrinho/:id/itens` (novo produto; `atalho=1` = só adicionar), `POST /carrinho/:id/pegar/:itemId` (✓), `POST /carrinho/:id/salvar` (aceita `next` interno), `POST /carrinho/:id/finalizar`, `POST /carrinho/:id/cancelar`; `GET /compras/nova` e `GET /compras/:id` redirecionam para `/carrinho`; `POST /compras/:id/itens/:itemId` fica por compatibilidade com o checklist antigo |
 | `comparison.routes.js` | `GET/POST /comparar` — formulário (opcionalmente pré-preenchido por `?item=`) e resultado temporário; validação re-renderiza com os valores digitados |
 | `history.routes.js` | `GET /historico` (compras finalizadas) e `GET /historico/:id` (detalhe; aberta/inexistente/de outra família → 404) |
 | `theme.routes.js` | `POST /tema` — grava `auto|light|dark` na sessão e redireciona para um caminho interno seguro (rejeita `//` e `\`) |
@@ -43,6 +43,8 @@ router.post('/familia/renomear', async (req, res, next) => {
 - `ConflictError` em compra/carrinho (já aberto/finalizado) vira flash + redirect, nunca página de erro.
 - O carrinho re-renderiza erros por item (`err.itemErrors`) e valores digitados (`cartValuesFromBody`), preservando os filtros da query.
 - O formulário em lote usa `formaction` para salvar/finalizar sem aninhar forms; cancelar e trocar loja são formulários separados.
+- O bloco “Adicionar produto” do carrinho é um form separado (nunca dentro do lote); em erro, re-renderiza com `addItemErrors`/`addItemValues`, e o erro de `unitPrice` vira `price`.
+- “Salvar e sair” envia `next` no body; a rota só redireciona se `safeNextPath` aceitar (caminho interno).
 - `/comparar` é somente leitura do ponto de vista de dados: POST calcula e renderiza, sem redirect; erro de validação re-renderiza com `offerErrors` por linha.
 
 ## Depende de / é usado por

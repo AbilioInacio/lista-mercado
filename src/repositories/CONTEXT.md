@@ -13,7 +13,7 @@
 | `categories.repo.js` | `listByFamily` (com contagem de itens pendentes), `findById`, `findByName`, `create`, `updateName`, `countItems`, `remove` |
 | `items.repo.js` | `listPending` (joins com categoria/autor e filtros opcionais), `listAuthors`, `findById`, `create`, `update`, `remove`, `reactivate` (bought → pending, limpa `bought_at`, preserva id e histórico), `countPending` |
 | `purchases.repo.js` | `create`, `findById`, `findOpenByFamily`, `updateStore` (loja do carrinho aberto), `finish`, `remove` — compra sempre filtrada por `family_id` |
-| `purchase-items.repo.js` | `syncPending` (copia itens pendentes), `listByPurchase` (escopo por família, filtros de categoria/prioridade/autor/busca/situação e `LATERAL` com o último preço), `summary` (contagens + total gasto + total previsto), `updateState`, `updateBatch` (lote transacional), `markBoughtItems` (baixa nos comprados) |
+| `purchase-items.repo.js` | `syncPending` (copia itens pendentes com a unidade do item), `listByPurchase` (escopo por família, filtros de categoria/prioridade/autor/busca/situação, unidade da compra e `LATERAL` com o último preço), `summary` (contagens + total gasto + total previsto), `updateState`, `updateBatch` (lote transacional com `unit`), `addItem` (insere/atualiza um item recém-criado já como “No carrinho”) e `markBoughtItems` (baixa nos comprados) |
 | `reports.repo.js` | `listFinished` — compras finalizadas da família com contagens e total gasto (só itens comprados); `findFinishedById` — compra finalizada da família (aberta/inexistente/de outra família → `null`); `listPricesByItem` — preços do item pela view `item_prices`, mais recentes primeiro; `listBestPricesByStore` — menor unitário pago por loja, do menor para o maior |
 
 ## Contrato
@@ -55,5 +55,6 @@ async function create(data, client = db) { ... }
 - `price`, `unit_price` e `quantity` saem do banco com `::text` para não virarem `Number` no driver.
 - `listByPurchase` exige `family_id` e faz `JOIN purchases`; o último preço vem da view `item_prices` com `ORDER BY finished_at DESC, purchase_id DESC LIMIT 1`.
 - `updateBatch` roda um `UPDATE` por item dentro da transação; se um `itemId` não pertencer ao carrinho, devolve em `missing` para o service virar 404/409.
+- `updateBatch` grava também `unit` (`$10`); `addItem` usa `INSERT ... SELECT` com `ON CONFLICT` para não duplicar a linha e devolve `null` se a compra não estiver aberta.
 - `summary` calcula `selected_count` e `estimated_total` com os itens `bought IS TRUE`; `total_spent` continua existindo para o histórico.
 - `listBestPricesByStore` usa `DISTINCT ON (store_name)` para pegar o menor unitário de cada loja e depois ordena globalmente; só considera `bought IS TRUE` em compras finalizadas.

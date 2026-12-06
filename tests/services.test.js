@@ -312,6 +312,77 @@ test('fluxos críticos de auth, itens, compra, histórico e preços', async (t) 
       assert.equal((await purchaseService.getCart(ana, {})).purchase, null)
     })
 
+    await t.test('carrinho rápido: novo item, atalho, unidade e ✓', async () => {
+      const cart = await purchaseService.startCart(ana, {
+        storeName: 'Mercado Rápido',
+        notes: ''
+      })
+
+      const added = await purchaseService.addItemToCart(ana, cart.id, {
+        name: 'Peito de frango',
+        quantity: '2',
+        unit: 'kg',
+        priority: '2',
+        price: '19,90'
+      })
+
+      assert.equal(added.item.name, 'Peito de frango')
+      assert.equal(added.item.status, 'pending')
+      assert.equal(added.line.cartSituationLabel, 'No carrinho')
+      assert.equal(added.line.unit, 'kg')
+      assert.equal(added.line.unitPriceText, '19,90')
+      assert.equal(added.line.priceText, '39,80')
+
+      // O item criado no carrinho também entra na lista da família.
+      const listItem = await itemService.getItem(ana, added.item.id)
+      assert.equal(listItem.quantityText, '2')
+      assert.equal(listItem.unit, 'kg')
+
+      // Atalho: só o nome, sem preço, entra como “No carrinho”.
+      const quick = await purchaseService.addItemToCart(ana, cart.id, {
+        name: 'Café',
+        atalho: '1'
+      })
+      assert.equal(quick.item.quantityText, '1')
+      assert.equal(quick.line.unit, 'un')
+      assert.equal(quick.line.unitPriceText, null)
+
+      // Troca de unidade na compra não altera o item da lista.
+      await purchaseService.saveCart(ana, cart.id, {
+        itemId: quick.item.id,
+        [`bought_${quick.item.id}`]: 'true',
+        [`quantity_${quick.item.id}`]: '3',
+        [`unit_${quick.item.id}`]: 'pct',
+        [`unitPrice_${quick.item.id}`]: '2,50'
+      })
+
+      const afterSave = await purchaseService.getCart(ana, {})
+      const quickLine = afterSave.items.find((item) => item.itemId === quick.item.id)
+      assert.equal(quickLine.unit, 'pct')
+      assert.equal(quickLine.priceText, '7,50')
+      assert.equal((await itemService.getItem(ana, quick.item.id)).unit, 'un')
+
+      // ✓ marca o item e preserva os demais valores do lote.
+      const marked = await purchaseService.markItemBought(ana, cart.id, added.item.id, {
+        itemId: [added.item.id, quick.item.id],
+        [`bought_${added.item.id}`]: '',
+        [`quantity_${added.item.id}`]: '2',
+        [`unit_${added.item.id}`]: 'kg',
+        [`unitPrice_${added.item.id}`]: '19,90',
+        [`bought_${quick.item.id}`]: 'true',
+        [`quantity_${quick.item.id}`]: '3',
+        [`unit_${quick.item.id}`]: 'pct',
+        [`unitPrice_${quick.item.id}`]: '2,50'
+      })
+      assert.equal(marked.savedCount, 2)
+
+      const afterMark = await purchaseService.getCart(ana, {})
+      const markedLine = afterMark.items.find((item) => item.itemId === added.item.id)
+      assert.equal(markedLine.cartSituationLabel, 'No carrinho')
+
+      await purchaseService.cancelCart(ana, cart.id)
+    })
+
     await t.test('comparação avulsa, histórico por loja e escopo', async () => {
       const local = comparisonService.compare({
         name: ['Pacote 1 kg', 'Pacote 500 g'],

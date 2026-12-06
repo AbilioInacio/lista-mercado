@@ -10,32 +10,30 @@
 | ID | — |
 | Nome | Nenhuma tarefa em andamento |
 | Arquivo | — |
-| Status | ✅ Fila concluída |
-| Progresso | M8 e M9 concluídos |
+| Status | ✅ M10 concluída |
+| Progresso | M10 6/6; M11 aguardando início |
 | Subtarefa atual | — |
 | Bloqueios | Nenhum |
-| Próximo passo | Aguardar a próxima fase planejada |
+| Próximo passo | Iniciar M11-1 (migration 005) quando aprovado |
 
 ## Checklist rápido
 
-- [x] M8-1 — Migration 003, backfill e view de preços
-- [x] M8-2 — Modelo: preço unitário, total da linha e preço anterior
-- [x] M8-3 — Repositório: lista com último preço, salvamento em lote e resumo
-- [x] M8-4 — Service e rotas `/carrinho`
-- [x] M8-5 — Views: lista compacta expansível, início e navegação
-- [x] M8-6 — CSS/JS, testes, validação, documentação e commit
-- [x] M9-1 — Modelo de comparação
-- [x] M9-2 — Serviço e consultas de histórico
-- [x] M9-3 — Rota e view `/comparar`
-- [x] M9-4 — Integração no carrinho e na página de preços
-- [x] M9-5 — Testes, validação, documentação e commit
+- [x] M10-1 — Migration 004 e unidade por compra
+- [x] M10-2 — Modelo, serviço e rotas
+- [x] M10-3 — Views
+- [x] M10-4 — CSS
+- [x] M10-5 — JS progressivo
+- [x] M10-6 — Testes, validação, docs e commit
+- [ ] M11-1 — Migration 005: mercados, marca/embalagem e observações
+- [x] M8-1 … M8-6 — Meu carrinho
+- [x] M9-1 … M9-5 — Comparação
 
 ## Fila
 
 | Ordem | ID | Tarefa | Arquivo | Status |
 | --- | --- | --- | --- | --- |
-| 1 | M8 | Meu carrinho | [tasks/M8-meu-carrinho.md](tasks/M8-meu-carrinho.md) | ✅ Concluído |
-| 2 | M9 | Comparação de produtos | [tasks/M9-comparacao.md](tasks/M9-comparacao.md) | ✅ Concluído |
+| 1 | M10 | Carrinho rápido e compacto | [tasks/M10-carrinho-rapido.md](tasks/M10-carrinho-rapido.md) | ✅ Concluído |
+| 2 | M11 | Preços vistos, mercados, marca e embalagem | [tasks/M11-precos-e-embalagem.md](tasks/M11-precos-e-embalagem.md) | ⬜ Pendente |
 
 ## Observações
 

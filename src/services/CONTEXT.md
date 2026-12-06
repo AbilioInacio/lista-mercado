@@ -12,7 +12,7 @@ Regras de negócio. Orquestram models e repositories, sem conhecer HTTP (`req`/`
 | `family.service.js` | `generateInviteCode`, `createFamily`, `getOverview`, `renameFamily`, `rotateInviteCode`, `getJoinContext`, `joinByCode` |
 | `category.service.js` | `listCategories`, `createCategory`, `renameCategory`, `removeCategory` (nome único por família, remoção preserva itens) |
 | `item.service.js` | `getBoard` (lista + grupos + filtros), `getItem`, `getItemForm`, `createItem`, `updateItem`, `removeItem`, `reactivateItem` (volta item comprado para a lista sem perder histórico; já pendente → `changed: false`), helpers de valores de formulário |
-| `purchase.service.js` | `getStartContext`, `getOpenSummary`, `getCart` (carrinho aberto ou tela de início, filtros e último preço), `startCart`, `saveCart` (lote transacional), `finishCart` (salva e finaliza na mesma transação), `updateStore`, `cancelCart`, além dos fluxos antigos `startPurchase`, `getPurchase`, `saveItemState`, `finishPurchase` e `cancelPurchase` |
+| `purchase.service.js` | `getStartContext`, `getOpenSummary`, `getCart` (carrinho aberto ou tela de início, filtros e último preço), `startCart`, `saveCart` (lote transacional), `addItemToCart` (cria item na lista e já o coloca no carrinho, com atalho “só adicionar”), `markItemBought` (✓ salva o lote e marca o item), `finishCart` (salva e finaliza na mesma transação), `updateStore`, `cancelCart`, além dos fluxos antigos `startPurchase`, `getPurchase`, `saveItemState`, `finishPurchase` e `cancelPurchase` |
 | `history.service.js` | `listPurchases` (compras finalizadas da família) e `getPurchase` (detalhe: itens, grupos por categoria e resumo; só compras `finished`) |
 | `price.service.js` | `getItemPrices` (item escopado pela família, preços pagos/vistos, melhor loja, resumo e sparkline) e `buildSparkline` (pontos SVG em memória) |
 | `comparison.service.js` | `getComparisonContext` (formulário vazio ou pré-preenchido por item/histórico/carrinho) e `compare` (monta as ofertas e devolve o resultado sem salvar) |
@@ -43,6 +43,9 @@ Regras de negócio. Orquestram models e repositories, sem conhecer HTTP (`req`/`
 - O **preço unitário** vem do formulário; o total da linha e o total previsto são calculados em centavos pelo model. `purchase_items.price` continua sendo o total da linha.
 - O total previsto soma só `bought IS TRUE` (“No carrinho”); “Não peguei” e “A decidir” ficam fora.
 - O lote é validado antes da transação e é todo-ou-nada; erros são mapeados por `itemId` em `err.itemErrors`.
+- `addItemToCart` grava o item em `items` (lista) e a linha em `purchase_items` como “No carrinho” na mesma transação; com `atalho=1`, só o nome é obrigatório e o preço só entra se vier preenchido.
+- `markItemBought` reaproveita `saveCart` com `bought_<id>=true`; os demais valores do lote também são salvos.
+- A unidade alterada no carrinho vale só para aquela compra (`purchase_items.unit`); o item da lista mantém a dele.
 - `finishCart` salva o lote, finaliza e dá baixa nos itens “No carrinho” na mesma transação; cancelar apaga só a compra e mantém os itens pendentes.
 - **Comparação** é temporária: ofertas não são salvas, não há tabela nova e o formulário aceita de 2 a 6 linhas preenchidas.
 - `getComparisonContext` valida o item pela família e usa o último preço para pré-preencher; os parâmetros do link do carrinho (`name`, `quantity`, `unit`, `price`) têm prioridade sobre o histórico.

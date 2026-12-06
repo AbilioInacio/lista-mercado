@@ -4,16 +4,16 @@
 
 ## Resumo
 
-App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens), M3 (ida ao mercado), M4 (histórico e preços), M5 (polimento e PWA), **M6 (redesign mobile-first)**, M7 (navegação), **M8 (Meu carrinho)** e **M9 (comparação)** estão prontos e validados. O planejamento das fases fica em `.devSpecs/`.
+App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 a M9 prontos e validados, incluindo **M8 (Meu carrinho)** e **M9 (comparação)**; o **M10 (carrinho rápido e compacto)** acabou de ser concluído. O planejamento das fases fica em `.devSpecs/`.
 
 ## Estado atual
 
-- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7, M8 e M9.
-- **Fase atual:** nenhuma; a fila planejada em `.devSpecs/` está concluída.
+- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7, M8, M9 e M10.
+- **Fase atual:** nenhuma; a próxima é o **M11** (preços vistos, mercados, marca e embalagem), já planejado em `.devSpecs/tasks/M11-precos-e-embalagem.md`.
 - **Planejamento (DOC-2):** `.devSpecs/` com `status.md`, `history.md` e `tasks/`; `TAREFAS.md` virou índice das novas fases.
 - **Regras de planejamento (DOC-3):** todo novo planejamento de fase/feature vira um arquivo em `.devSpecs/tasks/` antes da implementação, com `status.md` e `history.md`; formalizado no `AGENTS.md` (seção 10).
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`.
-- **Banco:** 3 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
+- **Banco:** 4 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
 - **Lista (M2):** CRUD de itens e categorias, agrupamento por categoria, prioridade, autor, filtros e confirmação de remoção.
 - **Compra (M3):** iniciar com loja, checklist, comprado/não comprado/sem marcação, preço total opcional, total gasto, finalizar e cancelar.
@@ -34,6 +34,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Ajustes M7:** menu hambúrguer no mobile (links, tema e Sair), nav inline e tema no rodapé no desktop; tile novo de “Adicionar item”; filtros com selects próprios e cabeçalho.
 - **Git:** `main` sincronizada com `origin/main` no GitHub (`AbilioInacio/lista-mercado`); push do M7 feito.
 - **Acesso na LAN (M6-7):** o app abre por IP na rede com CSS e JS. A CSP do Helmet mantém `upgrade-insecure-requests` **só em produção**; em dev ele é removido para o navegador não tentar `https://` nos estáticos.
+- **Carrinho rápido (M10):** filtros retráteis, bloco “Adicionar produto” com o mesmo formulário da lista, atalho “Só adicionar”, ✓ de um toque, chips de quantidade/preço que abrem o campo, setinhas de quantidade por unidade, unidade editável por item da compra (migration 004) e diálogo “Salvar e sair / Sair sem salvar / Cancelar”.
 - **Carrinho (M8):** `/carrinho` é o modo mercado da compra aberta, com lista compacta em `<details>`, filtros (busca, categoria, prioridade, autor e situação), último preço, preço unitário, total da linha e total previsto. Loja padrão “Mercado”, salvamento em lote, finalizar/cancelar e JS progressivo para totais ao vivo. `/compras/nova` e `/compras/:id` redirecionam para `/carrinho`; o histórico mostra total e unitário.
 - **Comparação (M9):** `/comparar` compara de 2 a 6 ofertas por R$/kg, R$/L ou R$/un, com rendimento/custo de uso, melhor oferta e diferença percentual. Pré-preenche por `?item=<id>` ou pelo link do carrinho (que também sugere último e menor pago); o histórico mostra último pago, menor pago e melhor loja, e a página de preços ganhou “Comparar mercados” e “Comparar embalagens”. Nada é persistido.
 
@@ -296,15 +297,24 @@ M9 validado (2026-12-06):
 - melhores lojas do item vêm de preços pagos em compras finalizadas; a demo abriu `/comparar?item=...` já preenchido;
 - limitação: sem navegador redimensionável, 320 px/teclado foram validados por CSS/estrutura (tabela com overflow horizontal e linhas com alvos de 44 px).
 
+M10 validado (2026-12-06):
+
+- migration `004_cart_units.sql` aplicada: 21 linhas com `unit`, 21 iguais ao `items.unit`, 0 divergentes;
+- `npm test` **29/29** (modelos + integração), incluindo unidade no lote, `validateQuickItem`, `safeNextPath`, adicionar item pelo carrinho, atalho sem preço e ✓;
+- fluxo HTTP: “Só adicionar” respondeu 302 e o produto apareceu na lista (`/`) e no carrinho; item de teste removido do banco ao final;
+- navegador: linha compacta com chips e ✓, filtros recolhidos, painel com `− 12 +`, select de unidade e último preço dentro do painel;
+- setinha alterou 12 → 13 e atualizou o total; chip abriu o `<details>` e focou o campo; sair com alteração abriu o diálogo; “Cancelar” + reload descartou sem gravar;
+- console sem erros; a demo ficou intacta (nenhum salvamento feito na validação visual).
+
 ## Pendências / dúvidas abertas
 
 - Nenhuma bloqueante.
-- M5 concluído; M6 concluído e publicado; M6-7 corrigiu o acesso por IP na LAN.
-- M8 e M9 concluídos e commitados localmente; a fila planejada está vazia.
+- M10 concluído; M11 é a próxima fase e ainda não começou.
+- O push do M10 não foi feito (commit local); o push fica a critério do usuário.
 
 ## Próximo passo
 
-Nenhuma tarefa em andamento. O próximo planejamento deve virar um arquivo em `.devSpecs/tasks/` antes de codar (regra 10 do `AGENTS.md`).
+Começar o **M11** (`preços vistos, mercados, marca e embalagem`) pela **M11-1**: migration 005 com `stores`, `items.brand`/`is_package`/`package_quantity`/`package_unit`, `purchase_items` com snapshot da embalagem e `price_observations`.
 
 - Para evoluir: atualizar a tarefa em `.devSpecs/tasks/`, o `status.md` e o `history.md` a cada entrega.
 - A documentação viva (`CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`, `.devSpecs/`) deve ser atualizada a cada entrega.

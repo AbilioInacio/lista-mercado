@@ -31,7 +31,7 @@ Não há biblioteca de layout. Cada página segue:
 | `partials/item-card.ejs` | Item na lista: nome, prioridade, quantidade, autor, observação, preços, editar e remover |
 | `partials/price-sparkline.ejs` | Sparkline SVG do preço unitário (sem JavaScript): linha, pontos pagos/vistos, `role="img"` e legenda |
 | `partials/purchase-item.ejs` | Item do checklist antigo: situação em segmented control, quantidade, preço, observação em `<details>` e salvar |
-| `partials/cart-item.ejs` | Item compacto do carrinho: `<details>/<summary>` com nome, situação, quantidade, último preço e total da linha; ao abrir, situação, quantidade pega, preço unitário, observação e link de preços |
+| `partials/cart-item.ejs` | Item compacto do carrinho: `<details>/<summary>` com nome, selo de situação, chips de quantidade/preço, botão ✓ e chevron; ao abrir, situação, quantidade com setinhas, unidade, preço unitário, total, último preço, observação e links |
 | `auth/login.ejs` | Formulário de login (e-mail + senha) |
 | `auth/registro.ejs` | Formulário de registro (nome, e-mail, senha, confirmação) |
 | `family/index.ejs` | Nome editável, código de convite, rotação e lista de membros |
@@ -42,7 +42,7 @@ Não há biblioteca de layout. Cada página segue:
 | `comparison/index.ejs` | Comparador de 2 a 6 ofertas com descrição, quantidade/unidade, preço, rendimento e resultado em tabela acessível; contexto do item e melhor loja opcionais |
 | `categories/index.ejs` | Categorias com criação inline (aberta quando não há categorias), renomear e remover |
 | `purchases/start.ejs` | Início do carrinho (“Meu carrinho”): loja opcional com padrão “Mercado”; sem itens pendentes mostra aviso e ação para adicionar |
-| `purchases/cart.ejs` | Modo mercado: loja editável, filtros (busca/categoria/prioridade/autor/situação), lista compacta, salvar/finalizar em lote, cancelar e rodapé fixo com total previsto |
+| `purchases/cart.ejs` | Modo mercado: loja editável, bloco “Adicionar produto” (mesmo partial da lista), filtros retráteis, lista compacta, salvar/finalizar em lote, cancelar, rodapé fixo com total previsto e diálogo de saída |
 | `purchases/show.ejs` | Checklist antigo (M3), mantido para referência; não é mais renderizado pelas rotas |
 | `history/index.ejs` | Lista de compras finalizadas: loja, data, autor, contagens, total gasto e link para o detalhe |
 | `history/show.ejs` | Detalhe somente leitura: resumo, itens por categoria, situação, quantidade, total da linha, preço unitário, quem marcou e observações |
@@ -68,8 +68,11 @@ Não há biblioteca de layout. Cada página segue:
 - `item-fields.ejs` recebe `values`, `categories`, `units`, `priorities` e `errors`; não busca dados sozinho.
 - A confirmação de remoção vem do atributo `data-confirm` (ver `public/js/app.js`).
 - No checklist antigo, `purchase-item.ejs` recebe `item`, `purchaseId` e `checklistError`; o erro só se aplica ao item com o mesmo `itemId`.
-- `purchases/cart.ejs` recebe `groups`, `summary`, `filters`, `filterQuery`, `itemErrors`, `itemOverrides` e `storeErrors`; a view não agrupa nem calcula total.
-- `cart-item.ejs` usa nomes de campo com o `itemId` no final (`bought_<id>`, `quantity_<id>`, `unitPrice_<id>`, `note_<id>`), permitindo salvar o lote inteiro mesmo com `<details>` fechados.
+- `purchases/cart.ejs` recebe `groups`, `summary`, `filters`, `filterQuery`, `itemErrors`, `itemOverrides`, `storeErrors`, `addItemErrors` e `addItemValues`; a view não agrupa nem calcula total.
+- Os filtros do carrinho ficam em `<details class="cart-filters">`, abertos só quando há filtro ativo (`filters.active`).
+- `cart-item.ejs` usa nomes de campo com o `itemId` no final (`bought_<id>`, `quantity_<id>`, `unit_<id>`, `unitPrice_<id>`, `note_<id>`), permitindo salvar o lote inteiro mesmo com `<details>` fechados.
+- O botão ✓ usa `formaction` para `/carrinho/:id/pegar/:itemId`; o form do novo produto reutiliza `partials/item-fields.ejs` com `openForm` em caso de erro.
+- O diálogo `#cart-leave-dialog` é nativo (`<dialog>`), com botões `data-leave-save`, `data-leave-discard` e `data-leave-cancel`; o JS preenche `[data-cart-next]` antes de salvar.
 - O rodapé do carrinho é fixo no mobile (com `padding-bottom` no container) e estático no desktop.
 - `comparison/index.ejs` recebe `rows`, `offerErrors`, `formError`, `result`, `item`, `summary`, `storePrices` e `units`; as linhas 5 e 6 começam com `hidden` e o JS as revela.
 - O resultado da comparação é uma `<table>` com `<caption>` e `scope` de coluna/linha; a melhor oferta recebe `comparison-best` e o wrapper rola horizontalmente no mobile.

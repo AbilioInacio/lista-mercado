@@ -13,6 +13,7 @@
   const quantityValue = override ? override.quantity : item.quantityText
   const unitPriceValue = override ? override.unitPrice : item.unitPriceText || ''
   const noteValue = override ? override.note : item.note || ''
+  const unitValue = (override && override.unit) ? override.unit : item.unit
   const situationClass =
     boughtValue === 'true'
       ? 'situation-bought'
@@ -26,6 +27,10 @@
         ? 'Não peguei'
         : 'A decidir'
   const lineTotalText = item.priceText || '0,00'
+  const unitOptions =
+    locals.units && locals.units.length > 0
+      ? locals.units
+      : [{ value: item.unit, label: item.unit }]
 %>
 <li class="cart-item" id="item-<%= item.itemId %>">
   <details class="cart-details" <%= hasError ? 'open' : '' %>>
@@ -36,21 +41,38 @@
           <span class="situation-badge <%= situationClass %>" data-cart-badge>
             <%= situationLabel %>
           </span>
-          <span>
-            Qtd. <span data-cart-quantity-text><%= quantityValue %></span>
-            <%= item.unit %>
-          </span>
-          <% if (item.lastUnitPriceText) { %>
-          <span class="cart-last-price">
-            Último: R$ <%= item.lastUnitPriceText %>/<%= item.unit %>
-            (<%= item.lastPriceSituationLabel %> · <%= item.lastPriceStore %>
-            · <%= item.lastPriceAtText %>)
-          </span>
-          <% } %>
+          <button
+            type="button"
+            class="cart-chip"
+            data-cart-chip="quantity"
+            aria-label="Editar quantidade de <%= item.name %>"
+          >
+            <span data-cart-quantity-text><%= quantityValue %></span>
+            <span class="cart-chip-unit"><%= unitValue %></span>
+          </button>
+          <button
+            type="button"
+            class="cart-chip cart-chip-price"
+            data-cart-chip="price"
+            aria-label="Editar preço de <%= item.name %>"
+          >
+            <span data-line-total>R$ <%= lineTotalText %></span>
+          </button>
         </span>
       </span>
       <span class="cart-summary-side">
-        <span class="cart-line-total" data-line-total>R$ <%= lineTotalText %></span>
+        <button
+          type="submit"
+          class="cart-quick"
+          name="quickItem"
+          value="<%= item.itemId %>"
+          formaction="/carrinho/<%= item.purchaseId %>/pegar/<%= item.itemId %>"
+          data-cart-quick
+          aria-label="Marcar <%= item.name %> no carrinho"
+          title="Peguei"
+        >
+          ✓
+        </button>
         <span class="cart-chevron" aria-hidden="true"></span>
       </span>
     </summary>
@@ -95,45 +117,89 @@
       <p class="field-error"><%= fieldErrors.bought %></p>
       <% } %>
 
-      <div class="purchase-fields">
+      <div class="purchase-fields cart-fields">
         <div class="field">
           <label for="cart-quantity-<%= item.itemId %>">Quantidade pega</label>
-          <input
-            id="cart-quantity-<%= item.itemId %>"
-            name="quantity_<%= item.itemId %>"
-            type="text"
-            inputmode="decimal"
-            maxlength="9"
-            <%= hasError ? 'autofocus' : '' %>
-            data-cart-quantity
-            value="<%= quantityValue %>"
-          />
+          <div class="qty-stepper">
+            <button
+              type="button"
+              class="qty-stepper-button"
+              data-qty-step="-1"
+              data-qty-target="cart-quantity-<%= item.itemId %>"
+              data-qty-unit="<%= unitValue %>"
+              aria-label="Diminuir quantidade de <%= item.name %>"
+              hidden
+            >
+              −
+            </button>
+            <input
+              id="cart-quantity-<%= item.itemId %>"
+              name="quantity_<%= item.itemId %>"
+              type="text"
+              inputmode="decimal"
+              maxlength="9"
+              <%= hasError ? 'autofocus' : '' %>
+              data-cart-quantity
+              value="<%= quantityValue %>"
+            />
+            <button
+              type="button"
+              class="qty-stepper-button"
+              data-qty-step="1"
+              data-qty-target="cart-quantity-<%= item.itemId %>"
+              data-qty-unit="<%= unitValue %>"
+              aria-label="Aumentar quantidade de <%= item.name %>"
+              hidden
+            >
+              +
+            </button>
+          </div>
           <% if (fieldErrors.quantity) { %>
           <p class="field-error"><%= fieldErrors.quantity %></p>
           <% } %>
         </div>
 
         <div class="field">
-          <label for="cart-unit-price-<%= item.itemId %>">Preço unitário (R$)</label>
-          <input
-            id="cart-unit-price-<%= item.itemId %>"
-            name="unitPrice_<%= item.itemId %>"
-            type="text"
-            inputmode="decimal"
-            maxlength="9"
-            placeholder="0,00"
-            data-cart-unit-price
-            value="<%= unitPriceValue %>"
-          />
-          <% if (fieldErrors.unitPrice) { %>
-          <p class="field-error"><%= fieldErrors.unitPrice %></p>
+          <label for="cart-unit-<%= item.itemId %>">Unidade</label>
+          <select id="cart-unit-<%= item.itemId %>" name="unit_<%= item.itemId %>" data-cart-unit>
+            <% unitOptions.forEach((unit) => { %>
+            <option value="<%= unit.value %>" <%= unit.value === unitValue ? 'selected' : '' %>><%= unit.label %></option>
+            <% }) %>
+          </select>
+          <% if (fieldErrors.unit) { %>
+          <p class="field-error"><%= fieldErrors.unit %></p>
           <% } %>
         </div>
+      </div>
+
+      <div class="field">
+        <label for="cart-unit-price-<%= item.itemId %>">Preço unitário (R$)</label>
+        <input
+          id="cart-unit-price-<%= item.itemId %>"
+          name="unitPrice_<%= item.itemId %>"
+          type="text"
+          inputmode="decimal"
+          maxlength="9"
+          placeholder="0,00"
+          data-cart-unit-price
+          value="<%= unitPriceValue %>"
+        />
+        <% if (fieldErrors.unitPrice) { %>
+        <p class="field-error"><%= fieldErrors.unitPrice %></p>
+        <% } %>
       </div>
 
       <p class="cart-line-total-panel">
         Total da linha: <strong data-line-total>R$ <%= lineTotalText %></strong>
       </p>
+
+      <% if (item.lastUnitPriceText) { %>
+      <p class="cart-last-price muted small">
+        Último: R$ <%= item.lastUnitPriceText %>/<%= item.unit %>
+        (<%= item.lastPriceSituationLabel %> · <%= item.lastPriceStore %>
+        · <%= item.lastPriceAtText %>)
+      </p>
+      <% } %>
 
       <details class="purchase-note" <%= noteValue || fieldErrors.note ? 'open' : '' %>>
         <summary>Observação<%= noteValue ? ': ' + noteValue : ' (opcional)' %></summary>
@@ -162,7 +228,7 @@
         </a>
         <a
           class="link-muted"
-          href="/comparar?item=<%= item.itemId %>&name=<%= encodeURIComponent(item.name) %>&quantity=<%= encodeURIComponent(quantityValue) %>&unit=<%= encodeURIComponent(item.unit) %>&price=<%= encodeURIComponent(item.priceText || '') %>"
+          href="/comparar?item=<%= item.itemId %>&name=<%= encodeURIComponent(item.name) %>&quantity=<%= encodeURIComponent(quantityValue) %>&unit=<%= encodeURIComponent(unitValue) %>&price=<%= encodeURIComponent(item.priceText || '') %>"
           aria-label="Comparar ofertas de <%= item.name %>"
         >
           Comparar

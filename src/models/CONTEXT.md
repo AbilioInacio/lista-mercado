@@ -13,8 +13,8 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 | `user.model.js` | `normalizeName`, `normalizeEmail`, `validateRegistration`, `validateLogin`, `fromRow`, `toPublic`. `fromRow(row, { withSecret: true })` inclui `passwordHash` só para o login |
 | `family.model.js` | `normalizeFamilyName`, `normalizeInviteCode`, `isValidInviteCode`, `validateFamilyName`, `defaultFamilyName`, `fromRow` |
 | `category.model.js` | `normalizeName`, `validateCategoryName` (2–40 caracteres), `fromRow` (inclui `itemCount` quando a query trouxer `item_count`) |
-| `item.model.js` | `normalizeName`, `normalizeNotes`, `parseQuantity`, `parsePriority`, `canonicalQuantity`, `formatQuantity`, `validateItem`, `fromRow` |
-| `purchase.model.js` | `validateStart` (loja opcional com padrão “Mercado” + observação), `validateChecklistItem` (checklist antiga), `validateCartEntry` (situação, quantidade, preço unitário e observação), `parsePrice`/`formatPrice`, `moneyToCents`, `centsToDecimal`, `quantityToMilli`, `lineTotalCents`, `parseBought`, leitura de lote (`entriesFromCartBody`, `cartValuesFromBody`), conversores de compra, item (inclui último preço) e resumo (total previsto), formatadores de data e helpers de formulário |
+| `item.model.js` | `normalizeName`, `normalizeNotes`, `parseQuantity`, `parsePriority`, `canonicalQuantity`, `formatQuantity`, `validateItem`, `validateQuickItem` (atalho “só adicionar”: só o nome obrigatório, resto em defaults) e `fromRow` |
+| `purchase.model.js` | `validateStart` (loja opcional com padrão “Mercado” + observação), `validateChecklistItem` (checklist antiga), `validateCartEntry` (situação, quantidade, unidade, preço unitário e observação), `parsePrice`/`formatPrice`, `moneyToCents`, `centsToDecimal`, `quantityToMilli`, `lineTotalCents`, `parseBought`, `safeNextPath` (redirect interno do “Salvar e sair”), leitura de lote (`entriesFromCartBody`, `cartValuesFromBody`), conversores de compra, item (inclui último preço e unidade da compra) e resumo (total previsto), formatadores de data e helpers de formulário |
 | `report.model.js` | `fromHistoryRow` (nº de itens, contagens por situação e total gasto para a lista do histórico) |
 | `price.model.js` | `toCents` (dinheiro em string → centavos inteiros só para cálculo), `fromPriceRow` (linha da view `item_prices`: pago/visto, total, quantidade e unitário em texto) e `fromStorePriceRow` (melhor unitário por loja) |
 | `comparison.model.js` | Comparador temporário: grupos massa/volume/contagem, normalização para R$/kg, R$/L e R$/un, rendimento/custo de uso, melhor oferta, classificação e diferença percentual; leitura das até seis linhas do formulário |
@@ -40,6 +40,8 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 - No **carrinho**, o formulário informa o **preço unitário**; o total da linha (`price`) é calculado em centavos inteiros pela quantidade em milésimos e arredondado ao centavo.
 - No checklist antigo (M3), o formulário ainda envia o **total da linha**; o repositório deriva o unitário para manter a compatibilidade.
 - Situação no carrinho: `true` = “No carrinho”, `false` = “Não peguei”, vazio = “A decidir”; valor desconhecido é erro.
+- A **unidade** do item no carrinho é validada contra `UNITS` e viaja no lote (`unit_<id>`); a padrão é `un`.
+- `safeNextPath` só aceita caminho interno começando com `/` (bloqueia `//`, `\`, quebra de linha e URL absoluta).
 - O lote do carrinho é todo-ou-nada: se qualquer item falhar, o service devolve erros por `itemId` e nada é gravado.
 - **Comparação**: as ofertas precisam usar a mesma base (massa kg/g, volume L/ml ou contagem un/pct); misturar bases é erro claro.
 - Preço normalizado e custo de uso são calculados em centavos inteiros por kg, L ou un. Com rendimento, o custo de uso usa a quantidade de uso; sem rendimento, usa a própria embalagem.

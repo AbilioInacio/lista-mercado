@@ -33,7 +33,9 @@ function renderCartPage(req, res, context, extra = {}) {
     filterQuery: queryString(req, FILTER_KEYS),
     itemErrors: extra.itemErrors || {},
     itemOverrides: extra.itemOverrides || null,
-    storeErrors: extra.storeErrors || {}
+    storeErrors: extra.storeErrors || {},
+    addItemErrors: extra.addItemErrors || {},
+    addItemValues: extra.addItemValues || null
   })
 }
 
@@ -155,7 +157,8 @@ router.post('/carrinho/:id/salvar', async (req, res, next) => {
         ? '1 item salvo no carrinho.'
         : `${savedCount} itens salvos no carrinho.`
     )
-    return res.redirect(`/carrinho${queryString(req, FILTER_KEYS)}`)
+    const nextPath = purchaseModel.safeNextPath(req.body.next)
+    return res.redirect(nextPath || `/carrinho${queryString(req, FILTER_KEYS)}`)
   } catch (err) {
     if (err instanceof ValidationError) {
       try {
@@ -166,6 +169,96 @@ router.post('/carrinho/:id/salvar', async (req, res, next) => {
           status: err.status,
           itemErrors: err.itemErrors || {},
           itemOverrides: values
+        })
+      } catch (renderErr) {
+        return next(renderErr)
+      }
+    }
+
+    if (err instanceof ConflictError) {
+      req.flash('warning', err.message)
+      return res.redirect('/carrinho')
+    }
+
+    return next(err)
+  }
+})
+
+router.post('/carrinho/:id/itens', async (req, res, next) => {
+  const values = {
+    name: req.body.name || '',
+    categoryId: req.body.categoryId || '',
+    priority: req.body.priority || '',
+    quantity: req.body.quantity || '1',
+    unit: req.body.unit || 'un',
+    notes: req.body.notes || '',
+    price: req.body.price || ''
+  }
+
+  try {
+    const { item } = await purchaseService.addItemToCart(req.user, req.params.id, req.body)
+    req.flash('success', `"${item.name}" adicionado à lista e ao carrinho.`)
+    return res.redirect(`/carrinho${queryString(req, FILTER_KEYS)}`)
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      const fieldErrors = { ...(err.fieldErrors || {}) }
+      if (fieldErrors.unitPrice) {
+        fieldErrors.price = fieldErrors.unitPrice
+        delete fieldErrors.unitPrice
+      }
+
+      try {
+        const context = await purchaseService.getCart(req.user, req.query)
+        if (!context.purchase) return res.redirect('/carrinho')
+
+        return renderCartPage(req, res, context, {
+          status: err.status,
+          addItemErrors: fieldErrors,
+          addItemValues: values
+        })
+      } catch (renderErr) {
+        return next(renderErr)
+      }
+    }
+
+    if (err instanceof ConflictError) {
+      req.flash('warning', err.message)
+      return res.redirect('/carrinho')
+    }
+
+    return next(err)
+  }
+})
+
+/**
+ * “Peguei”: salva o lote e marca aquele item como “No carrinho”.
+ * Os demais valores digitados no formulário também são salvos.
+ */
+router.post('/carrinho/:id/pegar/:itemId', async (req, res, next) => {
+  try {
+    const { savedCount } = await purchaseService.markItemBought(
+      req.user,
+      req.params.id,
+      req.params.itemId,
+      req.body
+    )
+    req.flash(
+      'success',
+      savedCount === 1
+        ? '1 item salvo no carrinho.'
+        : `${savedCount} itens salvos no carrinho.`
+    )
+    return res.redirect(`/carrinho${queryString(req, FILTER_KEYS)}`)
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      try {
+        const context = await purchaseService.getCart(req.user, req.query)
+        if (!context.purchase) return res.redirect('/carrinho')
+
+        return renderCartPage(req, res, context, {
+          status: err.status,
+          itemErrors: err.itemErrors || {},
+          itemOverrides: purchaseModel.cartValuesFromBody(req.body)
         })
       } catch (renderErr) {
         return next(renderErr)

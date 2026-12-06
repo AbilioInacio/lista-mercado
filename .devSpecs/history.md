@@ -21,6 +21,25 @@
 
 ---
 
+## 2026-12-06 — M10 — Carrinho rápido e compacto
+
+- **Tipo:** feat
+- **O que mudou:**
+  - migration `004_cart_units.sql`: `purchase_items.unit` com backfill de `items.unit` e check das unidades válidas;
+  - cardápio de modelos: `validateCartEntry` aceita/valida unidade, `validateQuickItem` (só nome) e `safeNextPath` para redirect interno;
+  - repositório: `updateBatch` grava `unit`, `syncPending` copia a unidade e novo `addItem` insere/atualiza a linha do carrinho;
+  - serviço/rotas: `addItemToCart` (form completo e `atalho=1`), `markItemBought` (✓) e `POST /carrinho/:id/itens` / `POST /carrinho/:id/pegar/:itemId`;
+  - views: filtros em `<details>` (abrem quando ativos), bloco “Adicionar produto” com o partial da lista, linha compacta com chips, botão ✓, setinhas e select de unidade;
+  - JS: stepper por unidade, chips que abrem/focam, ✓ sem fechar o item e guarda de saída (`<dialog>` + `beforeunload`);
+  - CSS do carrinho compacto, chips, stepper, filtros e diálogo; `?v=` dos estáticos atualizado.
+- **Por quê:** operar o carrinho no mercado com menos toques, sem perder informação, e permitir criar produto sem sair da tela.
+- **Arquivos principais:** `src/db/migrations/004_cart_units.sql`, `src/models/purchase.model.js`, `src/models/item.model.js`, `src/repositories/purchase-items.repo.js`, `src/services/purchase.service.js`, `src/routes/purchases.routes.js`, `src/views/purchases/cart.ejs`, `src/views/partials/cart-item.ejs`, `src/public/css/app.css`, `src/public/js/app.js`, `tests/`.
+- **Validação:** migration com 21 linhas (21 iguais, 0 divergentes); `npm test` **29/29**; “Só adicionar” 302 e item na lista e no carrinho; navegador sem erros de console; setinha 12→13, chip abre/foca, diálogo de saída e cancelamento sem gravar.
+- **Problemas e solução:** o painel do item não pode aninhar outro form, então o bloco “Adicionar produto” ficou fora do form em lote. O ✓ precisava de `formaction` e `stopPropagation` para não abrir/fechar o `<details>` ao enviar. A largura do diálogo usava `--space-5`, token inexistente; trocado por `--space-4`.
+- **Commit:** `feat: carrinho rápido e compacto (M10)`
+
+---
+
 ## 2026-12-06 — M9 — Comparação de embalagens e mercados
 
 - **Tipo:** feat

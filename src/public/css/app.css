@@ -1840,6 +1840,220 @@ code {
   font-variant-numeric: tabular-nums;
 }
 
+/* ── Carrinho rápido (M10) ─────────────────────────────── */
+
+/* Linha compacta: nome em cima, chips embaixo, ações à direita. */
+.cart-summary {
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: var(--space-2) 0;
+}
+
+.cart-summary-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.15rem;
+  align-items: center;
+}
+
+.cart-summary .item-name {
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cart-summary .item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.cart-summary .situation-badge {
+  padding: 0.05rem 0.45rem;
+  font-size: 0.66rem;
+}
+
+.cart-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.cart-chip:hover {
+  border-color: var(--color-accent);
+}
+
+.cart-chip-price {
+  font-weight: 700;
+}
+
+.cart-chip-unit {
+  color: var(--color-muted);
+}
+
+.cart-quick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-accent-strong);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cart-quick:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-bg);
+}
+
+.cart-chip:focus-visible,
+.cart-quick:focus-visible,
+.qty-stepper-button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Setinhas de quantidade */
+.qty-stepper {
+  display: flex;
+  align-items: stretch;
+}
+
+.qty-stepper input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 0;
+  text-align: center;
+}
+
+.qty-stepper-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qty-stepper-button[hidden] {
+  display: none;
+}
+
+.qty-stepper-button[data-qty-step='-1'] {
+  border-right: 0;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.qty-stepper-button[data-qty-step='1'] {
+  border-left: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* Filtros retráteis */
+.cart-filters {
+  margin: 0 0 var(--space-4);
+}
+
+.cart-filters-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  list-style: none;
+  cursor: pointer;
+}
+
+.cart-filters-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cart-filters-title {
+  font-weight: 800;
+}
+
+.cart-filters-hint {
+  margin-right: auto;
+}
+
+.cart-filters[open] .cart-filters-summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.cart-filters[open] .cart-filters-summary .add-item-chevron {
+  transform: rotate(225deg);
+}
+
+.cart-filters .filters {
+  margin: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Novo produto dentro do carrinho */
+.cart-add-item {
+  margin-bottom: var(--space-4);
+}
+
+/* Diálogo de saída */
+.cart-leave-dialog {
+  width: calc(100% - 2rem);
+  max-width: 30rem;
+  max-height: calc(100vh - 2rem);
+  padding: var(--space-4);
+  overflow: auto;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  box-shadow: 0 24px 64px -24px var(--color-shadow-strong);
+}
+
+.cart-leave-dialog::backdrop {
+  background: rgb(8 12 10 / 0.6);
+}
+
+.cart-leave-inner h2 {
+  margin-top: 0;
+}
+
+.cart-leave-inner .form-actions {
+  flex-wrap: wrap;
+}
+
 /* ── Comparação (M9) ───────────────────────────────────── */
 
 .comparison-form {

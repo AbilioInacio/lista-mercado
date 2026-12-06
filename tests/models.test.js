@@ -117,10 +117,12 @@ test('entriesFromCartBody lê campos em lote e ignora ids repetidos', () => {
     itemId: [idA, idB, idA, 'invalido'],
     [`bought_${idA}`]: 'true',
     [`quantity_${idA}`]: '2',
+    [`unit_${idA}`]: 'kg',
     [`unitPrice_${idA}`]: '5,00',
     [`note_${idA}`]: 'obs',
     [`bought_${idB}`]: 'false',
     [`quantity_${idB}`]: '1',
+    [`unit_${idB}`]: 'un',
     [`unitPrice_${idB}`]: ''
   }
 
@@ -130,6 +132,7 @@ test('entriesFromCartBody lê campos em lote e ignora ids repetidos', () => {
     itemId: idA,
     bought: 'true',
     quantity: '2',
+    unit: 'kg',
     unitPrice: '5,00',
     note: 'obs'
   })
@@ -137,6 +140,7 @@ test('entriesFromCartBody lê campos em lote e ignora ids repetidos', () => {
 
   const values = purchaseModel.cartValuesFromBody(body)
   assert.equal(values[idA].unitPrice, '5,00')
+  assert.equal(values[idA].unit, 'kg')
   assert.equal(values[idB].bought, 'false')
 
   const single = purchaseModel.entriesFromCartBody({
@@ -145,6 +149,71 @@ test('entriesFromCartBody lê campos em lote e ignora ids repetidos', () => {
     [`quantity_${idA}`]: '1'
   })
   assert.equal(single.length, 1)
+})
+
+test('validateCartEntry guarda a unidade e recusa unidade inválida', () => {
+  const entry = purchaseModel.validateCartEntry({
+    bought: 'true',
+    quantity: '2',
+    unit: 'kg',
+    unitPrice: '5,00'
+  })
+
+  assert.equal(entry.unit, 'kg')
+  assert.equal(entry.price, '10.00')
+
+  const fallback = purchaseModel.validateCartEntry({ bought: 'true', quantity: '1' })
+  assert.equal(fallback.unit, 'un')
+
+  assert.throws(
+    () =>
+      purchaseModel.validateCartEntry({
+        bought: 'true',
+        quantity: '1',
+        unit: 'tonelada'
+      }),
+    (err) => {
+      assert.ok(err.fieldErrors.unit)
+      return true
+    }
+  )
+})
+
+test('validateQuickItem exige só o nome e preenche os defaults', () => {
+  const quick = itemModel.validateQuickItem({ name: '  Peito de frango  ' })
+  assert.deepEqual(quick, {
+    name: 'Peito de frango',
+    categoryId: null,
+    priority: 2,
+    quantity: '1',
+    unit: 'un',
+    notes: null
+  })
+
+  const withValues = itemModel.validateQuickItem({
+    name: 'Arroz',
+    quantity: '2',
+    unit: 'kg',
+    priority: 'alta'
+  })
+  assert.equal(withValues.quantity, '2')
+  assert.equal(withValues.unit, 'kg')
+  assert.equal(withValues.priority, 1)
+
+  assert.throws(() => itemModel.validateQuickItem({ name: '' }), (err) => {
+    assert.ok(err.fieldErrors.name)
+    return true
+  })
+})
+
+test('safeNextPath aceita só caminho interno', () => {
+  assert.equal(purchaseModel.safeNextPath('/'), '/')
+  assert.equal(purchaseModel.safeNextPath('/historico?x=1'), '/historico?x=1')
+  assert.equal(purchaseModel.safeNextPath('https://evil.example'), null)
+  assert.equal(purchaseModel.safeNextPath('//evil.example'), null)
+  assert.equal(purchaseModel.safeNextPath('/\\evil'), null)
+  assert.equal(purchaseModel.safeNextPath('javascript:alert(1)'), null)
+  assert.equal(purchaseModel.safeNextPath(''), null)
 })
 
 test('toCents converte dinheiro sem float', () => {

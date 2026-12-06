@@ -107,6 +107,41 @@ function validateItem(input = {}) {
   }
 }
 
+/**
+ * Atalho “só adicionar”: exige apenas o nome e completa o resto com defaults.
+ * Campos opcionais preenchidos (quantidade, unidade, categoria) são aproveitados
+ * quando válidos; nada aqui apaga um valor já informado.
+ */
+function validateQuickItem(input = {}) {
+  const errors = {}
+  const name = normalizeName(input.name)
+
+  if (name.length < ITEM_LIMITS.nameMin) {
+    errors.name = `Informe o nome do item (mínimo ${ITEM_LIMITS.nameMin} caracteres).`
+  }
+  if (name.length > ITEM_LIMITS.nameMax) {
+    errors.name = `O nome do item deve ter no máximo ${ITEM_LIMITS.nameMax} caracteres.`
+  }
+
+  if (Object.keys(errors).length > 0) throw new ValidationError(errors)
+
+  const categoryId = String(input.categoryId || '').trim()
+  const unit = String(input.unit || 'un').trim()
+  const rawQuantity = String(
+    input.quantity === undefined || input.quantity === null ? '' : input.quantity
+  ).trim()
+  const notes = normalizeNotes(input.notes)
+
+  return {
+    name,
+    categoryId: isUuid(categoryId) ? categoryId : null,
+    priority: parsePriority(input.priority) || 2,
+    quantity: rawQuantity ? parseQuantity(rawQuantity) || '1' : '1',
+    unit: UNIT_VALUES.includes(unit) ? unit : 'un',
+    notes: notes && notes.length <= ITEM_LIMITS.notesMax ? notes : null
+  }
+}
+
 function fromRow(row) {
   if (!row) return null
 
@@ -141,5 +176,6 @@ module.exports = {
   canonicalQuantity,
   formatQuantity,
   validateItem,
+  validateQuickItem,
   fromRow
 }

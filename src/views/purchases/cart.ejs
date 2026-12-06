@@ -4,6 +4,18 @@
 <main class="container cart-page" id="conteudo">
   <%- include('../partials/flash') %>
 
+  <%
+    const activeFilterCount = [
+      filters.categoryId,
+      filters.priority,
+      filters.authorId,
+      filters.search,
+      filters.situation
+    ].filter(Boolean).length
+    const addItemErrors = locals.addItemErrors || {}
+    const addItemOpen = Object.keys(addItemErrors).length > 0
+  %>
+
   <section class="list-head">
     <div>
       <p class="eyebrow">Modo mercado</p>
@@ -42,7 +54,73 @@
     </form>
   </section>
 
-  <form method="get" action="/carrinho" class="card filters" aria-label="Filtrar carrinho">
+  <details class="add-item cart-add-item" <%= addItemOpen ? 'open' : '' %>>
+    <summary class="add-item-summary">
+      <span class="add-item-icon" aria-hidden="true">+</span>
+      <span class="add-item-text">
+        <strong>Adicionar produto</strong>
+        <small>Entra na lista e no carrinho</small>
+      </span>
+      <span class="add-item-chevron" aria-hidden="true"></span>
+    </summary>
+
+    <div class="add-item-body">
+      <% if (addItemErrors.form) { %>
+      <p class="alert alert-error"><%= addItemErrors.form %></p>
+      <% } %>
+
+      <form method="post" action="/carrinho/<%= purchase.id %>/itens" class="form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <%- include('../partials/item-fields', {
+          values: locals.addItemValues || {},
+          categories,
+          units,
+          priorities,
+          errors: addItemErrors,
+          openForm: addItemOpen
+        }) %>
+
+        <div class="field">
+          <label for="cart-new-price">Preço unitário (opcional)</label>
+          <input
+            id="cart-new-price"
+            name="price"
+            type="text"
+            inputmode="decimal"
+            maxlength="9"
+            placeholder="0,00"
+            value="<%= (locals.addItemValues && addItemValues.price) || '' %>"
+          />
+          <p class="muted small">Se preenchido, já entra no carrinho com esse preço.</p>
+        </div>
+
+        <div class="form-actions">
+          <button class="button" type="submit">Adicionar ao carrinho</button>
+          <button
+            class="button button-secondary"
+            type="submit"
+            name="atalho"
+            value="1"
+            formnovalidate
+          >
+            Só adicionar
+          </button>
+        </div>
+      </form>
+    </div>
+  </details>
+
+  <details class="cart-filters" <%= filters.active ? 'open' : '' %>>
+    <summary class="cart-filters-summary">
+      <span class="cart-filters-title">Filtros</span>
+      <% if (activeFilterCount > 0) { %>
+      <span class="count-badge"><%= activeFilterCount %></span>
+      <% } %>
+      <span class="cart-filters-hint muted small"><%= filters.active ? 'Ativos' : 'Buscar e refinar' %></span>
+      <span class="add-item-chevron" aria-hidden="true"></span>
+    </summary>
+
+    <form method="get" action="/carrinho" class="card filters" aria-label="Filtrar carrinho">
     <div class="filters-head">
       <div>
         <p class="eyebrow">Filtros</p>
@@ -140,7 +218,8 @@
       <span class="muted small"><%= items.length %> item(ns) com os filtros</span>
       <% } %>
     </div>
-  </form>
+    </form>
+  </details>
 
   <% if (groups.length === 0) { %>
   <section class="card empty-state">
@@ -162,6 +241,7 @@
     data-cart-form
   >
     <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="hidden" name="next" value="" data-cart-next />
 
     <% groups.forEach((group) => { %>
     <section class="card item-group">
@@ -172,7 +252,7 @@
 
       <ul class="item-list cart-list">
         <% group.items.forEach((item) => { %>
-        <%- include('../partials/cart-item', { item, itemErrors, itemOverrides }) %>
+        <%- include('../partials/cart-item', { item, itemErrors, itemOverrides, units }) %>
         <% }) %>
       </ul>
     </section>
@@ -234,6 +314,24 @@
       </span>
     </div>
   </div>
+
+  <dialog class="cart-leave-dialog" id="cart-leave-dialog" aria-labelledby="cart-leave-title">
+    <div class="cart-leave-inner">
+      <h2 id="cart-leave-title">Salvar alterações?</h2>
+      <p class="muted small">
+        Você alterou o carrinho e ainda não salvou. O que deseja fazer?
+      </p>
+      <div class="form-actions">
+        <button type="button" class="button" data-leave-save>Salvar e sair</button>
+        <button type="button" class="button button-secondary" data-leave-discard>
+          Sair sem salvar
+        </button>
+        <button type="button" class="button button-secondary" data-leave-cancel>
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </dialog>
 </main>
 
 <%- include('../partials/footer') %>

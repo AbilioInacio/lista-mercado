@@ -147,6 +147,164 @@ if (cartForm) {
   )
 
   syncCart()
+
+  // ── M10: setinhas de quantidade ─────────────────────────
+  const stepperStep = (unit) => (unit === 'kg' || unit === 'L' ? 0.1 : 1)
+
+  const formatQuantity = (value) => {
+    const text = String(value)
+      .replace(/0+$/, '')
+      .replace(/\.$/, '')
+    return text.replace('.', ',')
+  }
+
+  const stepButtons = [...cartForm.querySelectorAll('[data-qty-step]')]
+
+  stepButtons.forEach((button) => {
+    button.hidden = false
+    button.addEventListener('click', () => {
+      const input = document.getElementById(button.dataset.qtyTarget)
+      if (!input) return
+
+      const direction = Number(button.dataset.qtyStep) || 1
+      const step = stepperStep(button.dataset.qtyUnit)
+      const current = Number(String(input.value).trim().replace(',', '.')) || 0
+      const next = Math.min(
+        99999,
+        Math.max(0.001, Math.round((current + step * direction) * 1000) / 1000)
+      )
+
+      input.value = formatQuantity(next)
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+  })
+
+  // ── M10: chips abrem o campo correspondente com foco ────
+  cartForm.querySelectorAll('[data-cart-chip]').forEach((chip) => {
+    chip.addEventListener('click', (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+
+      const item = chip.closest('.cart-item')
+      if (!item) return
+
+      const details = item.querySelector('details')
+      if (details) details.open = true
+
+      const target =
+        chip.dataset.cartChip === 'price'
+          ? item.querySelector('[data-cart-unit-price]')
+          : item.querySelector('[data-cart-quantity]')
+
+      if (target) target.focus()
+    })
+  })
+
+  // O ✓ não deve abrir/fechar o item ao mesmo tempo em que envia.
+  cartForm.querySelectorAll('[data-cart-quick]').forEach((button) => {
+    button.addEventListener('click', (event) => event.stopPropagation())
+  })
+
+  // ── M10: guarda de saída com alterações não salvas ──────
+  let dirty = false
+  let pendingUrl = null
+
+  const dialog = document.querySelector('#cart-leave-dialog')
+  const nextInput = cartForm.querySelector('[data-cart-next]')
+
+  const markDirty = () => {
+    dirty = true
+  }
+
+  cartForm.addEventListener('input', markDirty)
+  cartForm.addEventListener('change', markDirty)
+  cartForm.addEventListener('submit', () => {
+    dirty = false
+  })
+
+  const absolutePath = (url) => {
+    try {
+      const parsed = new URL(url, window.location.origin)
+      if (parsed.origin !== window.location.origin) return null
+      return parsed.pathname + parsed.search
+    } catch {
+      return null
+    }
+  }
+
+  const leaveTo = (url) => {
+    dirty = false
+    window.location.href = url
+  }
+
+  const askBeforeLeaving = (url) => {
+    if (!url) return
+
+    if (!dialog || typeof dialog.showModal !== 'function') {
+      if (window.confirm('Você tem alterações não salvas. Sair sem salvar?')) {
+        leaveTo(url)
+      }
+      return
+    }
+
+    pendingUrl = url
+    dialog.showModal()
+  }
+
+  document.addEventListener('click', (event) => {
+    if (!dirty) return
+
+    const link = event.target.closest('a')
+    if (!link) return
+    if (link.target === '_blank' || link.hasAttribute('download')) return
+
+    const href = link.getAttribute('href')
+    if (!href || href.startsWith('#')) return
+
+    const path = absolutePath(link.href)
+    if (!path) return
+
+    event.preventDefault()
+    askBeforeLeaving(link.href)
+  })
+
+  if (dialog) {
+    dialog.querySelector('[data-leave-save]')?.addEventListener('click', () => {
+      if (!nextInput || !pendingUrl) return
+
+      const path = absolutePath(pendingUrl)
+      if (!path) {
+        dialog.close()
+        return
+      }
+
+      nextInput.value = path
+      dirty = false
+      dialog.close()
+      cartForm.submit()
+    })
+
+    dialog.querySelector('[data-leave-discard]')?.addEventListener('click', () => {
+      const url = pendingUrl
+      dialog.close()
+      if (url) leaveTo(url)
+    })
+
+    dialog.querySelector('[data-leave-cancel]')?.addEventListener('click', () => {
+      pendingUrl = null
+      dialog.close()
+    })
+
+    dialog.addEventListener('close', () => {
+      pendingUrl = null
+    })
+  }
+
+  window.addEventListener('beforeunload', (event) => {
+    if (!dirty) return
+    event.preventDefault()
+    event.returnValue = ''
+  })
 }
 
 // Comparador: adiciona/remove ofertas até o limite de seis (progressivo).
