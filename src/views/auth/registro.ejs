@@ -1,7 +1,7 @@
 <%- include('../partials/head', { title: 'Criar conta' }) %>
 <%- include('../partials/nav') %>
 
-<main class="container">
+<main class="container" id="conteudo">
   <%- include('../partials/flash') %>
 
   <section class="card auth-card">
@@ -26,6 +26,7 @@
         autocomplete="name"
         maxlength="60"
         required
+        <%= locals.errors && (errors.name || errors.form) ? 'autofocus' : '' %>
         value="<%= (locals.values && values.name) || '' %>"
       />
       <% if (locals.errors && errors.name) { %>
@@ -40,6 +41,7 @@
         autocomplete="email"
         maxlength="160"
         required
+        <%= locals.errors && errors.email ? 'autofocus' : '' %>
         value="<%= (locals.values && values.email) || '' %>"
       />
       <% if (locals.errors && errors.email) { %>
@@ -55,6 +57,7 @@
         minlength="8"
         maxlength="72"
         required
+        <%= locals.errors && errors.password ? 'autofocus' : '' %>
       />
       <% if (locals.errors && errors.password) { %>
       <p class="field-error"><%= errors.password %></p>
@@ -69,6 +72,7 @@
         minlength="8"
         maxlength="72"
         required
+        <%= locals.errors && errors.passwordConfirm ? 'autofocus' : '' %>
       />
       <% if (locals.errors && errors.passwordConfirm) { %>
       <p class="field-error"><%= errors.passwordConfirm %></p>

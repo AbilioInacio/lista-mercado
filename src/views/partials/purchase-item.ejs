@@ -60,6 +60,7 @@
           inputmode="decimal"
           maxlength="9"
           required
+          <%= hasError ? 'autofocus' : '' %>
           value="<%= quantityValue %>"
         />
         <% if (errors.quantity) { %>
@@ -96,6 +97,12 @@
     <p class="field-error"><%= errors.note %></p>
     <% } %>
 
-    <button class="button button-secondary" type="submit">Salvar item</button>
+    <button
+      class="button button-secondary"
+      type="submit"
+      aria-label="Salvar <%= item.name %>"
+    >
+      Salvar item
+    </button>
   </form>
 </li>

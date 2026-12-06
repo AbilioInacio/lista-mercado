@@ -17,6 +17,7 @@
   maxlength="80"
   required
   autocomplete="off"
+  <%= locals.openForm ? 'autofocus' : '' %>
   placeholder="Ex.: Leite integral"
   value="<%= current.name %>"
 />

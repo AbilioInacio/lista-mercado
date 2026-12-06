@@ -10,3 +10,12 @@ document.addEventListener('submit', (event) => {
     event.preventDefault()
   }
 })
+
+// PWA instalável: registra o service worker mínimo (sem cache offline).
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Sem service worker o app continua funcionando normalmente.
+    })
+  })
+}

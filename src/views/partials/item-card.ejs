@@ -14,8 +14,8 @@
   </div>
 
   <div class="item-actions">
-    <a class="link-muted" href="/itens/<%= item.id %>/precos">Preços</a>
-    <a class="link-muted" href="/itens/<%= item.id %>/editar">Editar</a>
+    <a class="link-muted" href="/itens/<%= item.id %>/precos" aria-label="Ver preços de <%= item.name %>">Preços</a>
+    <a class="link-muted" href="/itens/<%= item.id %>/editar" aria-label="Editar <%= item.name %>">Editar</a>
     <form
       method="post"
       action="/itens/<%= item.id %>/remover"
@@ -23,7 +23,13 @@
       data-confirm="Remover este item da lista?"
     >
       <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-      <button type="submit" class="link-button link-danger">Remover</button>
+      <button
+        type="submit"
+        class="link-button link-danger"
+        aria-label="Remover <%= item.name %> da lista"
+      >
+        Remover
+      </button>
     </form>
   </div>
 </li>

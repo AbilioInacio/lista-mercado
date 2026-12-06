@@ -1,7 +1,7 @@
 <%- include('../partials/head', { title: `Compra em ${purchase.storeName}` }) %>
 <%- include('../partials/nav') %>
 
-<main class="container">
+<main class="container" id="conteudo">
   <%- include('../partials/flash') %>
 
   <section class="list-head">
@@ -54,8 +54,9 @@
   <section class="card empty-state">
     <h2>Nenhum item nesta compra</h2>
     <p class="muted">
-      Adicione itens na <a href="/">lista</a> e volte a esta página para incluí-los.
+      Adicione itens na lista e volte a esta página para incluí-los.
     </p>
+    <p><a class="button" href="/">Adicionar itens à lista</a></p>
   </section>
   <% } else { %>
   <% groups.forEach((group) => { %>

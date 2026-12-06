@@ -1,7 +1,7 @@
 <%- include('../partials/head', { title: `Compra em ${purchase.storeName}` }) %>
 <%- include('../partials/nav') %>
 
-<main class="container">
+<main class="container" id="conteudo">
   <%- include('../partials/flash') %>
 
   <section class="list-head">
@@ -53,6 +53,7 @@
   <section class="card empty-state">
     <h2>Nenhum item nesta compra</h2>
     <p class="muted">Esta compra foi finalizada sem itens registrados.</p>
+    <p><a class="button" href="/historico">Voltar ao histórico</a></p>
   </section>
   <% } else { %>
   <% groups.forEach((group) => { %>
@@ -93,7 +94,13 @@
         <% } %>
 
         <p class="history-item-actions">
-          <a class="link-muted" href="/itens/<%= item.itemId %>/precos">Ver preços</a>
+          <a
+            class="link-muted"
+            href="/itens/<%= item.itemId %>/precos"
+            aria-label="Ver preços de <%= item.name %>"
+          >
+            Ver preços
+          </a>
         </p>
       </li>
       <% }) %>

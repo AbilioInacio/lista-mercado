@@ -1,7 +1,7 @@
 <%- include('../partials/head', { title: 'Categorias' }) %>
 <%- include('../partials/nav') %>
 
-<main class="container">
+<main class="container" id="conteudo">
   <%- include('../partials/flash') %>
 
   <section class="list-head">
@@ -13,7 +13,10 @@
     <a class="button button-secondary" href="/">Voltar para a lista</a>
   </section>
 
-  <details class="card item-add" <%= locals.openForm ? 'open' : '' %>>
+  <details
+    class="card item-add"
+    <%= locals.openForm || categories.length === 0 ? 'open' : '' %>
+  >
     <summary>+ Nova categoria</summary>
 
     <form method="post" action="/categorias" class="form">
@@ -26,10 +29,11 @@
         maxlength="40"
         required
         autocomplete="off"
+        <%= locals.openForm ? 'autofocus' : '' %>
         placeholder="Ex.: Feira"
         value="<%= (locals.values && values.name) || '' %>"
       />
-      <% if (locals.errors && errors.name) { %>
+      <% if (locals.errors && errors.name && !locals.editingId) { %>
       <p class="field-error"><%= errors.name %></p>
       <% } %>
       <% if (locals.errors && errors.form) { %>
@@ -69,14 +73,26 @@
             required
             value="<%= value %>"
           />
-          <button class="button button-secondary" type="submit">Salvar</button>
+          <button
+            class="button button-secondary"
+            type="submit"
+            aria-label="Salvar nome de <%= category.name %>"
+          >
+            Salvar
+          </button>
         </form>
 
         <div class="category-side">
           <span class="muted small"><%= itemCount %> item(ns)</span>
           <form method="post" action="/categorias/<%= category.id %>/remover" data-confirm="<%= confirmText %>">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-            <button type="submit" class="link-button link-danger">Remover</button>
+            <button
+              type="submit"
+              class="link-button link-danger"
+              aria-label="Remover categoria <%= category.name %>"
+            >
+              Remover
+            </button>
           </form>
         </div>
       </li>
@@ -84,9 +100,9 @@
     </ul>
     <% } %>
 
-    <% if (locals.errors && (errors.name || errors.form)) { %>
+    <% if (locals.errors && (errors.form || (errors.name && locals.editingId))) { %>
     <p class="alert alert-error">
-      <%= errors.name || errors.form %>
+      <%= errors.form || errors.name %>
     </p>
     <% } %>
   </section>

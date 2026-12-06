@@ -1,7 +1,7 @@
 <%- include('../partials/head', { title: 'Entrar' }) %>
 <%- include('../partials/nav') %>
 
-<main class="container">
+<main class="container" id="conteudo">
   <%- include('../partials/flash') %>
 
   <section class="card auth-card">
@@ -23,6 +23,7 @@
         type="email"
         autocomplete="email"
         required
+        <%= locals.errors && (errors.email || errors.form) ? 'autofocus' : '' %>
         value="<%= (locals.values && values.email) || '' %>"
       />
       <% if (locals.errors && errors.email) { %>
@@ -36,6 +37,7 @@
         type="password"
         autocomplete="current-password"
         required
+        <%= locals.errors && errors.password ? 'autofocus' : '' %>
       />
       <% if (locals.errors && errors.password) { %>
       <p class="field-error"><%= errors.password %></p>

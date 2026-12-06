@@ -31,6 +31,7 @@ function errorHandler(err, req, res, next) {
 
   res.status(status).render(view, {
     title: TITLE_BY_STATUS[status] || 'Erro interno',
+    path: req.path,
     message: status >= 500 && process.env.NODE_ENV === 'production' ? null : err.message
   })
 }

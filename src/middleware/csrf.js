@@ -31,7 +31,11 @@ function csrf(req, res, next) {
     const expected = req.session && req.session.csrfToken
 
     if (!expected || !sent || !safeEqual(sent, expected)) {
-      return res.status(403).render('errors/403', { title: 'Acesso negado' })
+      return res.status(403).render('errors/403', {
+        title: 'Acesso negado',
+        message:
+          'Sua sessão expirou ou o formulário é inválido. Recarregue a página e tente novamente.'
+      })
     }
   }
 

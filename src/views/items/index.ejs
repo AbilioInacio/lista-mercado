@@ -1,7 +1,7 @@
 <%- include('../partials/head', { title: 'Lista de compras' }) %>
 <%- include('../partials/nav') %>
 
-<main class="container">
+<main class="container" id="conteudo">
   <%- include('../partials/flash') %>
 
   <section class="list-head">
@@ -40,7 +40,10 @@
   </section>
   <% } %>
 
-  <details class="card item-add" <%= locals.openForm ? 'open' : '' %>>
+  <details
+    class="card item-add"
+    <%= locals.openForm || (groups.length === 0 && !filters.active) ? 'open' : '' %>
+  >
     <summary>+ Adicionar item</summary>
 
     <% if (locals.errors && errors.form) { %>
@@ -117,7 +120,9 @@
     <p class="muted">Tente outra combinação ou <a href="/">limpe os filtros</a>.</p>
     <% } else { %>
     <h2>Sua lista está vazia</h2>
-    <p class="muted">Use “Adicionar item” para começar a montar a lista da família.</p>
+    <p class="muted">
+      Use o formulário acima para adicionar o primeiro item da família.
+    </p>
     <% } %>
   </section>
   <% } else { %>

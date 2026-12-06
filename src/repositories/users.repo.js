@@ -51,11 +51,18 @@ async function countByFamily(familyId, client = db) {
   return rows[0].total
 }
 
+/** Remove todos os usuários de uma família (usado pelo seed de demonstração). */
+async function removeByFamily(familyId, client = db) {
+  const { rowCount } = await client.query('DELETE FROM users WHERE family_id = $1', [familyId])
+  return rowCount
+}
+
 module.exports = {
   findById,
   findByEmail,
   create,
   setFamily,
   listByFamily,
-  countByFamily
+  countByFamily,
+  removeByFamily
 }

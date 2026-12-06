@@ -1,11 +1,17 @@
 <%- include('../partials/head', { title: 'Página não encontrada' }) %>
 <%- include('../partials/nav') %>
 
-<main class="container">
-  <section class="card">
+<main class="container" id="conteudo">
+  <section class="card empty-state">
     <p class="eyebrow">404</p>
     <h1>Página não encontrada</h1>
-    <p>O endereço <code><%= locals.path || '/' %></code> não existe.</p>
+    <% if (locals.message) { %>
+    <p class="muted"><%= locals.message %></p>
+    <% } else { %>
+    <p class="muted">
+      O endereço <code><%= locals.path || '/' %></code> não existe ou o conteúdo foi removido.
+    </p>
+    <% } %>
     <p><a class="button" href="/">Voltar para o início</a></p>
   </section>
 </main>

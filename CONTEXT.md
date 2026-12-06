@@ -24,21 +24,22 @@ App de lista de compras compartilhada por família (MVP web/PWA). Este arquivo �
 ├── Dockerfile            # node:22-alpine, non-root
 ├── .env.example          # variáveis de ambiente documentadas
 ├── .gitattributes        # normalização de fim de linha (LF)
-├── package.json          # scripts start/dev/db:migrate
+├── package.json          # scripts start/dev/db:migrate/db:seed:demo/test
 ├── package-lock.json
 ├── skills/               # skills locais do projeto (M6)
+├── tests/                # node:test (modelos + integração)
 └── src/
     ├── app.js            # monta o Express e a ordem dos middlewares
     ├── server.js         # bootstrap (ping, migrations, listen, shutdown)
     ├── config/           # env.js
-    ├── db/               # pool + migrations + seed
+    ├── db/               # pool + migrations + seed de demonstração
     ├── models/           # entidades, validação e erros
-    ├── repositories/     # SQL puro (users, families, categories, items, purchases)
-    ├── services/         # regras (auth, family, category, item, purchase, history)
+    ├── repositories/     # SQL puro por entidade + relatórios
+    ├── services/         # regras (auth, family, category, item, purchase, history, price)
     ├── routes/           # health, items, categories, purchases, history, auth, family
     ├── middleware/       # session, auth, flash, locals, csrf, rate-limit, error
     ├── views/            # partials, auth, family, items, categories, purchases, history, errors
-    └── public/           # css e js
+    └── public/           # css, js e assets PWA
 ```
 
 ## Camadas

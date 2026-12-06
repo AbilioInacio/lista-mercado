@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lista de Mercado">
+  <rect width="512" height="512" rx="112" fill="#0f766e" />
+  <path
+    d="M180 220v-28a32 32 0 0 1 64 0v28"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="28"
+    stroke-linecap="round"
+  />
+  <path
+    d="M268 220v-28a32 32 0 0 1 64 0v28"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="28"
+    stroke-linecap="round"
+  />
+  <rect x="132" y="214" width="248" height="196" rx="24" fill="#ffffff" />
+</svg>

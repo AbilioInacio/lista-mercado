@@ -4,14 +4,14 @@
 
 ## Resumo
 
-App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens), M3 (ida ao mercado) e **M4 (histórico e preços)** estão prontos e validados; a próxima fase é o M5 (polimento e PWA).
+App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens), M3 (ida ao mercado), M4 (histórico e preços) e **M5 (polimento e PWA)** estão prontos e validados; a próxima fase é o M6 (redesign mobile-first).
 
 ## Estado atual
 
-- **Fases concluídas:** DOC, M0, M1, M2, M3 e M4.
-- **Fase atual:** nenhuma em andamento. Próxima: M5 (polimento e PWA).
+- **Fases concluídas:** DOC, M0, M1, M2, M3, M4 e M5.
+- **Fase atual:** nenhuma em andamento. Próxima: M6 (redesign mobile-first, em chat novo).
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001, banco em `localhost:5434`.
-- **Banco:** 2 migrations aplicadas; 7 tabelas + view `item_prices`. Dados de teste removidos; a conta/família real foi preservada.
+- **Banco:** 2 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
 - **Lista (M2):** CRUD de itens e categorias, agrupamento por categoria, prioridade, autor, filtros e confirmação de remoção.
 - **Compra (M3):** iniciar com loja, checklist, comprado/não comprado/sem marcação, preço total opcional, total gasto, finalizar e cancelar.
@@ -19,7 +19,12 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Detalhe (M4-2):** `GET /historico/:id` somente leitura, com resumo, itens por categoria, situação, quantidade, preço, quem marcou e observações; link em cada compra.
 - **Preços (M4-3):** `GET /itens/:id/precos` com pago vs visto, preço total e unitário, loja/data, resumo e sparkline SVG gerada no servidor (sem JS); links na lista e no detalhe do histórico.
 - **Reativar (M4-4):** item comprado volta para `pending` sem perder id nem histórico; botão na página de preços e aviso quando já está na lista.
-- **Git:** `main` com remote `origin` no GitHub (`AbilioInacio/lista-mercado`) e push inicial feito. Commits de M4 ficam locais; push no fim do M5 e push final depois do M6.
+- **PWA (M5-1):** manifest completo, ícones 192/512 + maskable, favicon SVG, apple-touch-icon e service worker mínimo (sem cache); registro em `js/app.js`.
+- **Estados/erros (M5-2):** formulários abrem sozinhos quando a lista/categorias estão vazias; compra sem itens e telas sem dados têm ação; 403/404/409 mostram mensagem específica e link de volta.
+- **Acessibilidade (M5-3):** skip link para `#conteudo`, `:focus-visible`, `aria-current` no nav, alvos de toque de 44px, `aria-label` nos botões repetidos e contraste WCAG AA verificado.
+- **Seed demo (M5-4):** `npm run db:seed:demo` cria `demo@lista.local` / `demo1234` com 11 itens, 2 compras finalizadas e 1 aberta; idempotente e com `--reset`.
+- **Testes (M5-5):** `npm test` com `node:test`: 16 testes cobrindo modelos e os fluxos críticos (auth, item, compra, histórico, preços e reativação), com limpeza garantida.
+- **Git:** `main` com remote `origin` no GitHub (`AbilioInacio/lista-mercado`); push do M5 feito. O **push final** acontece depois do M6 e de qualquer tarefa extra.
 
 ## O que foi feito
 
@@ -32,8 +37,9 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 7. M2: models de categoria/item e constantes, repositórios, services, rotas de itens/categorias, views da lista e de categorias, JS de confirmação e CSS.
 8. M3: model de compra, repositórios de compra e itens da compra, service de compra, rotas `/compras`, telas de início/checklist, alerta de aviso, CSS e mapeamento de 409.
 9. M4: histórico de compras finalizadas, detalhe somente leitura, histórico de preços por item com sparkline SVG (sem JS) e reativação de item comprado sem perder histórico.
-10. Migrations: schema completo (incluindo `session`) e `seed_family_categories(uuid)`.
-11. Git: `git init -b main`, `.gitattributes` (LF) e identidade local configurada.
+10. M5: PWA (manifest, ícones e service worker), estados vazios e erros, acessibilidade (foco, contraste, teclado), seed de demonstração e testes com `node:test`.
+11. Migrations: schema completo (incluindo `session`) e `seed_family_categories(uuid)`.
+12. Git: `git init -b main`, `.gitattributes` (LF) e identidade local configurada.
 
 ## Decisões tomadas
 
@@ -132,31 +138,77 @@ M4-4 testado via HTTP e SQL (dados de teste removidos ao final):
 - item de outra família, UUID inválido e item inexistente retornam 404 e não alteram nada;
 - deslogado vai para `/login`; POST sem CSRF retorna 403 e mantém o item comprado.
 
+M5-1 testado via HTTP (35 verificações):
+
+- manifest servido como `application/manifest+json`, em pt-BR, `standalone`, tema `#0f766e`;
+- 3 ícones declarados (192, 512 any e 512 maskable), arquivos existentes e com dimensões corretas;
+- `sw.js` servido como JavaScript, com fetch handler e sem cache;
+- `js/app.js` registra o service worker;
+- páginas incluem manifest, favicon SVG e apple-touch-icon; CSP continua `default-src 'self'`.
+
+M5-2 testado via HTTP (27 verificações):
+
+- lista vazia e categorias vazias abrem o formulário e mostram texto de estado vazio;
+- compra sem itens mostra aviso e botão para adicionar; histórico e preços vazios têm ação;
+- rota inexistente retorna 404 amigável com o caminho e link para o início;
+- recurso inexistente retorna 404 com a mensagem do service ("Item não encontrado.");
+- POST sem CSRF retorna 403 com explicação e atalho para novo login;
+- sexta tentativa de login retorna 429 com link para o login.
+
+M5-3 testado via HTTP e script (37 verificações):
+
+- skip link presente e `main` com `id="conteudo"` em todas as páginas;
+- `aria-current="page"` correto em `/`, `/historico`, `/categorias` e `/familia`;
+- CSS com `:focus-visible`, skip link e alvos mínimos de 44px;
+- 10 pares de contraste entre tokens >= 4.5:1;
+- `aria-label` com o nome do item/categoria em Editar, Remover, Preços e Salvar;
+- autofocus no campo certo após erro de item, compra, login e registro.
+
+M5-4 testado via CLI, HTTP e SQL (27 verificações):
+
+- seed cria a família demo com 11 itens, 2 compras finalizadas e 1 aberta;
+- login `demo@lista.local` / `demo1234` funciona e cai em `/familia`;
+- histórico mostra totais `R$ 37,40` e `R$ 71,10`;
+- Arroz tem 2 cotações pagas (5,95 e 6,95) e sparkline de 2 pontos;
+- Café tem preço pago e visto;
+- checklist aberto tem comprado, não comprado e sem marcação;
+- rodar de novo não duplica; `--reset` recria sem sobrar lixo;
+- `NODE_ENV=production` recusa (exit 1) e não altera dados;
+- conta real preservada (1 família, 1 item, 0 compras).
+
+M5-5 testado no container (16 testes, duas execuções seguidas):
+
+- unitários de modelos: preço, quantidade, `toCents` e `buildSparkline` (0/1/vários pontos);
+- integração: registro/login, item, compra até finalizar, histórico, preços pagos/vistos, reativação e escopo por família;
+- nenhuma conta `@teste.local` sobra e os contadores de usuários/famílias/itens/compras voltam ao estado inicial;
+- `Família Demo` e a conta real permanecem intactas.
+
 ## Pendências / dúvidas abertas
 
 - Nenhuma bloqueante.
-- M4 concluído; o M5 (polimento e PWA) começa com aprovação do plano.
+- M5 concluído; M6 é a próxima fase (chat novo).
 
 ## Próximo passo
 
-Fechar e revisar o **M4** (feito: docs + commit local). Em seguida, apresentar o plano do **M5** e aguardar aprovação:
+O **M5 está concluído** e publicado. O próximo passo é o **M6 (redesign mobile-first)**, a ser executado em **chat novo**, com contexto limpo:
 
-1. Manifest PWA, ícones e instalação.
-2. Estados vazios, mensagens de erro e 404 consistentes.
-3. Acessibilidade: foco, contraste, teclado e alvos de toque.
-4. Testes dos services e repositórios críticos.
-5. Fechar o M5: docs, commit e **push**.
+1. M6-1: pesquisar e registrar skill local + paleta contextual.
+2. M6-2: auditar telas e fluxos mobile-first/acessibilidade.
+3. M6-3: refatorar CSS/EJS com design tokens e paleta em `:root`.
+4. M6-4: responsividade 320–1280, teclado, contraste AA e alvos de toque.
+5. M6-5: validar, documentar e commitar.
+6. M6-6: **push final**.
 
-O loop segue com pausa de 30 s entre tarefas.
+Usar a skill local em `skills/frontend-mobile-first/`. Não iniciar o M6 nesta sessão.
 
 ## Sequência acordada
 
-1. **M4** — histórico e preços; ao fechar, docs + **commit local**.
-2. **M5** — polimento e PWA; ao fechar, docs + **commit + push**.
+1. ~~M4 — histórico e preços; docs + commit local.~~ ✅
+2. ~~M5 — polimento e PWA; docs + commit + push.~~ ✅
 3. **M6** — redesign mobile-first, em **chat novo** (contexto limpo), usando a skill local em `skills/frontend-mobile-first/`. Inclui pesquisa de uma **paleta contextual** (mercado/família) e variáveis CSS `:root` de fácil troca, com contraste WCAG AA.
 4. **Push final** — depois do M6 e de qualquer tarefa extra que surgir no caminho.
 
-O M6 começa depois do push do M5, em **chat novo**; o **push final** acontece depois do M6 e de qualquer tarefa extra.
+O M6 começa agora em **chat novo**; o **push final** acontece depois do M6 e de qualquer tarefa extra.
 
 ## Como rodar
 
@@ -169,6 +221,9 @@ curl http://localhost:3001/health
 - Banco no host: `localhost:5434` (`app` / `app`, banco `mercado`)
 - Logs: `docker compose logs -f app`
 - Migrations manualmente: `docker compose exec app npm run db:migrate`
+- Seed de demonstração: `docker compose exec app npm run db:seed:demo` (recriar com `-- --reset`); login `demo@lista.local` / `demo1234`
+- Testes: `docker compose exec app npm test` (ou `npm test` fora do Docker)
+- Limpar a demo: executar o seed com `--reset` ou remover a família `Família Demo` (cascata) e o usuário `demo@lista.local`
 - Após mudar dependências: `docker compose up --build -d -V` (renova o volume anônimo de `node_modules`)
 - Após editar `src/app.js`, reiniciar: `docker compose restart app` (o `node --watch` não recarrega de forma confiável no Docker/Windows)
 

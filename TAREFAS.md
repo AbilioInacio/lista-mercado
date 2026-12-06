@@ -24,7 +24,7 @@
 | M2   | Lista de itens                               | ✅     |
 | M3   | Ida ao mercado (compra)                      | ✅     |
 | M4   | Histórico e preços                           | ✅     |
-| M5   | Polimento e PWA                              | ⬜     |
+| M5   | Polimento e PWA                              | ✅     |
 | GIT  | Repositório e commits                        | 🔄     |
 | M6   | Redesign mobile-first (skill local)          | ⬜     |
 
@@ -58,12 +58,12 @@
 | M4-2  | M4    | Detalhe da compra (itens, preços, quem marcou)                            | Agente      | ✅     | 2026-12-06    |
 | M4-3  | M4    | Histórico de preço por item + sparkline SVG                               | Agente      | ✅     | 2026-12-06    |
 | M4-4  | M4    | Reativar item comprado (volta para a lista sem perder histórico)          | Agente      | ✅     | 2026-12-06    |
-| M5-1  | M5    | Manifest PWA e ícones                                                     | Agente      | ⬜     | —             |
-| M5-2  | M5    | Estados vazios, mensagens de erro e 404                                   | Agente      | ⬜     | —             |
-| M5-3  | M5    | Acessibilidade: foco, contraste, navegação por teclado                    | Agente      | ⬜     | —             |
-| M5-4  | M5    | Seed de demonstração (família fake com itens e compras)                   | Agente      | ⬜     | —             |
-| M5-5  | M5    | Testes dos services e repositórios críticos                               | Agente      | ⬜     | —             |
-| M5-6  | M5    | Fechar o M5: atualizar docs, commitar e **fazer push** para o `origin`    | Agente      | ⬜     | —             |
+| M5-1  | M5    | Manifest PWA e ícones                                                     | Agente      | ✅     | 2026-12-06    |
+| M5-2  | M5    | Estados vazios, mensagens de erro e 404                                   | Agente      | ✅     | 2026-12-06    |
+| M5-3  | M5    | Acessibilidade: foco, contraste, navegação por teclado                    | Agente      | ✅     | 2026-12-06    |
+| M5-4  | M5    | Seed de demonstração (família fake com itens e compras)                   | Agente      | ✅     | 2026-12-06    |
+| M5-5  | M5    | Testes dos services e repositórios críticos                               | Agente      | ✅     | 2026-12-06    |
+| M5-6  | M5    | Fechar o M5: atualizar docs, commitar e **fazer push** para o `origin`    | Agente      | ✅     | 2026-12-06    |
 | M6-1  | M6    | Pesquisar skill de frontend/design mobile-first **e paleta de cores adequada ao contexto** (mercado/família), com fonte e licença | Agente | ⬜ | — |
 | M6-2  | M6    | Auditar telas, fluxos e checklist mobile-first/acessibilidade             | Agente      | ⬜     | —             |
 | M6-3  | M6    | Refatorar CSS puro e views EJS com design tokens; **paleta centralizada em variáveis `:root` de fácil troca** | Agente | ⬜ | — |
@@ -73,9 +73,9 @@
 | GIT-1 | GIT   | `git init`, `.gitattributes`, identidade local e commits iniciais         | Agente      | ✅     | 2026-12-06    |
 | GIT-2 | GIT   | Conectar remote do GitHub e `push -u origin main`                         | Agente      | ✅     | 2026-12-06    |
 
-> Ordem acordada: M4 → M5 → GIT-2 (push com tudo funcionando) → **M6** (redesign). O M6 será executado em **chat novo**, com contexto limpo, e usará apenas a skill local em `skills/` (sem skill global e sem dependência de runtime).
+> Ordem executada: M4 → M5 → GIT-2 → **M6** (redesign). O M6 será executado em **chat novo**, com contexto limpo, e usará apenas a skill local em `skills/` (sem skill global e sem dependência de runtime).
 >
-> Ao fechar o **M4**: docs + **commit local**. Ao fechar o **M5**: docs + commit + **push**. O **push final** acontece depois do **M6** e de qualquer tarefa extra que surgir no caminho.
+> O **M4** fechou com docs + commit local. O **M5** fechou com docs + commit + **push**. O **push final** acontece depois do **M6** e de qualquer tarefa extra que surgir no caminho.
 
 ## Histórico de atualizações
 
@@ -97,3 +97,9 @@
 | 2026-12-06 | M4-2 concluído (detalhe da compra finalizada) |
 | 2026-12-06 | M4-3 concluído (histórico de preços com sparkline SVG) |
 | 2026-12-06 | M4-4 concluído (reativar item comprado); M4 finalizado |
+| 2026-12-06 | M5-1 concluído (manifest, ícones e service worker mínimo) |
+| 2026-12-06 | M5-2 concluído (estados vazios, erros e 404 consistentes) |
+| 2026-12-06 | M5-3 concluído (skip link, foco, contraste e alvos de toque) |
+| 2026-12-06 | M5-4 concluído (seed de demonstração idempotente) |
+| 2026-12-06 | M5-5 concluído (testes com node:test e limpeza garantida) |
+| 2026-12-06 | M5-6 concluído; M5 finalizado e publicado no GitHub |

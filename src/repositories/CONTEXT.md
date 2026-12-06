@@ -8,7 +8,7 @@
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `users.repo.js` | `findById`, `findByEmail` (com hash), `create`, `setFamily`, `listByFamily`, `countByFamily` |
+| `users.repo.js` | `findById`, `findByEmail` (com hash), `create`, `setFamily`, `listByFamily`, `countByFamily`, `removeByFamily` (usado pelo seed demo) |
 | `families.repo.js` | `create`, `findById`, `findByInviteCode`, `updateName`, `updateInviteCode`, `setCreatedBy`, `seedCategories`, `countItems`, `remove` |
 | `categories.repo.js` | `listByFamily` (com contagem de itens pendentes), `findById`, `findByName`, `create`, `updateName`, `countItems`, `remove` |
 | `items.repo.js` | `listPending` (joins com categoria/autor e filtros opcionais), `listAuthors`, `findById`, `create`, `update`, `remove`, `reactivate` (bought → pending, limpa `bought_at`, preserva id e histórico), `countPending` |

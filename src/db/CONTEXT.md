@@ -12,7 +12,7 @@ Infraestrutura de banco: pool de conexões, runner de migrations e a função de
 | `migrate.js` | Lê `migrations/*.sql`, aplica as pendentes em transação e registra em `schema_migrations`. Também roda como CLI (`npm run db:migrate`) |
 | `migrations/001_init.sql` | 7 tabelas (`families`, `users`, `categories`, `items`, `purchases`, `purchase_items`, `session`), índices, view `item_prices` e índice único parcial `purchases_one_open` |
 | `migrations/002_seed_categories.sql` | Função SQL `seed_family_categories(uuid)` com 11 categorias padrão. Idempotente |
-| `seed.js` | (a criar no M5) família de demonstração para desenvolvimento |
+| `seed-demo.js` | Cria a família de demonstração (`demo@lista.local` / `demo1234`) com itens, 2 compras finalizadas e 1 aberta; idempotente e com `--reset` |
 
 ## Comportamento
 
@@ -20,6 +20,15 @@ Infraestrutura de banco: pool de conexões, runner de migrations e a função de
 - Cada migration roda em transação própria; em falha, faz rollback e lança erro com o nome do arquivo.
 - `withTransaction(fn)` entrega um `client` que deve ser usado em **todas** as queries do bloco.
 - `ping()` executa `SELECT 1` e é usado pelo `/health` e pelo boot.
+
+## Seed de demonstração
+
+- Roda com `npm run db:seed:demo` (no Docker: `docker compose exec app npm run db:seed:demo`).
+- Credenciais: `demo@lista.local` / `demo1234`; família **Família Demo**.
+- Sem `--reset`, se a conta já existir apenas avisa e sai (não duplica).
+- Com `--reset`, remove **somente** usuários e família demo e recria.
+- Recusa rodar com `NODE_ENV=production`.
+- Usa `authService.register` + services de item/compra; não executa SQL direto.
 
 ## Convenções de migration
 

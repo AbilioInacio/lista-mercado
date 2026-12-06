@@ -1,12 +1,17 @@
 <%- include('../partials/head', { title: 'Acesso negado' }) %>
 <%- include('../partials/nav') %>
 
-<main class="container">
-  <section class="card">
+<main class="container" id="conteudo">
+  <section class="card empty-state">
     <p class="eyebrow">403</p>
     <h1>Acesso negado</h1>
-    <p>Sua sessão expirou ou a requisição é inválida. Tente novamente.</p>
+    <p class="muted">
+      <%= locals.message || 'Sua sessão expirou ou a requisição é inválida. Tente novamente.' %>
+    </p>
     <p><a class="button" href="/">Voltar para o início</a></p>
+    <p class="muted small">
+      Se o problema continuar, <a href="/login">entre novamente</a>.
+    </p>
   </section>
 </main>
 

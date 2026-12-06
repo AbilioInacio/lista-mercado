@@ -1,7 +1,7 @@
 <%- include('../partials/head', { title: 'Ir ao mercado' }) %>
 <%- include('../partials/nav') %>
 
-<main class="container">
+<main class="container" id="conteudo">
   <%- include('../partials/flash') %>
 
   <section class="card">
@@ -16,6 +16,7 @@
     <p class="alert alert-warning">
       Não há itens pendentes na lista. Adicione itens antes de iniciar a compra.
     </p>
+    <p><a class="button" href="/">Adicionar itens à lista</a></p>
     <% } else { %>
     <p class="muted">
       Você tem <strong><%= pendingCount %></strong> item(ns) pendente(s). Todos serão copiados
@@ -33,6 +34,7 @@
         maxlength="80"
         required
         autocomplete="off"
+        <%= locals.errors && Object.keys(errors).length > 0 ? 'autofocus' : '' %>
         placeholder="Ex.: Mercado do bairro"
         value="<%= (locals.values && values.storeName) || '' %>"
       />
@@ -60,7 +62,9 @@
     </p>
     <% } %>
 
+    <% if (pendingCount > 0) { %>
     <p><a href="/">Voltar para a lista</a></p>
+    <% } %>
   </section>
 </main>
 
