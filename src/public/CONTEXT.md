@@ -8,8 +8,8 @@ Arquivos estáticos servidos pelo Express em `/`: CSS, JavaScript de interface e
 
 | Caminho | Papel |
 | --- | --- |
-| `css/app.css` | Estilos mobile-first: tokens, reset, container, cards, botões, tipografia, classes de prioridade |
-| `js/app.js` | (a criar no M5) interações leves: confirmação de remoção, foco, máscara de preço |
+| `css/app.css` | Estilos mobile-first: tokens, reset, container, cards, botões, tipografia, lista/grupos de item, filtros, categorias e classes de prioridade |
+| `js/app.js` | Confirmação leve de ações destrutivas via `data-confirm` (funciona sem JS) |
 | `manifest.webmanifest` | (a criar no M5) nome, ícones, tema e `display: standalone` |
 | `icons/` | (a criar no M5) ícones 192 e 512 px |
 | `sw.js` | (a criar no M5, opcional) cache mínimo do shell |
@@ -30,7 +30,7 @@ Arquivos estáticos servidos pelo Express em `/`: CSS, JavaScript de interface e
 ## Depende de / é usado por
 
 - Servido por `express.static` em `app.js`.
-- Referenciado por `views/partials/head.ejs`.
+- CSS referenciado por `views/partials/head.ejs`; JS por `views/partials/footer.ejs` com `defer`.
 
 ## Armadilhas
 

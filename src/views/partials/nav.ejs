@@ -4,6 +4,8 @@
 
     <% if (locals.currentUser) { %>
     <nav class="nav" aria-label="Navegação principal">
+      <a href="/">Lista</a>
+      <a href="/categorias">Categorias</a>
       <a href="/familia">Família</a>
       <form method="post" action="/logout" class="inline-form">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>" />

@@ -12,7 +12,7 @@ Middlewares Express transversais: sessão, autenticação, dados para as views, 
 | `auth.js` | `loadUser` (carrega `req.user` sem senha), `requireAuth`, `requireFamily`, `redirectIfAuth` |
 | `flash.js` | `req.flash(type, message)` e `res.locals.flash`; mensagens são lidas e removidas na requisição seguinte |
 | `locals.js` | Expõe `currentUser` e `currentPath` para todas as views |
-| `csrf.js` | Token por sessão; valida `_csrf` (ou header `x-csrf-token`) em métodos não seguros e responde 403 |
+| `csrf.js` | Token por sessão; define `res.locals.csrfToken` **antes** da validação e responde 403 sem token em métodos não seguros |
 | `rate-limit.js` | Limite em memória por chave (IP + sufixo): `buildKey`, `isBlocked`, `registerHit`, `clear` |
 | `error.js` | `notFound` (404) e `errorHandler` (403/404/429/500), com log apenas de 5xx |
 
@@ -43,3 +43,4 @@ helmet → urlencoded → static → health
 - Em produção, `secure: true` exige HTTPS e `trust proxy` (já configurado em `app.js`).
 - `notFound` precisa vir depois de todas as rotas e antes do `errorHandler`.
 - O flash é consumido no início da requisição seguinte; por isso o handler do POST deve redirecionar.
+- O token CSRF é criado **antes** da checagem para que a própria página 403 (que inclui o nav) consiga renderizar.

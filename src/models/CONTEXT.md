@@ -9,8 +9,11 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `errors.js` | `AppError` + `ValidationError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `TooManyRequestsError` (429). Carregam `status`, `code` e `fieldErrors` |
+| `constants.js` | `PRIORITIES` (1 alta, 2 média, 3 baixa), `PRIORITY_LABELS`, `PRIORITY_BY_KEY`, `UNITS` (`un, kg, g, L, ml, pct`), limites de item/categoria e `isUuid` |
 | `user.model.js` | `normalizeName`, `normalizeEmail`, `validateRegistration`, `validateLogin`, `fromRow`, `toPublic`. `fromRow(row, { withSecret: true })` inclui `passwordHash` só para o login |
 | `family.model.js` | `normalizeFamilyName`, `normalizeInviteCode`, `isValidInviteCode`, `validateFamilyName`, `defaultFamilyName`, `fromRow` |
+| `category.model.js` | `normalizeName`, `validateCategoryName` (2–40 caracteres), `fromRow` (inclui `itemCount` quando a query trouxer `item_count`) |
+| `item.model.js` | `normalizeName`, `normalizeNotes`, `parseQuantity`, `parsePriority`, `canonicalQuantity`, `formatQuantity`, `validateItem`, `fromRow` |
 
 ## Contrato
 
@@ -26,13 +29,18 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 - Validação é a fonte da verdade, mesmo que o HTML também valide.
 - Código de convite: 8 caracteres, alfabeto sem `I`, `O`, `0`, `1`.
 - Senha: 8 a 72 caracteres (limite do bcrypt).
+- **Quantidade** é validada e devolvida como **string decimal** (aceita vírgula), nunca `Number` de domínio; o banco usa `numeric(10,3)`.
+- Prioridade só aceita `1`, `2`, `3` ou as chaves `alta`, `media`/`média`, `baixa`.
+- Observação: até 500 caracteres; vazia vira `null`.
 
 ## Depende de / é usado por
 
-- Depende de: `errors.js` apenas.
+- Depende de: `errors.js` e `constants.js`.
 - Usado por: `services/`, `repositories/` e middlewares.
 
 ## Armadilhas
 
-- Não colocar regra que dependa de banco aqui (ex.: "e-mail já existe").
+- Não colocar regra que dependa de banco aqui (ex.: "e-mail já existe", "categoria existe na família").
 - `defaultFamilyName` corta o primeiro nome em 45 caracteres para respeitar o limite de 60 do nome da família.
+- `parseQuantity` não pode virar `float`: o retorno é sempre a string canônica.
+- `formatQuantity` remove zeros à direita (`1,500` → `1,5`); a exibição usa vírgula.

@@ -11,12 +11,12 @@ Camada HTTP: define rotas, lê entrada, valida o mínimo, chama um service e res
 | `health.routes.js` | `GET /health` — checa o banco e responde `200`/`503` |
 | `auth.routes.js` | `GET/POST /registro`, `GET/POST /login`, `POST /logout` (com rate-limit e regeneração de sessão) |
 | `family.routes.js` | `GET /familia`, `POST /familia/renomear`, `POST /familia/codigo`, `GET/POST /familia/entrar` |
-| `items.routes.js` (M2) | `GET /`, CRUD de itens e `GET /itens/:id/precos` |
+| `items.routes.js` | `GET /` (lista), `POST /itens`, `GET/POST /itens/:id/editar`, `POST /itens/:id/remover` |
+| `categories.routes.js` | `GET /categorias`, `POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` |
 | `purchases.routes.js` (M3) | iniciar, checklist e finalizar compra |
 | `history.routes.js` (M4) | compras finalizadas e detalhe |
-| `categories.routes.js` (M2) | CRUD de categorias |
 
-> `GET /` está em `app.js`: redireciona para `/familia` (logado) ou `/login`.
+> `GET /` era um redirect em `app.js`; desde o M2 é a lista principal, em `items.routes.js`, protegida por `requireFamily`.
 
 ## Padrão de handler
 
@@ -36,6 +36,8 @@ router.post('/familia/renomear', async (req, res, next) => {
 - Após POST bem-sucedido: `redirect` (Post/Redirect/Get), nunca renderizar direto.
 - Erros de formulário são capturados na rota e re-renderizados com `errors` e `values`.
 - Erros inesperados vão para `middleware/error.js`.
+- Rotas de item usam `requireFamily` (redireciona para `/login` ou `/familia`); `/categorias` protege o prefixo com `router.use('/categorias', requireFamily)`.
+- Em erro de validação, a rota precisa recarregar os dados da tela (`getBoard`/`listCategories`) e responder com o status do erro.
 
 ## Depende de / é usado por
 
@@ -44,7 +46,8 @@ router.post('/familia/renomear', async (req, res, next) => {
 
 ## Armadilhas
 
-- Esquecer `requireAuth` numa rota privada (em `/familia` há um `router.use` protegendo o prefixo).
+- Esquecer `requireAuth`/`requireFamily` numa rota privada.
 - Passar `req.params.id` ao banco antes de validar UUID (a partir do M2).
 - Renderizar após POST (quebra refresh e duplica envio).
 - O CSRF é global: todo POST precisa do `_csrf` no formulário.
+- Reaproveitar a rota `GET /` como redirect: ela agora renderiza a lista.

@@ -10,8 +10,10 @@
 | --- | --- |
 | `users.repo.js` | `findById`, `findByEmail` (com hash), `create`, `setFamily`, `listByFamily`, `countByFamily` |
 | `families.repo.js` | `create`, `findById`, `findByInviteCode`, `updateName`, `updateInviteCode`, `setCreatedBy`, `seedCategories`, `countItems`, `remove` |
+| `categories.repo.js` | `listByFamily` (com contagem de itens pendentes), `findById`, `findByName`, `create`, `updateName`, `countItems`, `remove` |
+| `items.repo.js` | `listPending` (joins com categoria/autor e filtros opcionais), `listAuthors`, `findById`, `create`, `update`, `remove`, `countPending` |
 
-Planejados para as próximas fases: `categories.repo.js`, `items.repo.js`, `purchases.repo.js`, `purchase-items.repo.js`, `reports.repo.js`.
+Planejados para as próximas fases: `purchases.repo.js`, `purchase-items.repo.js`, `reports.repo.js`.
 
 ## Contrato
 
@@ -42,3 +44,6 @@ async function create(data, client = db) { ... }
 - Em transação, usar o `client` recebido; nunca `pool.query` no meio dela.
 - `seedCategories` chama a função SQL `seed_family_categories($1)`, criada na migration 002.
 - `remove` apaga a família em cascata (categorias, itens, compras). Só usar no fluxo de troca de família, quando ela ficou sem membros.
+- `categories.repo.remove` **não** apaga itens: o FK `items.category_id` é `ON DELETE SET NULL`. Use `countItems` antes para informar quantos ficaram sem categoria.
+- `items.repo.listPending` recebe filtros já validados; valores inválidos devem chegar como `null` para não quebrar o cast `$2::uuid`.
+- O `ORDER BY` da lista (`c.position NULLS LAST`, `lower(c.name)`, `priority`, `created_at`) é o que garante o agrupamento e a ordem exibidos.

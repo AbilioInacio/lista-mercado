@@ -1,0 +1,103 @@
+<%
+  const current = {
+    name: (locals.values && values.name) || '',
+    categoryId: (locals.values && values.categoryId) || '',
+    priority: String((locals.values && values.priority) || '2'),
+    quantity: (locals.values && values.quantity) || '1',
+    unit: (locals.values && values.unit) || 'un',
+    notes: (locals.values && values.notes) || ''
+  }
+%>
+
+<label for="item-name">Item</label>
+<input
+  id="item-name"
+  name="name"
+  type="text"
+  maxlength="80"
+  required
+  autocomplete="off"
+  placeholder="Ex.: Leite integral"
+  value="<%= current.name %>"
+/>
+<% if (locals.errors && errors.name) { %>
+<p class="field-error"><%= errors.name %></p>
+<% } %>
+
+<label for="item-category">Categoria</label>
+<select id="item-category" name="categoryId">
+  <option value="">Sem categoria</option>
+  <% categories.forEach((category) => { %>
+  <option
+    value="<%= category.id %>"
+    <%= String(category.id) === String(current.categoryId) ? 'selected' : '' %>
+  >
+    <%= category.name %>
+  </option>
+  <% }) %>
+</select>
+<% if (locals.errors && errors.categoryId) { %>
+<p class="field-error"><%= errors.categoryId %></p>
+<% } %>
+
+<label for="item-priority">Prioridade</label>
+<select id="item-priority" name="priority">
+  <% priorities.forEach((priority) => { %>
+  <option
+    value="<%= priority.value %>"
+    <%= String(priority.value) === String(current.priority) ? 'selected' : '' %>
+  >
+    <%= priority.label %>
+  </option>
+  <% }) %>
+</select>
+<% if (locals.errors && errors.priority) { %>
+<p class="field-error"><%= errors.priority %></p>
+<% } %>
+
+<div class="field-row">
+  <div class="field">
+    <label for="item-quantity">Quantidade</label>
+    <input
+      id="item-quantity"
+      name="quantity"
+      type="text"
+      inputmode="decimal"
+      maxlength="9"
+      required
+      value="<%= current.quantity %>"
+    />
+    <% if (locals.errors && errors.quantity) { %>
+    <p class="field-error"><%= errors.quantity %></p>
+    <% } %>
+  </div>
+
+  <div class="field">
+    <label for="item-unit">Unidade</label>
+    <select id="item-unit" name="unit">
+      <% units.forEach((unit) => { %>
+      <option
+        value="<%= unit.value %>"
+        <%= String(unit.value) === String(current.unit) ? 'selected' : '' %>
+      >
+        <%= unit.label %>
+      </option>
+      <% }) %>
+    </select>
+    <% if (locals.errors && errors.unit) { %>
+    <p class="field-error"><%= errors.unit %></p>
+    <% } %>
+  </div>
+</div>
+
+<label for="item-notes">Observação (opcional)</label>
+<textarea
+  id="item-notes"
+  name="notes"
+  rows="2"
+  maxlength="500"
+  placeholder="Ex.: marca preferida, sem lactose..."
+><%= current.notes %></textarea>
+<% if (locals.errors && errors.notes) { %>
+<p class="field-error"><%= errors.notes %></p>
+<% } %>

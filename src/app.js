@@ -6,6 +6,8 @@ const helmet = require('helmet')
 
 const env = require('./config/env')
 const healthRoutes = require('./routes/health.routes')
+const itemsRoutes = require('./routes/items.routes')
+const categoriesRoutes = require('./routes/categories.routes')
 const authRoutes = require('./routes/auth.routes')
 const familyRoutes = require('./routes/family.routes')
 const { notFound, errorHandler } = require('./middleware/error')
@@ -53,10 +55,8 @@ app.use(flash)
 app.use(locals)
 app.use(csrf)
 
-app.get('/', (req, res) => {
-  res.redirect(req.user ? '/familia' : '/login')
-})
-
+app.use(itemsRoutes)
+app.use(categoriesRoutes)
 app.use(authRoutes)
 app.use(familyRoutes)
 

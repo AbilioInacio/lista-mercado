@@ -1,0 +1,77 @@
+'use strict'
+
+/**
+ * Constantes de domínio compartilhadas entre models, services e views.
+ * Não dependem de banco, HTTP ou configuração.
+ */
+
+const PRIORITIES = Object.freeze([
+  { value: 1, key: 'alta', label: 'Alta' },
+  { value: 2, key: 'media', label: 'Média' },
+  { value: 3, key: 'baixa', label: 'Baixa' }
+])
+
+const PRIORITY_VALUES = Object.freeze([1, 2, 3])
+
+const PRIORITY_LABELS = Object.freeze({
+  1: 'Alta',
+  2: 'Média',
+  3: 'Baixa'
+})
+
+// Aceita o número ("1") ou a chave textual ("alta", "média").
+const PRIORITY_BY_KEY = Object.freeze({
+  1: 1,
+  2: 2,
+  3: 3,
+  alta: 1,
+  media: 2,
+  média: 2,
+  baixa: 3
+})
+
+const UNITS = Object.freeze([
+  { value: 'un', label: 'un (unidade)' },
+  { value: 'kg', label: 'kg (quilo)' },
+  { value: 'g', label: 'g (grama)' },
+  { value: 'L', label: 'L (litro)' },
+  { value: 'ml', label: 'ml (mililitro)' },
+  { value: 'pct', label: 'pct (pacote)' }
+])
+
+const UNIT_VALUES = Object.freeze(UNITS.map((unit) => unit.value))
+
+const UNIT_LABELS = Object.freeze(
+  Object.fromEntries(UNITS.map((unit) => [unit.value, unit.value]))
+)
+
+const ITEM_LIMITS = Object.freeze({
+  nameMin: 2,
+  nameMax: 80,
+  notesMax: 500,
+  quantityMax: 99999
+})
+
+const CATEGORY_LIMITS = Object.freeze({
+  nameMin: 2,
+  nameMax: 40
+})
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+function isUuid(value) {
+  return typeof value === 'string' && UUID_RE.test(value)
+}
+
+module.exports = {
+  PRIORITIES,
+  PRIORITY_VALUES,
+  PRIORITY_LABELS,
+  PRIORITY_BY_KEY,
+  UNITS,
+  UNIT_VALUES,
+  UNIT_LABELS,
+  ITEM_LIMITS,
+  CATEGORY_LIMITS,
+  isUuid
+}

@@ -1,0 +1,31 @@
+<%- include('../partials/head', { title: 'Editar item' }) %>
+<%- include('../partials/nav') %>
+
+<main class="container">
+  <%- include('../partials/flash') %>
+
+  <section class="card">
+    <p class="eyebrow">Lista de compras</p>
+    <h1>Editar item</h1>
+    <p class="muted small">
+      Incluído por <%= item.authorName || 'alguém da família' %>.
+      Quem edita não muda o autor original.
+    </p>
+
+    <% if (locals.errors && errors.form) { %>
+    <p class="alert alert-error"><%= errors.form %></p>
+    <% } %>
+
+    <form method="post" action="/itens/<%= item.id %>/editar" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <%- include('../partials/item-fields', { values, categories, units, priorities, errors }) %>
+
+      <div class="form-actions">
+        <button class="button" type="submit">Salvar</button>
+        <a class="button button-secondary" href="/">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

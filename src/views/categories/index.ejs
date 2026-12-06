@@ -1,0 +1,95 @@
+<%- include('../partials/head', { title: 'Categorias' }) %>
+<%- include('../partials/nav') %>
+
+<main class="container">
+  <%- include('../partials/flash') %>
+
+  <section class="list-head">
+    <div>
+      <p class="eyebrow">Organização</p>
+      <h1>Categorias</h1>
+      <p class="muted small"><%= categories.length %> categoria(s) na família.</p>
+    </div>
+    <a class="button button-secondary" href="/">Voltar para a lista</a>
+  </section>
+
+  <details class="card item-add" <%= locals.openForm ? 'open' : '' %>>
+    <summary>+ Nova categoria</summary>
+
+    <form method="post" action="/categorias" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <label for="category-name">Nome da categoria</label>
+      <input
+        id="category-name"
+        name="name"
+        type="text"
+        maxlength="40"
+        required
+        autocomplete="off"
+        placeholder="Ex.: Feira"
+        value="<%= (locals.values && values.name) || '' %>"
+      />
+      <% if (locals.errors && errors.name) { %>
+      <p class="field-error"><%= errors.name %></p>
+      <% } %>
+      <% if (locals.errors && errors.form) { %>
+      <p class="alert alert-error"><%= errors.form %></p>
+      <% } %>
+      <button class="button" type="submit">Criar categoria</button>
+    </form>
+  </details>
+
+  <section class="card">
+    <h2>Suas categorias</h2>
+
+    <% if (categories.length === 0) { %>
+    <p class="muted">Nenhuma categoria ainda. Crie a primeira acima.</p>
+    <% } else { %>
+    <ul class="category-list">
+      <% categories.forEach((category) => { %>
+      <%
+        const itemCount = category.itemCount || 0
+        const confirmText = itemCount > 0
+          ? `Remover "${category.name}"? ${itemCount} item(ns) ficarão sem categoria.`
+          : `Remover "${category.name}"?`
+        const editing = locals.editingId === category.id
+        const value = editing && locals.values && values.name ? values.name : category.name
+      %>
+      <li class="category-row">
+        <form method="post" action="/categorias/<%= category.id %>/editar" class="category-rename">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <label class="sr-only" for="category-<%= category.id %>">
+            Nome da categoria <%= category.name %>
+          </label>
+          <input
+            id="category-<%= category.id %>"
+            name="name"
+            type="text"
+            maxlength="40"
+            required
+            value="<%= value %>"
+          />
+          <button class="button button-secondary" type="submit">Salvar</button>
+        </form>
+
+        <div class="category-side">
+          <span class="muted small"><%= itemCount %> item(ns)</span>
+          <form method="post" action="/categorias/<%= category.id %>/remover" data-confirm="<%= confirmText %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="link-button link-danger">Remover</button>
+          </form>
+        </div>
+      </li>
+      <% }) %>
+    </ul>
+    <% } %>
+
+    <% if (locals.errors && (errors.name || errors.form)) { %>
+    <p class="alert alert-error">
+      <%= errors.name || errors.form %>
+    </p>
+    <% } %>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

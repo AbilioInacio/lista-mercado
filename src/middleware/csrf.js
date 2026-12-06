@@ -23,6 +23,9 @@ function safeEqual(a, b) {
  * GET/HEAD garante o token; POST/PUT/PATCH/DELETE exigem `_csrf` válido.
  */
 function csrf(req, res, next) {
+  // Garante o token antes de validar: páginas de erro (403) também precisam dele.
+  res.locals.csrfToken = ensureToken(req)
+
   if (!SAFE_METHODS.has(req.method)) {
     const sent = (req.body && req.body._csrf) || req.get('x-csrf-token')
     const expected = req.session && req.session.csrfToken
@@ -32,7 +35,6 @@ function csrf(req, res, next) {
     }
   }
 
-  res.locals.csrfToken = ensureToken(req)
   return next()
 }
 
