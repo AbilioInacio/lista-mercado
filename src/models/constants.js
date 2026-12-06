@@ -62,6 +62,13 @@ const UNIT_GROUPS = Object.freeze({
   pct: { group: 'count', factor: 1, displayFactor: 1, baseLabel: 'un' }
 })
 
+const UNIT_GROUP_LABELS = Object.freeze({
+  mass: 'massa (kg)',
+  volume: 'volume (L)',
+  length: 'comprimento (m)',
+  count: 'contagem (un)'
+})
+
 const ITEM_LIMITS = Object.freeze({
   nameMin: 2,
   nameMax: 80,
@@ -115,6 +122,7 @@ module.exports = {
   UNIT_VALUES,
   UNIT_LABELS,
   UNIT_GROUPS,
+  UNIT_GROUP_LABELS,
   ITEM_LIMITS,
   CATEGORY_LIMITS,
   PURCHASE_LIMITS,

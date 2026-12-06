@@ -9,14 +9,14 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `errors.js` | `AppError` + `ValidationError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `TooManyRequestsError` (429). Carregam `status`, `code` e `fieldErrors` |
-| `constants.js` | `PRIORITIES`, `PRIORITY_LABELS`, `PRIORITY_BY_KEY`, `UNITS` (`un, kg, g, L, ml, m, cm, pct`), `UNIT_GROUPS` (grupo/fator para normalizar por kg/L/m/un), limites de item/categoria/compra/mercado/observação, `PRICE_KINDS`/`PRICE_KIND_VALUES`/`PRICE_KIND_LABELS` e `isUuid` |
+| `constants.js` | `PRIORITIES`, `PRIORITY_LABELS`, `PRIORITY_BY_KEY`, `UNITS` (`un, kg, g, L, ml, m, cm, pct`), `UNIT_GROUPS` (grupo/fator para normalizar por kg/L/m/un), `UNIT_GROUP_LABELS` (massa/volume/comprimento/contagem), limites de item/categoria/compra/mercado/observação, `PRICE_KINDS`/`PRICE_KIND_VALUES`/`PRICE_KIND_LABELS` e `isUuid` |
 | `user.model.js` | `normalizeName`, `normalizeEmail`, `validateRegistration`, `validateLogin`, `fromRow`, `toPublic`. `fromRow(row, { withSecret: true })` inclui `passwordHash` só para o login |
 | `family.model.js` | `normalizeFamilyName`, `normalizeInviteCode`, `isValidInviteCode`, `validateFamilyName`, `defaultFamilyName`, `fromRow` |
 | `category.model.js` | `normalizeName`, `validateCategoryName` (2–40 caracteres), `fromRow` (inclui `itemCount` quando a query trouxer `item_count`) |
 | `item.model.js` | `normalizeName`, `normalizeNotes`, `parseQuantity`, `parsePriority`, `parseIsPackage`, `canonicalQuantity`, `formatQuantity`, `validateItem` (inclui produto/nome-base, marca e embalagem), `validateQuickItem` (atalho “só adicionar”: só o nome obrigatório, resto em defaults) e `fromRow` (expõe `productName`, `brand`, `packageText`...) |
 | `purchase.model.js` | `validateStart` (loja opcional com padrão “Mercado” + observação), `validateChecklistItem` (checklist antiga), `validateCartEntry` (situação, quantidade, unidade, preço unitário e observação), `parsePrice`/`formatPrice`, `moneyToCents`, `centsToDecimal`, `quantityToMilli`, `lineTotalCents`, `parseBought`, `safeNextPath` (redirect interno do “Salvar e sair”), leitura de lote (`entriesFromCartBody`, `cartValuesFromBody`), conversores de compra (inclui `storeId`), item (inclui último preço, unidade da compra e snapshot da embalagem) e resumo (total previsto), formatadores de data e helpers de formulário |
 | `report.model.js` | `fromHistoryRow` (nº de itens, contagens por situação e total gasto para a lista do histórico) |
-| `price.model.js` | `toCents` (dinheiro em string → centavos inteiros só para cálculo), `normalizedPrice` (preço por kg/L/m/un, incluindo `quantidade × conteúdo` de embalagem), `fromPriceRow` (origem compra/registro, pago/visto, total, quantidade, unitário, snapshot e normalizado) e `fromStorePriceRow` (melhor unitário por loja) |
+| `price.model.js` | `toCents`, `normalizedPrice` (preço por kg/L/m/un, incluindo `quantidade × conteúdo`), `fromPriceRow`, `fromStorePriceRow`, `fromVariantRow` (histórico + marca/embalagem), `sortVariants` (preço/recente/marca/mercado) e `groupVariantsByBase` (seções e melhor oferta por base) |
 | `store.model.js` | `normalizeName` (trim + colapso de espaços), `validateStoreName` (2–80) e `fromRow` |
 | `price-observation.model.js` | `normalizeKind`, `validateObservation` (mercado, visto/pago, preço unitário, quantidade, unidade, conteúdo de embalagem e observação), `fromRow`, `emptyValues` e `valuesFromBody` |
 
@@ -50,6 +50,7 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 - **Mercado**: nome normalizado com trim e colapso de espaços; caixa/espaço não duplicam. Acentos continuam distintos (decisão do M12).
 - **Observação de preço**: `kind` é `seen` (visto) ou `paid` (pago); preço é unitário (string com 2 casas), quantidade > 0, unidade válida e embalagem opcional em par quantidade + unidade.
 - **Normalização**: com embalagem, o conteúdo é `quantidade × packageQuantity` na unidade do conteúdo; sem embalagem, usa `quantity` + `unit`. O resultado é exibido por kg/L/m/un (ou por 100 quando fica abaixo de R$ 0,10).
+- **Comparação do produto (M13)**: variantes agrupam por `UNIT_GROUPS` (massa/volume/comprimento/contagem); a melhor de cada seção é o menor normalizado (empate pela data mais recente). Sem base válida, a linha vai para “outros” e não concorre ao destaque.
 
 ## Depende de / é usado por
 

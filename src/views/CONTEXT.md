@@ -38,7 +38,7 @@ Não há biblioteca de layout. Cada página segue:
 | `family/entrar.ejs` | Entrar em outra família por código, com aviso e confirmação de descarte |
 | `items/index.ejs` | Lista pendente agrupada por categoria, bloco “Adicionar item” com produto/marca/embalagem e preço opcional, filtros estilizados e estado vazio |
 | `items/form.ejs` | Edição de item/produto, marca e embalagem (sem preço) |
-| `items/prices.ejs` | Histórico unificado: resumo pago/visto, melhor loja, formulário de registro manual, “Comparar mercados”, sparkline, registros e ações (reativar/comparar) |
+| `items/prices.ejs` | Histórico unificado: resumo pago/visto, melhor loja, formulário de registro manual, “Comparar marcas e mercados” com filtros/tabela por base, sparkline, registros e ações (reativar/comparar) |
 | `comparison/index.ejs` | Calculadora A × B: duas fichas com preço, medida por unidade, unidade e quantos; resultado em `aria-live`, selo “Mais barato” e `<noscript>`; contexto do item e melhor loja opcionais |
 | `categories/index.ejs` | Categorias com criação inline (aberta quando não há categorias), renomear e remover |
 | `purchases/start.ejs` | Início do carrinho (“Meu carrinho”): loja opcional com padrão “Mercado”; sem itens pendentes mostra aviso e ação para adicionar |
@@ -75,6 +75,7 @@ Não há biblioteca de layout. Cada página segue:
 - O diálogo `#cart-leave-dialog` é nativo (`<dialog>`), com botões `data-leave-save`, `data-leave-discard` e `data-leave-cancel`; o JS preenche `[data-cart-next]` antes de salvar.
 - O rodapé do carrinho é fixo no mobile (com `padding-bottom` no container) e estático no desktop.
 - `items.name` é o produto (nome-base); `brand` e a embalagem são exibidos como metadados (`Italac · 2 × 800 g`), nunca concatenados no nome.
+- A comparação do produto é renderizada por seção de base (massa/volume/comprimento/contagem), com tabela `scope` e selo textual “Melhor”; o wrapper rola no mobile.
 - `comparison/index.ejs` recebe `offerA`, `offerB`, `units`, `item`, `summary` e `storePrices`; não há `<form>` nem POST.
 - As duas fichas usam `data-offer="A|B"` e os campos `data-offer-price/measure/unit/count`; `calculator.js` preenche `[data-offer-total]`, `[data-offer-result]` e o bloco `[data-calculator-result]`, além de alternar `.is-cheapest` e o selo textual.
 - O resultado é um bloco `aria-live="polite"` (sem tabela) e o `<noscript>` avisa que o cálculo precisa de JavaScript.

@@ -33,7 +33,7 @@
 | M10  | Carrinho rápido e compacto                   | ✅     |
 | M11  | Calculadora simples de comparação (A × B)    | ✅     |
 | M12  | Preços vistos, mercados e embalagem          | ✅     |
-| M13  | Comparação do produto (marca/mercado)        | ⬜     |
+| M13  | Comparação do produto (marca/mercado)        | ✅     |
 
 ## Tarefas detalhadas (M8+)
 
@@ -48,7 +48,7 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M10 | [Carrinho rápido e compacto](.devSpecs/tasks/M10-carrinho-rapido.md) | ✅ Concluído |
 | M11 | [Calculadora simples A × B](.devSpecs/tasks/M11-calculadora-simples.md) | ✅ Concluído |
 | M12 | [Preços vistos e embalagem](.devSpecs/tasks/M12-precos-e-embalagem.md) | ✅ Concluído |
-| M13 | [Comparação do produto](.devSpecs/tasks/M13-comparacao-produto.md) | ⬜ Pendente |
+| M13 | [Comparação do produto](.devSpecs/tasks/M13-comparacao-produto.md) | ✅ Concluído |
 
 ## Detalhamento
 
@@ -131,11 +131,11 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M12-6 | M12   | JS: autocomplete e revelação do mercado                                   | Agente      | ✅     | 2026-12-06    |
 | M12-7 | M12   | Normalização por conteúdo no mesmo item (preços e comparador)             | Agente      | ✅     | 2026-12-06    |
 | M12-8 | M12   | Testes, validação, documentação e commit                                  | Agente      | ✅     | 2026-12-06    |
-| M13-1 | M13   | Consulta de variantes do produto, normalização e melhor oferta            | Agente      | ⬜     | —             |
-| M13-2 | M13   | Serviço e rota: filtros, agrupamento por base e escopo                    | Agente      | ⬜     | —             |
-| M13-3 | M13   | View: seção comparativa, filtros e ordenação                              | Agente      | ⬜     | —             |
-| M13-4 | M13   | CSS e acessibilidade da tabela comparativa                                | Agente      | ⬜     | —             |
-| M13-5 | M13   | Testes, validação, documentação e commit                                  | Agente      | ⬜     | —             |
+| M13-1 | M13   | Consulta de variantes do produto, normalização e melhor oferta            | Agente      | ✅     | 2026-12-06    |
+| M13-2 | M13   | Serviço e rota: filtros, agrupamento por base e escopo                    | Agente      | ✅     | 2026-12-06    |
+| M13-3 | M13   | View: seção comparativa, filtros e ordenação                              | Agente      | ✅     | 2026-12-06    |
+| M13-4 | M13   | CSS e acessibilidade da tabela comparativa                                | Agente      | ✅     | 2026-12-06    |
+| M13-5 | M13   | Testes, validação, documentação e commit                                  | Agente      | ✅     | 2026-12-06    |
 
 > **Nota DOC-4 (2026-12-06):** "`CONTEXT.md` em todas as pastas" (DOC-1) passa a valer literalmente: toda pasta versionada tem o arquivo, exceto `.git/` e `node_modules/`. As subpastas de `src/views/`, `src/public/`, `src/db/migrations/`, `docs/m6/` e `skills/` também têm o seu.
 
@@ -190,3 +190,4 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | 2026-12-06 | M13 registrado (comparação do produto por marca/mercado); `product_name` entra no M12 |
 | 2026-12-06 | M11 concluído (calculadora A × B no frontend, `m`/`cm`, migration 005 e remoção do comparador de backend) |
 | 2026-12-06 | M12 concluído (mercados, preço visto/pago, produto/marca/embalagem, histórico unificado e normalização) |
+| 2026-12-06 | M13 concluído (comparação do produto por marca, mercado, embalagem e base) |

@@ -31,3 +31,4 @@ Folha de estilo única do app: design system mobile-first com tokens “Mercado 
 - Não remover `:focus-visible` sem substituto equivalente.
 - Testar 320 px: nenhum elemento pode causar overflow horizontal.
 - As classes `check-field`, `package-fields`, `item-price-optional`, `price-form-row`, `product-suggestions`, `brand-text`, `cart-brand/cart-package`, `price-normalized` e `source-badge` pertencem ao M12 (produto, marca, embalagem, autocomplete e preço manual).
+- As classes `product-comparison`, `variant-section`, `comparison-best-line` e `comparison-table` pertencem ao M13; a tabela tem largura mínima e rola dentro de `.comparison-table-wrap`.

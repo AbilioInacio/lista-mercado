@@ -14,7 +14,7 @@
 | `items.repo.js` | `listPending` (joins com categoria/autor e filtros opcionais), `listAuthors`, `findById`, `create`/`update` (incluem produto, marca e embalagem), `remove`, `reactivate` (bought → pending, limpa `bought_at`, preserva id e histórico), `countPending` |
 | `purchases.repo.js` | `create`/`findById`/`findOpenByFamily` (com `store_id`), `updateStore` (loja do carrinho aberto), `finish`, `remove` — compra sempre filtrada por `family_id` |
 | `purchase-items.repo.js` | `syncPending` (copia itens pendentes com unidade e snapshot da embalagem), `listByPurchase` (escopo por família, filtros, unidade da compra, produto/marca/embalagem e `LATERAL` com o último preço), `summary`, `updateState`, `updateBatch`, `addItem` (insere/atualiza já como “No carrinho”, copiando o snapshot) e `markBoughtItems` |
-| `reports.repo.js` | `listFinished`, `findFinishedById`; `listPricesByItem` — histórico unificado da view `item_price_history` (compras + observações), mais recentes primeiro; `listBestPricesByStore` — menor unitário pago por loja; `listProductSuggestions` — até 8 produtos por `product_name`, com o último preço/mercado |
+| `reports.repo.js` | `listFinished`, `findFinishedById`; `listPricesByItem` — histórico unificado da view `item_price_history`, mais recentes primeiro; `listBestPricesByStore` — menor unitário pago por loja; `listProductVariants` — variantes do mesmo `product_name` com filtros de marca/mercado/tipo/período; `listProductBrands` — marcas do produto para o filtro; `listProductSuggestions` — até 8 produtos por `product_name`, com o último preço/mercado |
 | `stores.repo.js` | `listByFamily`, `findById`, `findByName` (mesma chave de caixa/espaço do índice) e `findOrCreate` (sem duplicar mercado) |
 | `price-observations.repo.js` | `create` (observação manual com mercado, tipo, preço unitário, quantidade, unidade, snapshot de embalagem e autor) e `listByItem` |
 
@@ -62,3 +62,5 @@ async function create(data, client = db) { ... }
 - `listBestPricesByStore` usa `DISTINCT ON (store_name)` para pegar o menor unitário de cada loja e depois ordena globalmente; só considera preços pagos (`bought IS TRUE`), agora incluindo observações.
 - `stores.findOrCreate` usa `ON CONFLICT DO NOTHING` e relê pela chave normalizada; o índice único cobre caixa/espaço, não acento.
 - `listProductSuggestions` é `LIMIT 8` e uma linha por `product_name`; o último preço vem de `item_price_history` via `LATERAL`.
+- `listProductVariants` filtra por `family_id` + `lower(btrim(product_name))`, aplica marca/mercado/tipo e `make_interval(days => $6)` no SQL, devolve no máximo 200 linhas e não faz conta de dinheiro.
+- A embalagem da variante vem do snapshot (`h.package_quantity`/`h.package_unit`), não do item atual; marca e `is_package` vêm de `items`.

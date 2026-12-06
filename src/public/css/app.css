@@ -2361,6 +2361,92 @@ code {
   }
 }
 
+/* ── Comparação do produto (M13) ───────────────────────── */
+
+.product-comparison {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.variant-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.variant-section + .variant-section {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.variant-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.variant-section-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.comparison-best-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.comparison-table-wrap {
+  margin-top: var(--space-2);
+  overflow-x: auto;
+}
+
+.comparison-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.comparison-table caption {
+  margin-bottom: var(--space-2);
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.comparison-table th,
+.comparison-table td {
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.comparison-table thead th {
+  color: var(--color-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.comparison-table tbody th {
+  font-weight: 700;
+}
+
+.comparison-table .comparison-best {
+  background: var(--color-success-bg);
+}
+
+.comparison-table .best-badge {
+  margin-right: 0.25rem;
+}
+
 @media (min-width: 720px) {
   .calculator-offers {
     grid-template-columns: repeat(2, minmax(0, 1fr));

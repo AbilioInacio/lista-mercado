@@ -7,14 +7,14 @@
 
 | Campo | Valor |
 | --- | --- |
-| ID | M13 |
-| Nome | Comparação do produto (marca/mercado/embalagem) |
-| Arquivo | [tasks/M13-comparacao-produto.md](tasks/M13-comparacao-produto.md) |
-| Status | ✅ M12 concluída; M13 aguardando autorização |
-| Progresso | M12 8/8 |
+| ID | — |
+| Nome | Nenhuma tarefa em andamento |
+| Arquivo | — |
+| Status | ✅ M13 concluída; MVP fechado |
+| Progresso | M13 5/5 |
 | Subtarefa atual | — |
 | Bloqueios | Nenhum |
-| Próximo passo | Iniciar M13-1 (consulta de variantes e normalização) após autorização |
+| Próximo passo | Push do M13 e definição de novas fases, se houver |
 
 ## Checklist rápido
 
@@ -34,6 +34,11 @@
 - [x] M12-6 — JS de autocomplete, embalagem e mercado
 - [x] M12-7 — Normalização por conteúdo no histórico e no prefill da calculadora
 - [x] M12-8 — Testes, validação, documentação e commit
+- [x] M13-1 — Consulta de variantes, normalização e melhor oferta por base
+- [x] M13-2 — Serviço/rota com filtros e agrupamento
+- [x] M13-3 — View/filtros da comparação do produto
+- [x] M13-4 — CSS e acessibilidade da tabela
+- [x] M13-5 — Testes, validação, documentação e commit
 - [x] M8-1 … M8-6 — Meu carrinho
 - [x] M9-1 … M9-5 — Comparação
 
@@ -44,7 +49,7 @@
 | 1 | M10 | Carrinho rápido e compacto | [tasks/M10-carrinho-rapido.md](tasks/M10-carrinho-rapido.md) | ✅ Concluído |
 | 2 | M11 | Calculadora simples de comparação (A × B) | [tasks/M11-calculadora-simples.md](tasks/M11-calculadora-simples.md) | ✅ Concluído |
 | 3 | M12 | Preços vistos, mercados, marca e embalagem | [tasks/M12-precos-e-embalagem.md](tasks/M12-precos-e-embalagem.md) | ✅ Concluído |
-| 4 | M13 | Comparação do produto (marca/mercado/embalagem) | [tasks/M13-comparacao-produto.md](tasks/M13-comparacao-produto.md) | ⬜ Pendente |
+| 4 | M13 | Comparação do produto (marca/mercado/embalagem) | [tasks/M13-comparacao-produto.md](tasks/M13-comparacao-produto.md) | ✅ Concluído |
 
 ## Observações
 

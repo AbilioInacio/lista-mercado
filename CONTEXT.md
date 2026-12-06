@@ -95,6 +95,7 @@ route (HTTP) → service (regra) → model (entidade + validação) → reposito
 - No carrinho o preço é unitário e o total da linha é calculado; finalizar dá baixa só nos itens “No carrinho”.
 - Calculadora A × B em `/comparar` (pré-preenchida por item/carrinho): cálculo 100% no navegador, sem POST nem persistência, com base massa/volume/comprimento/contagem.
 - Produto é `items.name`/`product_name` (nome-base); marca e embalagem (`2 × 800 g`) são campos separados. Preços manuais ficam em `price_observations` e o histórico unificado em `item_price_history`; mercados em `stores`.
+- A página de preços mostra “Comparar marcas e mercados” com variantes do mesmo produto agrupadas por base (kg/L/m/un), filtros de marca/mercado/tipo/período e melhor oferta por seção.
 - Skills de apoio ficam em `skills/` (locais do projeto), nunca em configuração global.
 - Todo planejamento aprovado vira um arquivo em `.devSpecs/tasks/` antes da implementação; `TAREFAS.md` apenas indexa.
 - A tarefa em andamento e o progresso ficam em `.devSpecs/status.md`; o detalhe, em `.devSpecs/tasks/`.

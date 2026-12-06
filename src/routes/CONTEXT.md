@@ -11,7 +11,7 @@ Camada HTTP: define rotas, lê entrada, valida o mínimo, chama um service e res
 | `health.routes.js` | `GET /health` — checa o banco e responde `200`/`503` |
 | `auth.routes.js` | `GET/POST /registro`, `GET/POST /login`, `POST /logout` (com rate-limit e regeneração de sessão) |
 | `family.routes.js` | `GET /familia`, `POST /familia/renomear`, `POST /familia/codigo`, `GET/POST /familia/entrar` |
-| `items.routes.js` | `GET /` (lista), `GET /itens/sugestoes?q=` (JSON), `POST /itens` (produto/marca/embalagem e preço opcional), `GET/POST /itens/:id/precos` (histórico unificado + registro manual), `GET/POST /itens/:id/editar`, `POST /itens/:id/reativar`, `POST /itens/:id/remover` |
+| `items.routes.js` | `GET /` (lista), `GET /itens/sugestoes?q=` (JSON), `POST /itens` (produto/marca/embalagem e preço opcional), `GET/POST /itens/:id/precos` (histórico unificado + registro manual + comparação do produto por filtros), `GET/POST /itens/:id/editar`, `POST /itens/:id/reativar`, `POST /itens/:id/remover` |
 | `categories.routes.js` | `GET /categorias`, `POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` |
 | `purchases.routes.js` | `GET/POST /carrinho`, `POST /carrinho/:id/loja`, `POST /carrinho/:id/itens` (novo produto; `atalho=1` = só adicionar), `POST /carrinho/:id/pegar/:itemId` (✓), `POST /carrinho/:id/salvar` (aceita `next` interno), `POST /carrinho/:id/finalizar`, `POST /carrinho/:id/cancelar`; `GET /compras/nova` e `GET /compras/:id` redirecionam para `/carrinho`; `POST /compras/:id/itens/:itemId` fica por compatibilidade com o checklist antigo |
 | `comparison.routes.js` | `GET /comparar` — calculadora A × B (opcionalmente pré-preenchida por `?item=` e pelos parâmetros `price`/`quantity`/`unit` do carrinho) e painel do histórico do item; sem POST e sem cálculo no servidor |
@@ -50,6 +50,7 @@ router.post('/familia/renomear', async (req, res, next) => {
 - `/itens/sugestoes` exige família e devolve JSON com até 8 produtos; é a mesma consulta do `<datalist>`.
 - `POST /itens` delega ao `itemService.createItem`, que cria item + observação “visto” atomicamente quando há preço; erro de validação re-renderiza a lista com `values` e reabre o formulário.
 - `POST /itens/:id/precos` registra observação vista/paga e redireciona para a própria página; erro re-renderiza com `priceErrors` e `priceValues`.
+- `GET /itens/:id/precos` passa `req.query` ao `priceService`: `marca`, `mercado`, `tipo`, `periodo` e `ordem`; valores inválidos são ignorados e a página continua 200.
 
 ## Depende de / é usado por
 

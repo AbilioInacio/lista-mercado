@@ -5,9 +5,12 @@ const itemsRepo = require('../repositories/items.repo')
 const reportsRepo = require('../repositories/reports.repo')
 const storesRepo = require('../repositories/stores.repo')
 const observationsRepo = require('../repositories/price-observations.repo')
+const priceModel = require('../models/price.model')
 const observationModel = require('../models/price-observation.model')
 const { NotFoundError, ValidationError } = require('../models/errors')
 const { isUuid } = require('../models/constants')
+
+const VARIANT_PERIODS = Object.freeze([7, 30, 90])
 
 const SPARK_WIDTH = 100
 const SPARK_HEIGHT = 40
@@ -19,6 +22,32 @@ function familyIdOf(user) {
     throw new NotFoundError('Você ainda não pertence a uma família.')
   }
   return user.familyId
+}
+
+/** Normaliza os filtros da comparação do produto; valores inválidos são ignorados. */
+function normalizeVariantFilters(query = {}) {
+  const text = (value, max = 80) =>
+    String(value === undefined || value === null ? '' : value)
+      .trim()
+      .slice(0, max)
+
+  const brand = text(query.marca) || null
+  const store = text(query.mercado) || null
+  const typeRaw = text(query.tipo, 10).toLowerCase()
+  const type = typeRaw === 'paid' || typeRaw === 'seen' ? typeRaw : null
+  const periodRaw = Number(text(query.periodo, 5))
+  const period = VARIANT_PERIODS.includes(periodRaw) ? periodRaw : null
+  const orderRaw = text(query.ordem, 20).toLowerCase()
+  const order = priceModel.VARIANT_ORDERS.includes(orderRaw) ? orderRaw : 'preco'
+
+  return {
+    brand,
+    store,
+    type,
+    period,
+    order,
+    active: Boolean(brand || store || type || period)
+  }
 }
 
 function round1(value) {
@@ -111,7 +140,7 @@ function buildSummary(paidPrices, seenPrices, storePrices = []) {
  * `bought = true` é preço pago; `bought = false` é preço visto.
  * Item inexistente ou de outra família → 404.
  */
-async function getItemPrices(user, id) {
+async function getItemPrices(user, id, filters = null) {
   const familyId = familyIdOf(user)
 
   if (!isUuid(id)) throw new NotFoundError('Item não encontrado.')
@@ -127,7 +156,7 @@ async function getItemPrices(user, id) {
   const paidPrices = prices.filter((price) => price.bought)
   const seenPrices = prices.filter((price) => !price.bought)
 
-  return {
+  const result = {
     item,
     prices,
     paidPrices,
@@ -137,6 +166,26 @@ async function getItemPrices(user, id) {
     summary: buildSummary(paidPrices, seenPrices, storePrices),
     sparkline: buildSparkline(prices)
   }
+
+  if (filters !== null) {
+    const variantFilters = normalizeVariantFilters(filters)
+    const [variantRows, brands] = await Promise.all([
+      reportsRepo.listProductVariants(familyId, item.productName, variantFilters),
+      reportsRepo.listProductBrands(familyId, item.productName)
+    ])
+    const variants = variantRows.map((row) => priceModel.fromVariantRow(row))
+    const sections = priceModel.groupVariantsByBase(variants, variantFilters.order)
+
+    result.variantFilters = variantFilters
+    result.variantSections = sections
+    result.variantCount = variants.length
+    result.variantBrands = brands
+    result.variantStores = stores
+    result.hasMultipleBases =
+      sections.filter((section) => section.key !== 'other').length > 1
+  }
+
+  return result
 }
 
 /**

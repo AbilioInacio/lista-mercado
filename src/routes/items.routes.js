@@ -86,7 +86,11 @@ router.post('/itens', requireFamily, async (req, res, next) => {
 
 router.get('/itens/:id/precos', requireFamily, async (req, res, next) => {
   try {
-    const context = await priceService.getItemPrices(req.user, req.params.id)
+    const context = await priceService.getItemPrices(
+      req.user,
+      req.params.id,
+      req.query
+    )
 
     return res.render('items/prices', {
       title: `Preços de ${context.item.name}`,
@@ -108,7 +112,11 @@ router.post('/itens/:id/precos', requireFamily, async (req, res, next) => {
   } catch (err) {
     if (err instanceof ValidationError) {
       try {
-        const context = await priceService.getItemPrices(req.user, req.params.id)
+        const context = await priceService.getItemPrices(
+          req.user,
+          req.params.id,
+          req.query
+        )
         return res.status(err.status).render('items/prices', {
           title: `Preços de ${context.item.name}`,
           ...context,

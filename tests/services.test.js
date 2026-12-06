@@ -480,6 +480,130 @@ test('fluxos críticos de auth, itens, compra, histórico e preços', async (t) 
       await purchaseService.cancelCart(ana, cart.id)
     })
 
+    await t.test('comparação do produto por marca/mercado/embalagem (M13)', async () => {
+      const productName = 'Leite Teste M13'
+
+      const italac = await itemService.createItem(ana, {
+        productName,
+        brand: 'Italac',
+        isPackage: 'on',
+        packageQuantity: '1',
+        packageUnit: 'L',
+        quantity: '1',
+        unit: 'un',
+        priority: '2',
+        categoryId: '',
+        notes: ''
+      })
+      const ninho = await itemService.createItem(ana, {
+        productName,
+        brand: 'Ninho',
+        isPackage: 'on',
+        packageQuantity: '400',
+        packageUnit: 'g',
+        quantity: '1',
+        unit: 'un',
+        priority: '2',
+        categoryId: '',
+        notes: ''
+      })
+      const solto = await itemService.createItem(ana, {
+        productName,
+        brand: 'Italac',
+        quantity: '1',
+        unit: 'L',
+        priority: '2',
+        categoryId: '',
+        notes: ''
+      })
+
+      await priceService.registerObservation(ana, italac.id, {
+        storeName: 'Mercado M13 A',
+        kind: 'paid',
+        unitPrice: '4,20',
+        quantity: '1',
+        unit: 'un'
+      })
+      await priceService.registerObservation(ana, ninho.id, {
+        storeName: 'Mercado M13 B',
+        kind: 'seen',
+        unitPrice: '5,49',
+        quantity: '1',
+        unit: 'un'
+      })
+      await priceService.registerObservation(ana, solto.id, {
+        storeName: 'Mercado M13 A',
+        kind: 'paid',
+        unitPrice: '4,50',
+        quantity: '1',
+        unit: 'L'
+      })
+
+      const base = await priceService.getItemPrices(ana, italac.id)
+      assert.equal(base.variantSections, undefined)
+
+      const all = await priceService.getItemPrices(ana, italac.id, {})
+      assert.equal(all.variantCount, 3)
+      assert.equal(all.hasMultipleBases, true)
+      assert.deepEqual(
+        all.variantSections.map((section) => section.key),
+        ['mass', 'volume']
+      )
+      assert.equal(all.variantSections[0].best.itemId, ninho.id)
+      assert.equal(all.variantSections[0].best.normalizedText, 'R$ 13,73/kg')
+      assert.equal(all.variantSections[1].best.itemId, italac.id)
+      assert.equal(all.variantSections[1].best.normalizedText, 'R$ 4,20/L')
+      assert.deepEqual(all.variantBrands, ['Italac', 'Ninho'])
+      assert.ok(all.variantStores.some((store) => store.name === 'Mercado M13 A'))
+      assert.equal(all.variantFilters.order, 'preco')
+
+      const byBrand = await priceService.getItemPrices(ana, italac.id, {
+        marca: 'Ninho'
+      })
+      assert.equal(byBrand.variantCount, 1)
+      assert.deepEqual(
+        byBrand.variantSections.map((section) => section.key),
+        ['mass']
+      )
+
+      const byStore = await priceService.getItemPrices(ana, italac.id, {
+        mercado: 'Mercado M13 A'
+      })
+      assert.equal(byStore.variantCount, 2)
+      assert.deepEqual(
+        byStore.variantSections.map((section) => section.key),
+        ['volume']
+      )
+
+      const byType = await priceService.getItemPrices(ana, italac.id, {
+        tipo: 'seen'
+      })
+      assert.equal(byType.variantCount, 1)
+      assert.equal(byType.variantSections[0].best.itemId, ninho.id)
+
+      const paidRecent = await priceService.getItemPrices(ana, italac.id, {
+        tipo: 'paid',
+        ordem: 'recente'
+      })
+      assert.equal(paidRecent.variantCount, 2)
+      assert.equal(paidRecent.variantFilters.order, 'recente')
+
+      const invalid = await priceService.getItemPrices(ana, italac.id, {
+        tipo: 'x',
+        periodo: '999',
+        ordem: 'x'
+      })
+      assert.equal(invalid.variantCount, 3)
+      assert.equal(invalid.variantFilters.type, null)
+      assert.equal(invalid.variantFilters.period, null)
+      assert.equal(invalid.variantFilters.order, 'preco')
+
+      await assert.rejects(
+        () => priceService.getItemPrices(carlos, italac.id, {}),
+        NotFoundError
+      )
+    })
+
     await t.test('histórico por loja e escopo de preços', async () => {
       const context = await priceService.getItemPrices(ana, itemA.id)
       assert.equal(context.item.id, itemA.id)

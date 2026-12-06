@@ -2,7 +2,7 @@
 
 const purchaseModel = require('./purchase.model')
 const itemModel = require('./item.model')
-const { UNIT_GROUPS } = require('./constants')
+const { UNIT_GROUPS, UNIT_GROUP_LABELS } = require('./constants')
 
 /**
  * Converte dinheiro em string decimal ("12.34") para centavos inteiros.
@@ -137,4 +137,131 @@ function fromStorePriceRow(row) {
   }
 }
 
-module.exports = { toCents, normalizedPrice, fromPriceRow, fromStorePriceRow }
+/** Linha de `listProductVariants`: histórico do item + marca/embalagem do item. */
+function fromVariantRow(row) {
+  if (!row) return null
+
+  const base = fromPriceRow(row)
+
+  return {
+    ...base,
+    itemId: row.item_id,
+    productName: row.product_name || null,
+    brand: row.brand || null,
+    isPackage: base.packageQuantity !== null && Boolean(base.packageUnit),
+    note: row.note || null,
+    isBest: false
+  }
+}
+
+const VARIANT_ORDERS = Object.freeze(['preco', 'recente', 'marca', 'mercado'])
+const SECTION_ORDER = Object.freeze(['mass', 'volume', 'length', 'count', 'other'])
+
+function compareText(left, right) {
+  const a = String(left || '').toLocaleLowerCase('pt-BR')
+  const b = String(right || '').toLocaleLowerCase('pt-BR')
+
+  if (!a && b) return 1
+  if (a && !b) return -1
+  return a.localeCompare(b, 'pt-BR')
+}
+
+function compareDateDesc(a, b) {
+  return new Date(b.finishedAt).getTime() - new Date(a.finishedAt).getTime()
+}
+
+function compareNormalized(a, b) {
+  const left = a.normalizedMilliCents
+  const right = b.normalizedMilliCents
+
+  if (left === null && right === null) return 0
+  if (left === null) return 1
+  if (right === null) return -1
+  return left - right
+}
+
+function sortVariants(variants, order = 'preco') {
+  const sorted = Array.isArray(variants) ? variants.slice() : []
+  const chosen = VARIANT_ORDERS.includes(order) ? order : 'preco'
+
+  if (chosen === 'recente') {
+    sorted.sort((a, b) => compareDateDesc(a, b) || compareNormalized(a, b))
+  } else if (chosen === 'marca') {
+    sorted.sort(
+      (a, b) =>
+        compareText(a.brand, b.brand) ||
+        compareNormalized(a, b) ||
+        compareDateDesc(a, b)
+    )
+  } else if (chosen === 'mercado') {
+    sorted.sort(
+      (a, b) =>
+        compareText(a.storeName, b.storeName) ||
+        compareNormalized(a, b) ||
+        compareDateDesc(a, b)
+    )
+  } else {
+    sorted.sort((a, b) => compareNormalized(a, b) || compareDateDesc(a, b))
+  }
+
+  return sorted
+}
+
+function buildSection(key, group, order) {
+  const sorted = sortVariants(group, order)
+  let best = null
+
+  for (const variant of sorted) {
+    if (variant.normalizedMilliCents === null) continue
+
+    if (
+      !best ||
+      variant.normalizedMilliCents < best.normalizedMilliCents ||
+      (variant.normalizedMilliCents === best.normalizedMilliCents &&
+        compareDateDesc(variant, best) < 0)
+    ) {
+      best = variant
+    }
+  }
+
+  sorted.forEach((variant) => {
+    variant.isBest = best ? variant === best : false
+  })
+
+  return {
+    key,
+    label: UNIT_GROUP_LABELS[key] || 'outros',
+    best,
+    variants: sorted
+  }
+}
+
+/** Agrupa por base (massa/volume/comprimento/contagem) e marca a melhor de cada. */
+function groupVariantsByBase(variants, order = 'preco') {
+  const map = new Map()
+
+  for (const variant of Array.isArray(variants) ? variants : []) {
+    const key = variant.normalizedGroup || 'other'
+    if (!map.has(key)) map.set(key, [])
+    map.get(key).push(variant)
+  }
+
+  const sections = []
+  for (const key of SECTION_ORDER) {
+    const group = map.get(key)
+    if (group && group.length > 0) sections.push(buildSection(key, group, order))
+  }
+
+  return sections
+}
+
+module.exports = {
+  toCents,
+  normalizedPrice,
+  fromPriceRow,
+  fromStorePriceRow,
+  fromVariantRow,
+  sortVariants,
+  groupVariantsByBase,
+  VARIANT_ORDERS
+}

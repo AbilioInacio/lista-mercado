@@ -21,6 +21,25 @@
 
 ---
 
+## 2026-12-06 — M13 — Comparação do produto por marca, mercado e embalagem
+
+- **Tipo:** feat
+- **O que mudou:**
+  - `reports.repo.listProductVariants` junta `item_price_history` + `items`, filtra por família/produto (nome-base), marca, mercado, tipo e período, com `LIMIT 200`;
+  - `reports.repo.listProductBrands` alimenta o filtro de marca;
+  - `price.model.fromVariantRow`, `sortVariants` e `groupVariantsByBase` (seções massa/volume/comprimento/contagem, melhor oferta por base, empate pela data);
+  - `price.service.getItemPrices` aceita filtros opcionais, normaliza parâmetros e devolve `variantSections`, `variantBrands`, `variantCount` e `hasMultipleBases`;
+  - `GET /itens/:id/precos` repassa `marca`, `mercado`, `tipo`, `periodo` e `ordem`;
+  - seção “Comparar marcas e mercados” com filtros, tabela acessível, destaque textual “Melhor”, aviso de bases diferentes e estados vazios;
+  - CSS da tabela comparativa com rolagem horizontal no mobile.
+- **Por quê:** transformar o histórico do item na visão de decisão do produto, comparando variantes por marca, mercado, embalagem e base sem cruzar unidades incompatíveis.
+- **Arquivos principais:** `src/repositories/reports.repo.js`, `src/models/{price,constants}.js`, `src/services/price.service.js`, `src/routes/items.routes.js`, `src/views/items/prices.ejs`, `src/public/css/app.css`, `tests/`.
+- **Validação:** `npm test` **43/43**; consulta real do demo (2 variantes de “Leite”, volume, melhor R$4,90/L); produto temporário de duas bases mostrou massa/volume, aviso de não comparabilidade, marcas A/B e filtro por marca/tipo; filtros inválidos ignorados; item de outra família → 404; contadores restaurados (13 itens, 5 mercados, 0 observações, 5 compras, 21 linhas). Sem navegador redimensionável, 320 px/teclado foram validados por CSS/estrutura.
+- **Problemas e solução:** `SELECT DISTINCT i.brand ... ORDER BY lower(i.brand)` falhou no Postgres; trocado por `GROUP BY i.brand ORDER BY lower(i.brand)`. A chamada do `/comparar` continua sem variantes; a página de preços passa os filtros como terceiro argumento.
+- **Commit:** `feat: comparação do produto por marca e mercado (M13)`
+
+---
+
 ## 2026-12-06 — M12 — Preços vistos, mercados, marca e embalagem
 
 - **Tipo:** feat

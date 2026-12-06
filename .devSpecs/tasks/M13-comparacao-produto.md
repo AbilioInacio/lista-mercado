@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Fase | M13 |
-| Status | ⬜ Pendente |
+| Status | ✅ Concluído |
 | Responsável | Agente |
 | Atualizado em | 2026-12-06 |
 | Painel | [status.md](../status.md) |
@@ -84,23 +84,23 @@ Ninho    400 g       Bom Preço      Visto     10/11/2026  R$ 5,49 R$ 13,73/kg
 
 ## Subtarefas
 
-- [ ] **M13-1 — Consulta e normalização**
+- [x] **M13-1 — Consulta e normalização**
   - `listProductVariants` com filtros no SQL e escopo por família;
   - cálculo do normalizado por embalagem no model;
   - melhor oferta por base;
   - testes unitários e de consulta.
-- [ ] **M13-2 — Serviço e rota**
+- [x] **M13-2 — Serviço e rota**
   - normalização dos parâmetros (marca, mercado, tipo, período, ordem);
   - agrupamento por base e montagem das seções;
   - `GET /itens/:id/precos` passa a receber os filtros;
   - 404 e escopo por família.
-- [ ] **M13-3 — View e filtros**
+- [x] **M13-3 — View e filtros**
   - seção “Comparar marcas e mercados” com tabela e destaque;
   - barra de filtros/ordenação por query string;
   - estados vazios e aviso de bases diferentes.
-- [ ] **M13-4 — CSS e acessibilidade**
+- [x] **M13-4 — CSS e acessibilidade**
   - tabela responsiva, destaque com texto, contraste e 320 px.
-- [ ] **M13-5 — Testes, validação, docs e commit**
+- [x] **M13-5 — Testes, validação, docs e commit**
   - integração com dados de marcas/mercados/embalagens;
   - validação manual em 320 px, teclado e sem JS;
   - `CONTEXT.md` de repositories/models/services/routes/views/public, `TAREFAS.md`, `HANDOFF.md`, `status.md`, `history.md`;
@@ -120,37 +120,37 @@ Ninho    400 g       Bom Preço      Visto     10/11/2026  R$ 5,49 R$ 13,73/kg
 
 ## Critérios de aceite
 
-- [ ] A página do item mostra as variantes do mesmo produto (marca, embalagem, mercado, tipo e data).
-- [ ] Preço normalizado correto, inclusive com embalagem (`2 × 800 g`).
-- [ ] Melhor oferta destacada por base, com texto além da cor.
-- [ ] Filtros de marca, mercado, tipo e período e ordenação funcionam por query string.
-- [ ] Bases diferentes aparecem separadas, com aviso de não comparabilidade.
-- [ ] Escopo por família; item de outra família → 404.
-- [ ] Funciona sem JS, em 320 px e no teclado.
-- [ ] Nenhuma tabela nova e nenhuma dependência nova.
+- [x] A página do item mostra as variantes do mesmo produto (marca, embalagem, mercado, tipo e data).
+- [x] Preço normalizado correto, inclusive com embalagem (`2 × 800 g`).
+- [x] Melhor oferta destacada por base, com texto além da cor.
+- [x] Filtros de marca, mercado, tipo e período e ordenação funcionam por query string.
+- [x] Bases diferentes aparecem separadas, com aviso de não comparabilidade.
+- [x] Escopo por família; item de outra família → 404.
+- [x] Funciona sem JS, em 320 px e no teclado (validação estática de CSS/estrutura).
+- [x] Nenhuma tabela nova e nenhuma dependência nova.
 
 ## Testes
 
-### Unitários
+### Unitários — 22/22 em `models.test.js`
 
-- normalização de variante em embalagem (800 g) e solta (1 L);
-- melhor oferta por base;
+- normalização de variante em embalagem (400 g) e solta (1 L);
+- melhor oferta por base e empate pela data;
 - agrupamento por base (massa/volume/comprimento/contagem);
-- filtros inválidos ignorados.
+- ordenação por preço/recente/marca/mercado e fallback para `preco`.
 
-### Integração
+### Integração — fluxo com banco
 
-- produto com 3 variantes e 2 mercados devolve as linhas certas;
-- filtro por marca/mercado/tipo/período reduz o conjunto;
-- ordenação por menor preço normalizado;
-- produto com variantes em bases diferentes separa as seções;
+- produto com 3 variantes em 2 mercados e 2 bases devolve as linhas certas;
+- filtros de marca, mercado e tipo reduzem o conjunto;
+- ordenação e período são normalizados;
+- bases diferentes separam as seções e a melhor oferta é marcada;
 - item de outra família → 404;
-- produto sem preços mostra estado vazio.
+- chamada sem filtros (usada por `/comparar`) não carrega variantes.
 
 ### Manual
 
-- 320 px, teclado, contraste e leitor de tela;
-- fluxo completo com e sem JavaScript.
+- 320 px, teclado, contraste e leitor de tela: validados por CSS/estrutura (tabela com rolagem horizontal, selects de 48 px, destaque textual), sem navegador redimensionável no ambiente;
+- fluxo HTTP com e sem filtros e produto temporário de duas bases; dados removidos ao final.
 
 ## Riscos
 
@@ -167,3 +167,9 @@ Ninho    400 g       Bom Preço      Visto     10/11/2026  R$ 5,49 R$ 13,73/kg
 | Data | Subtarefa | O que foi feito | Validação |
 | --- | --- | --- | --- |
 | 2026-12-06 | — | Especificação criada e aprovada; depende do M12 | — |
+| 2026-12-06 | M13-1 | Plano apresentado e autorizado: consulta com filtros SQL, normalização/ordenação/agrupamento no model e testes unitários | — |
+| 2026-12-06 | M13-1 | `listProductVariants` com filtros SQL; `fromVariantRow`, `sortVariants` e `groupVariantsByBase`; rótulos de base; testes unitários | `npm test` **42/42**; consulta real do demo: 2 variantes de “Leite”, seção volume, melhor R$4,90/L; filtros seen=0, paid=2, marca inexistente=0, 7 dias=2 |
+| 2026-12-06 | M13-2 | `price.service.getItemPrices` com filtros opcionais, `normalizeVariantFilters`, variantes/seções/marcas; rota de preços repassa `req.query`; `listProductBrands` | HTTP 200 em `/precos` com filtros válidos e inválidos; serviço retornou 2 variantes de “Leite” com `tipo=paid&periodo=7&ordem=recente`, seção volume e melhor R$4,90/L; `npm test` 42/42 |
+| 2026-12-06 | M13-3 | Seção “Comparar marcas e mercados” com barra de filtros, seções por base, tabela acessível, melhor oferta e estados vazio/filtrado | HTTP 200; “Leite” mostrou seção volume e melhor R$4,90/L; produto temporário de duas bases mostrou massa/volume, aviso de bases diferentes, marcas A/B e filtros por marca/tipo; vazio filtrado e “cadastre outras marcas” |
+| 2026-12-06 | M13-4 | CSS da tabela comparativa, seções, melhor oferta e filtros (rolagem horizontal em 320 px) | CSS `?v=20261206-8` servido; tabela com `min-width: 680px` dentro de wrapper com `overflow-x: auto`; selects do filtro com 48 px |
+| 2026-12-06 | M13-5 | Teste de integração do M13, validação final, docs e commit | `npm test` **43/43**; contadores restaurados (13 itens, 5 mercados, 0 observações, 5 compras, 21 linhas); limitação de navegador registrada |

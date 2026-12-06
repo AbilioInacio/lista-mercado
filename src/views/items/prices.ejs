@@ -85,7 +85,7 @@
     const priceStores = locals.stores || []
     const priceUnit = priceForm.unit || item.unit
   %>
-  <section class="card price-form-card" aria-label="Registrar preço">
+  <section class="card price-form-card" id="registrar-preco" aria-label="Registrar preço">
     <div class="group-head">
       <h2>Registrar preço</h2>
     </div>
@@ -226,38 +226,198 @@
     </form>
   </section>
 
-  <section class="card comparison-stores" aria-label="Comparar mercados">
-    <div class="group-head">
-      <h2>Comparar mercados</h2>
-      <span class="count-badge"><%= summary.storeCount %></span>
+  <%
+    const variantFilters = locals.variantFilters || {
+      brand: '',
+      store: '',
+      type: '',
+      period: null,
+      order: 'preco',
+      active: false
+    }
+    const variantSections = locals.variantSections || []
+    const variantBrands = locals.variantBrands || []
+    const variantStores = locals.variantStores || stores || []
+    const variantCount = locals.variantCount || 0
+    const hasMultipleBases = Boolean(locals.hasMultipleBases)
+    const selected = (value, current) =>
+      String(value || '').toLowerCase() === String(current || '').toLowerCase()
+  %>
+
+  <form
+    method="get"
+    action="/itens/<%= item.id %>/precos"
+    class="card filters product-filters"
+    aria-label="Filtrar comparação do produto"
+  >
+    <div class="filters-head">
+      <div>
+        <p class="eyebrow">Produto</p>
+        <h2>Filtrar comparação</h2>
+      </div>
+      <% if (variantFilters.active || variantFilters.order !== 'preco') { %>
+      <a class="link-muted" href="/itens/<%= item.id %>/precos">Limpar</a>
+      <% } %>
     </div>
 
-    <% if (storePrices.length === 0) { %>
-    <p class="muted small">
-      Ainda não há preços pagos registrados. O comparador também aceita ofertas
-      digitadas manualmente.
-    </p>
-    <% } else { %>
-    <ul class="compare-store-list">
-      <% storePrices.forEach((store, index) => { %>
-      <li class="compare-store-row <%= index === 0 ? 'compare-store-best' : '' %>">
-        <span>
-          <% if (index === 0) { %><span class="best-badge">Melhor</span><% } %>
-          <%= store.storeName %>
-        </span>
-        <span class="muted small">
-          R$ <%= store.unitPriceText %>/<%= item.unit %> · <%= store.finishedAtText %>
-        </span>
-      </li>
-      <% }) %>
-    </ul>
-    <% } %>
+    <div class="filter-row">
+      <div class="field">
+        <label for="variant-brand">Marca</label>
+        <div class="select-wrap">
+          <select id="variant-brand" name="marca">
+            <option value="">Todas</option>
+            <% variantBrands.forEach((brand) => { %>
+            <option value="<%= brand %>" <%= selected(brand, variantFilters.brand) ? 'selected' : '' %>>
+              <%= brand %>
+            </option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
 
-    <p>
-      <a class="button button-secondary" href="/comparar?item=<%= item.id %>">
-        Comparar embalagens
-      </a>
-    </p>
+      <div class="field">
+        <label for="variant-store">Mercado</label>
+        <div class="select-wrap">
+          <select id="variant-store" name="mercado">
+            <option value="">Todos</option>
+            <% variantStores.forEach((store) => { %>
+            <option value="<%= store.name %>" <%= selected(store.name, variantFilters.store) ? 'selected' : '' %>>
+              <%= store.name %>
+            </option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="variant-type">Tipo</label>
+        <div class="select-wrap">
+          <select id="variant-type" name="tipo">
+            <option value="">Todos</option>
+            <option value="paid" <%= variantFilters.type === 'paid' ? 'selected' : '' %>>Pago</option>
+            <option value="seen" <%= variantFilters.type === 'seen' ? 'selected' : '' %>>Visto</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="variant-period">Período</label>
+        <div class="select-wrap">
+          <select id="variant-period" name="periodo">
+            <option value="">Tudo</option>
+            <option value="7" <%= String(variantFilters.period) === '7' ? 'selected' : '' %>>7 dias</option>
+            <option value="30" <%= String(variantFilters.period) === '30' ? 'selected' : '' %>>30 dias</option>
+            <option value="90" <%= String(variantFilters.period) === '90' ? 'selected' : '' %>>90 dias</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="variant-order">Ordem</label>
+        <div class="select-wrap">
+          <select id="variant-order" name="ordem">
+            <option value="preco" <%= variantFilters.order === 'preco' ? 'selected' : '' %>>Menor preço</option>
+            <option value="recente" <%= variantFilters.order === 'recente' ? 'selected' : '' %>>Mais recente</option>
+            <option value="marca" <%= variantFilters.order === 'marca' ? 'selected' : '' %>>Marca</option>
+            <option value="mercado" <%= variantFilters.order === 'mercado' ? 'selected' : '' %>>Mercado</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-actions">
+      <button class="button" type="submit">Aplicar filtros</button>
+      <span class="muted small"><%= variantCount %> variante(s)</span>
+    </div>
+  </form>
+
+  <section class="card product-comparison" aria-label="Comparar marcas e mercados">
+    <div class="group-head">
+      <h2>Comparar marcas e mercados</h2>
+      <span class="count-badge"><%= variantCount %></span>
+    </div>
+
+    <% if (variantSections.length === 0) { %>
+      <% if (variantFilters.active) { %>
+      <p class="muted">Nenhuma variante com esses filtros.</p>
+      <p><a class="link-muted" href="/itens/<%= item.id %>/precos">Limpar filtros</a></p>
+      <% } else { %>
+      <p class="muted">
+        Ainda não há preços suficientes deste produto. Registre um preço para
+        começar a comparar marcas, mercados e embalagens.
+      </p>
+      <p><a class="button button-secondary" href="#registrar-preco">Registrar preço</a></p>
+      <% } %>
+    <% } else { %>
+      <% if (hasMultipleBases) { %>
+      <p class="alert alert-warning">
+        Este produto tem variantes em bases diferentes. Cada seção é comparada
+        separadamente; kg, L, m e un não são cruzados.
+      </p>
+      <% } %>
+
+      <% variantSections.forEach((section) => { %>
+      <div class="variant-section">
+        <div class="variant-section-head">
+          <h3><%= section.label %></h3>
+          <% if (section.best) { %>
+          <p class="comparison-best-line">
+            <span class="best-badge">Melhor</span>
+            <strong><%= section.best.brand || 'Sem marca' %></strong>
+            · <%= section.best.storeName %>
+            · <%= section.best.normalizedText %>
+          </p>
+          <% } %>
+        </div>
+
+        <div class="comparison-table-wrap">
+          <table class="comparison-table">
+            <caption>
+              Comparação por <%= section.label %>. A melhor oferta é a de menor
+              preço normalizado.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Marca</th>
+                <th scope="col">Embalagem</th>
+                <th scope="col">Mercado</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Data</th>
+                <th scope="col">Preço</th>
+                <th scope="col">Normalizado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% section.variants.forEach((variant) => { %>
+              <tr class="<%= variant.isBest ? 'comparison-best' : '' %>">
+                <th scope="row">
+                  <% if (variant.isBest) { %><span class="best-badge">Melhor</span> <% } %>
+                  <%= variant.brand || '—' %>
+                </th>
+                <td>
+                  <% if (variant.packageText) { %>
+                  <%= variant.quantityText %> × <%= variant.packageText %>
+                  <% } else { %>
+                  <%= variant.quantityText %> <%= variant.unit || item.unit %>
+                  <% } %>
+                </td>
+                <td><%= variant.storeName %></td>
+                <td><%= variant.situationLabel %></td>
+                <td><%= variant.finishedAtText %></td>
+                <td>R$ <%= variant.priceText %></td>
+                <td><%= variant.normalizedText || '—' %></td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+
+        <% if (section.variants.length === 1) { %>
+        <p class="muted small">Cadastre outras marcas para comparar.</p>
+        <% } %>
+      </div>
+      <% }) %>
+    <% } %>
   </section>
 
   <% if (prices.length === 0) { %>

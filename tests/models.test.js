@@ -465,6 +465,139 @@ test('normalização por conteúdo usa a embalagem quando existir', () => {
   )
 })
 
+test('variantes do produto normalizam, ordenam e elegem a melhor por base', () => {
+  const rows = [
+    {
+      item_id: 'a',
+      product_name: 'Leite',
+      brand: 'Italac',
+      source: 'purchase',
+      store_name: 'Central',
+      finished_at: '2026-11-12T10:00:00Z',
+      price: '8.40',
+      bought: true,
+      quantity: '2.000',
+      unit: 'un',
+      unit_price: '4.20',
+      package_quantity: '1.000',
+      package_unit: 'L'
+    },
+    {
+      item_id: 'b',
+      product_name: 'Leite',
+      brand: 'Ninho',
+      source: 'observation',
+      store_name: 'Bom Preço',
+      finished_at: '2026-11-10T10:00:00Z',
+      price: '5.49',
+      bought: false,
+      quantity: '1.000',
+      unit: 'un',
+      unit_price: '5.49',
+      package_quantity: '400.000',
+      package_unit: 'g'
+    },
+    {
+      item_id: 'c',
+      product_name: 'Leite',
+      brand: 'Italac',
+      source: 'purchase',
+      store_name: 'Central',
+      finished_at: '2026-11-11T10:00:00Z',
+      price: '4.20',
+      bought: true,
+      quantity: '1.000',
+      unit: 'un',
+      unit_price: '4.20',
+      package_quantity: '1.000',
+      package_unit: 'L'
+    },
+    {
+      item_id: 'd',
+      product_name: 'Leite',
+      brand: 'Ninho',
+      source: 'purchase',
+      store_name: 'Central',
+      finished_at: '2026-11-09T10:00:00Z',
+      price: '5.49',
+      bought: true,
+      quantity: '1.000',
+      unit: 'un',
+      unit_price: '5.49',
+      package_quantity: '400.000',
+      package_unit: 'g'
+    },
+    {
+      item_id: 'e',
+      product_name: 'Leite',
+      brand: null,
+      source: 'observation',
+      store_name: 'X',
+      finished_at: '2026-11-08T10:00:00Z',
+      price: '1.00',
+      bought: true,
+      quantity: '1.000',
+      unit: null,
+      unit_price: '1.00',
+      package_quantity: null,
+      package_unit: null
+    }
+  ]
+
+  const variants = rows.map((row) => priceModel.fromVariantRow(row))
+  assert.equal(variants[0].normalizedText, 'R$ 4,20/L')
+  assert.equal(variants[0].brand, 'Italac')
+  assert.equal(variants[0].isPackage, true)
+  assert.equal(variants[0].situationLabel, 'Pago')
+  assert.equal(variants[0].sourceLabel, 'Compra')
+  assert.equal(variants[1].normalizedText, 'R$ 13,73/kg')
+  assert.equal(variants[1].situationLabel, 'Visto')
+
+  const byPrice = priceModel.sortVariants(variants, 'preco')
+  assert.deepEqual(
+    byPrice.map((variant) => variant.itemId),
+    ['a', 'c', 'b', 'd', 'e']
+  )
+
+  const byRecent = priceModel.sortVariants(variants, 'recente')
+  assert.deepEqual(
+    byRecent.map((variant) => variant.itemId),
+    ['a', 'c', 'b', 'd', 'e']
+  )
+
+  const byBrand = priceModel.sortVariants(variants, 'marca')
+  assert.deepEqual(
+    byBrand.map((variant) => variant.itemId),
+    ['a', 'c', 'b', 'd', 'e']
+  )
+
+  const byStore = priceModel.sortVariants(variants, 'mercado')
+  assert.deepEqual(
+    byStore.map((variant) => variant.itemId),
+    ['b', 'a', 'c', 'd', 'e']
+  )
+
+  const sections = priceModel.groupVariantsByBase(variants, 'preco')
+  assert.deepEqual(
+    sections.map((section) => section.key),
+    ['mass', 'volume', 'other']
+  )
+  assert.equal(sections[0].label, 'massa (kg)')
+  assert.equal(sections[0].best.itemId, 'b')
+  assert.equal(sections[1].label, 'volume (L)')
+  assert.equal(sections[1].best.itemId, 'a')
+  assert.equal(sections[0].variants.find((variant) => variant.itemId === 'b').isBest, true)
+  assert.equal(sections[0].variants.find((variant) => variant.itemId === 'd').isBest, false)
+  assert.equal(sections[2].best, null)
+  assert.equal(sections[2].variants[0].isBest, false)
+
+  const fallback = priceModel.sortVariants(variants, 'invalida')
+  assert.deepEqual(
+    fallback.map((variant) => variant.itemId),
+    ['a', 'c', 'b', 'd', 'e']
+  )
+})
+
 test('safeNextPath aceita só caminho interno', () => {
   assert.equal(purchaseModel.safeNextPath('/'), '/')
   assert.equal(purchaseModel.safeNextPath('/historico?x=1'), '/historico?x=1')

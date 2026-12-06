@@ -100,6 +100,66 @@ async function listBestPricesByStore(itemId, familyId, client = db) {
 }
 
 /**
+ * Variantes do mesmo produto (nome-base) com marca, embalagem, mercado,
+ * tipo e data. Filtros opcionais já normalizados pelo service.
+ */
+async function listProductVariants(familyId, productName, filters = {}, client = db) {
+  const brand = filters.brand ? String(filters.brand).trim() : null
+  const store = filters.store ? String(filters.store).trim() : null
+  const type = filters.type === 'paid' || filters.type === 'seen' ? filters.type : null
+  const period =
+    Number.isInteger(filters.period) && filters.period > 0 ? filters.period : null
+
+  const { rows } = await client.query(
+    `SELECT h.item_id, i.product_name, i.brand, i.is_package,
+            h.package_quantity::text AS package_quantity, h.package_unit,
+            h.store_id, h.store_name, h.source, h.bought,
+            h.quantity::text AS quantity, h.unit,
+            h.price::text AS price, h.unit_price::text AS unit_price,
+            h.finished_at, h.note
+     FROM item_price_history h
+     JOIN items i ON i.id = h.item_id AND i.family_id = h.family_id
+     WHERE i.family_id = $1
+       AND lower(btrim(i.product_name)) = lower(btrim($2))
+       AND (
+         $3::text IS NULL
+         OR lower(btrim(coalesce(i.brand, ''))) = lower(btrim($3))
+       )
+       AND (
+         $4::text IS NULL
+         OR lower(btrim(h.store_name)) = lower(btrim($4))
+       )
+       AND (
+         $5::text IS NULL
+         OR ($5 = 'paid' AND h.bought IS TRUE)
+         OR ($5 = 'seen' AND h.bought IS FALSE)
+       )
+       AND ($6::int IS NULL OR h.finished_at >= now() - make_interval(days => $6::int))
+     ORDER BY h.finished_at DESC, h.source
+     LIMIT 200`,
+    [familyId, productName, brand, store, type, period]
+  )
+
+  return rows
+}
+
+/** Marcas distintas das variantes do mesmo produto (para o filtro da tela). */
+async function listProductBrands(familyId, productName, client = db) {
+  const { rows } = await client.query(
+    `SELECT i.brand
+     FROM items i
+     WHERE i.family_id = $1
+       AND lower(btrim(i.product_name)) = lower(btrim($2))
+       AND i.brand IS NOT NULL
+       AND btrim(i.brand) <> ''
+     GROUP BY i.brand
+     ORDER BY lower(i.brand)`,
+    [familyId, productName]
+  )
+  return rows.map((row) => row.brand)
+}
+
+/**
  * Sugestões de produto por nome-base, com no máximo 8 itens. Uma linha por
  * `product_name` (caixa/espaços não diferenciam) e o último preço conhecido
  * da variante mais recente.
@@ -178,5 +238,7 @@ module.exports = {
   findFinishedById,
   listPricesByItem,
   listBestPricesByStore,
+  listProductVariants,
+  listProductBrands,
   listProductSuggestions
 }

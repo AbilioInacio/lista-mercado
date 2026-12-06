@@ -14,7 +14,7 @@ Regras de negócio. Orquestram models e repositories, sem conhecer HTTP (`req`/`
 | `item.service.js` | `getBoard` (lista + grupos + filtros + mercados + sugestões), `getItem`, `getItemForm`, `createItem` (produto/marca/embalagem e preço visto opcional na mesma transação), `updateItem`, `removeItem`, `reactivateItem`, `searchProductSuggestions` e helpers de valores de formulário |
 | `purchase.service.js` | `getStartContext`, `getOpenSummary`, `getCart` (carrinho aberto ou tela de início, filtros e último preço), `startCart`/`startPurchase` (cria/reaproveita mercado e grava `store_id`), `saveCart` (lote transacional), `addItemToCart` (cria item com produto/marca/embalagem e já o coloca no carrinho), `markItemBought`, `finishCart`, `updateStore` (reaproveita mercado), `cancelCart` e fluxos antigos |
 | `history.service.js` | `listPurchases` (compras finalizadas da família) e `getPurchase` (detalhe: itens, grupos por categoria e resumo; só compras `finished`) |
-| `price.service.js` | `getItemPrices` (item escopado pela família, preços pagos/vistos, melhor loja, resumo, sparkline e mercados), `registerObservation` (preço manual visto/pago, mercado existente ou novo, snapshot da embalagem, transação opcional) e `buildSparkline`. Também alimenta o painel da calculadora em `/comparar` |
+| `price.service.js` | `getItemPrices` (item escopado pela família, preços pagos/vistos, melhor loja, resumo, sparkline, mercados e, com filtros, variantes/seções/melhor oferta do produto), `registerObservation` (preço manual visto/pago, mercado existente ou novo, snapshot da embalagem, transação opcional), `normalizeVariantFilters` e `buildSparkline`. Também alimenta o painel da calculadora em `/comparar` |
 
 ## Regras de domínio implementadas
 
@@ -50,6 +50,7 @@ Regras de negócio. Orquestram models e repositories, sem conhecer HTTP (`req`/`
 - **Item com preço (M12)**: `createItem` grava item + observação “visto” na mesma transação quando `price` vem preenchido; se a observação falhar, o item não é criado. O mercado é obrigatório nesse caso.
 - **Mercado**: `purchase.service` e `price.service` usam `stores.findOrCreate`, então o mesmo mercado (caixa/espaço) é reutilizado em compras e observações.
 - **Observação manual**: `registerObservation` valida item/família, resolve `storeId` da família ou cria pelo nome, aplica unidade/quantidade/embalagem do item como defaults e grava `observed_by`.
+- **Comparação do produto (M13)**: `getItemPrices(user, id, filters)` só busca variantes quando o terceiro argumento é passado; normaliza `marca`/`mercado`/`tipo`/`periodo`/`ordem` (inválidos viram `null`/`preco`), agrupa por base e devolve `variantSections`, `variantBrands` e `hasMultipleBases`. O `/comparar` continua chamando sem filtros.
 
 ## Contrato
 
