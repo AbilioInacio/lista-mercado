@@ -31,7 +31,9 @@
 | M8   | Meu carrinho (modo mercado)                  | ✅     |
 | M9   | Comparação de produtos                       | ✅     |
 | M10  | Carrinho rápido e compacto                   | ✅     |
-| M11  | Preços vistos, mercados e embalagem          | ⬜     |
+| M11  | Calculadora simples de comparação (A × B)    | ⬜     |
+| M12  | Preços vistos, mercados e embalagem          | ⬜     |
+| M13  | Comparação do produto (marca/mercado)        | ⬜     |
 
 ## Tarefas detalhadas (M8+)
 
@@ -111,14 +113,27 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M10-4 | M10   | CSS compacto e responsivo                                                 | Agente      | ✅     | 2026-12-06    |
 | M10-5 | M10   | JS: stepper, chips com foco e guarda de saída                             | Agente      | ✅     | 2026-12-06    |
 | M10-6 | M10   | Testes, validação, documentação e commit                                  | Agente      | ✅     | 2026-12-06    |
-| M11-1 | M11   | Migration 005: mercados, marca/embalagem, observações e view unificada    | Agente      | ⬜     | —             |
-| M11-2 | M11   | Modelos de marca, embalagem e observação de preço                         | Agente      | ⬜     | —             |
-| M11-3 | M11   | Repositórios de mercados, observações, histórico e sugestões              | Agente      | ⬜     | —             |
-| M11-4 | M11   | Serviços/rotas: item com preço, registrar preço e sugestões               | Agente      | ⬜     | —             |
-| M11-5 | M11   | Views: campos de marca/embalagem e formulário de preço                    | Agente      | ⬜     | —             |
-| M11-6 | M11   | JS: autocomplete e revelação do mercado                                   | Agente      | ⬜     | —             |
-| M11-7 | M11   | Comparação usando o conteúdo da embalagem                                 | Agente      | ⬜     | —             |
-| M11-8 | M11   | Testes, validação, documentação e commit                                  | Agente      | ⬜     | —             |
+| M11-1 | M11   | Unidades de comprimento `m`/`cm` e grupo `length`                         | Agente      | ⬜     | —             |
+| M11-2 | M11   | Cálculo no frontend (`calculator.js`): normalização, diferença e economia    | Agente      | ⬜     | —             |
+| M11-3 | M11   | Rota GET-only, prefill e remoção do comparador no backend                 | Agente      | ⬜     | —             |
+| M11-4 | M11   | View das fichas + destaque ao vivo do mais barato                         | Agente      | ⬜     | —             |
+| M11-5 | M11   | CSS/acessibilidade do destaque e `<noscript>`                             | Agente      | ⬜     | —             |
+| M11-6 | M11   | Testes (`node:test`), validação, documentação e commit                    | Agente      | ⬜     | —             |
+| M12-1 | M12   | Migration 005: mercados, nome-base/marca/embalagem e view unificada       | Agente      | ⬜     | —             |
+| M12-2 | M12   | Modelos de produto, marca, embalagem e observação de preço                | Agente      | ⬜     | —             |
+| M12-3 | M12   | Repositórios de mercados, observações, histórico e sugestões              | Agente      | ⬜     | —             |
+| M12-4 | M12   | Serviços/rotas: item com preço, registrar preço e sugestões               | Agente      | ⬜     | —             |
+| M12-5 | M12   | Views: campos de marca/embalagem e formulário de preço                    | Agente      | ⬜     | —             |
+| M12-6 | M12   | JS: autocomplete e revelação do mercado                                   | Agente      | ⬜     | —             |
+| M12-7 | M12   | Normalização por conteúdo no mesmo item (preços e comparador)             | Agente      | ⬜     | —             |
+| M12-8 | M12   | Testes, validação, documentação e commit                                  | Agente      | ⬜     | —             |
+| M13-1 | M13   | Consulta de variantes do produto, normalização e melhor oferta            | Agente      | ⬜     | —             |
+| M13-2 | M13   | Serviço e rota: filtros, agrupamento por base e escopo                    | Agente      | ⬜     | —             |
+| M13-3 | M13   | View: seção comparativa, filtros e ordenação                              | Agente      | ⬜     | —             |
+| M13-4 | M13   | CSS e acessibilidade da tabela comparativa                                | Agente      | ⬜     | —             |
+| M13-5 | M13   | Testes, validação, documentação e commit                                  | Agente      | ⬜     | —             |
+
+> **Nota DOC-4 (2026-12-06):** "`CONTEXT.md` em todas as pastas" (DOC-1) passa a valer literalmente: toda pasta versionada tem o arquivo, exceto `.git/` e `node_modules/`. As subpastas de `src/views/`, `src/public/`, `src/db/migrations/`, `docs/m6/` e `skills/` também têm o seu.
 
 > Ordem executada: M4 → M5 → GIT-2 → **M6** (redesign). O M6 começou após o push do M5 e usa apenas a skill local em `skills/frontend-mobile-first/` (sem skill global e sem dependência de runtime), com a paleta contextual em variáveis `:root`.
 >
@@ -166,3 +181,6 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | 2026-12-06 | M9 concluído (comparador de embalagens, rendimento, melhor loja e integração no carrinho) |
 | 2026-12-06 | M10 e M11 planejados e registrados em `.devSpecs/tasks/`; M10 em andamento |
 | 2026-12-06 | M10 concluído (filtros retráteis, novo produto no carrinho, ✓, chips, setinhas, unidade por compra e guarda de saída) |
+| 2026-12-06 | Fases invertidas: M11 = calculadora simples (A × B), M12 = preços/embalagem; arquivos renomeados |
+| 2026-12-06 | DOC-4: `CONTEXT.md` em todas as pastas + perguntas obrigatórias de alinhamento e de início |
+| 2026-12-06 | M13 registrado (comparação do produto por marca/mercado); `product_name` entra no M12 |

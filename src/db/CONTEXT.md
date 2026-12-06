@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Infraestrutura de banco: pool de conexões, runner de migrations e a função de seed de categorias. Nenhuma regra de negócio mora aqui.
+Infraestrutura de banco: pool de conexões, runner de migrations e a função de seed de categorias. Nenhuma regra de negócio mora aqui. A subpasta `migrations/` tem `CONTEXT.md` próprio com o detalhe de cada SQL.
 
 ## O que cada arquivo faz
 

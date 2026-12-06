@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Guardar documentação de apoio que não é regra nem código: decisões arquiteturais (ADRs), diagramas e notas de pesquisa.
+Guardar documentação de apoio que não é regra nem código: decisões arquiteturais (ADRs), diagramas e notas de pesquisa. A subpasta `m6/` tem `CONTEXT.md` próprio.
 
 ## O que cada arquivo faz
 

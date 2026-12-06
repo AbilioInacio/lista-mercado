@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Templates EJS renderizados no servidor. Só apresentação: recebem dados prontos das rotas e montam HTML. Mobile-first, PT-BR.
+Templates EJS renderizados no servidor. Só apresentação: recebem dados prontos das rotas e montam HTML. Mobile-first, PT-BR. Cada subpasta (`auth/`, `items/`, `purchases/`, `partials/`, ...) tem o próprio `CONTEXT.md`; este arquivo mantém a visão da camada.
 
 ## Composição
 

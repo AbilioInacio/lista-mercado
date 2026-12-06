@@ -21,6 +21,19 @@
 
 ---
 
+## 2026-12-06 — DOC-4 — CONTEXT.md em todas as pastas e perguntas obrigatórias
+
+- **Tipo:** docs
+- **O que mudou:**
+  - criados 18 `CONTEXT.md` nas pastas que não tinham: `.devSpecs/`, `.devSpecs/tasks/`, `docs/m6/`, `skills/frontend-mobile-first/` (+ `references/`), `src/db/migrations/`, `src/public/{css,js,img}/` e as 9 subpastas de `src/views/`;
+  - `AGENTS.md`: `CONTEXT.md` obrigatório em **toda** pasta versionada, criação quando faltar (§3.1), granularidade explícita (§3.8), pergunta final após alinhamento (§1.4) e autorização antes de iniciar plano/código (§1.2);
+  - `CONTEXT.md` da raiz, `TAREFAS.md`, `HANDOFF.md`, `status.md` e `CONTEXT.md` das pastas-mãe alinhados (apontam para os filhos).
+- **Por quê:** eliminar pastas sem contexto e tornar obrigatório confirmar o alinhamento e a autorização de início, evitando alterações por suposição.
+- **Arquivos principais:** `AGENTS.md`, `CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`, `.devSpecs/*`, `docs/m6/CONTEXT.md`, `skills/**/CONTEXT.md`, `src/db/migrations/CONTEXT.md`, `src/public/**/CONTEXT.md`, `src/views/**/CONTEXT.md`.
+- **Validação:** inventário por `Get-ChildItem` sem pastas versionadas faltando (restam só `.git/` e `node_modules/`); links e Markdown revisados; nenhum código de aplicação alterado.
+- **Problemas e solução:** a regra antiga dizia "cada pasta", mas a prática excluía subpastas; a granularidade foi escrita e as 18 pastas receberam arquivo. As perguntas de alinhamento e de início eram implícitas; viraram §1.2 e §1.4 do `AGENTS.md`.
+- **Commit:** `docs: CONTEXT.md em todas as pastas e perguntas de alinhamento (DOC-4)`
+
 ## 2026-12-06 — M10 — Carrinho rápido e compacto
 
 - **Tipo:** feat

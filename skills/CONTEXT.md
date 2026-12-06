@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Guardar as skills **locais deste projeto** — instruções de trabalho versionadas junto do código, sem instalação global e sem dependência de runtime. A primeira é a skill de frontend/design mobile-first usada no M6.
+Guardar as skills **locais deste projeto** — instruções de trabalho versionadas junto do código, sem instalação global e sem dependência de runtime. A primeira é a skill de frontend/design mobile-first usada no M6. A pasta `frontend-mobile-first/` e sua subpasta `references/` têm `CONTEXT.md` próprio.
 
 ## O que cada arquivo faz
 

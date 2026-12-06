@@ -13,6 +13,7 @@ App de lista de compras compartilhada por família (MVP web/PWA). Este arquivo �
 | `TAREFAS.md` | Índice de fases, descrição e status |
 | `HANDOFF.md` | Estado atual, decisões, pendências e próximo passo |
 | `CONTEXT.md` | Este mapa (raiz) |
+| `.devSpecs/CONTEXT.md` | Mapa da pasta de planejamento e suas regras |
 | `.devSpecs/status.md` | Tarefa em andamento, progresso, bloqueios e próximo passo |
 | `.devSpecs/history.md` | Histórico append-only de alterações, com problemas e soluções |
 | `.devSpecs/tasks/*.md` | Detalhe de cada tarefa/fase (M8, M9...) |
@@ -23,9 +24,10 @@ App de lista de compras compartilhada por família (MVP web/PWA). Este arquivo �
 /
 ├── AGENTS.md · PLANO.md · TAREFAS.md · HANDOFF.md · CONTEXT.md
 ├── .devSpecs/            # planejamento vivo: status, histórico e tarefas
+│   ├── CONTEXT.md        # mapa da pasta de planejamento
 │   ├── status.md         # tarefa em andamento + progresso
 │   ├── history.md        # histórico append-only
-│   └── tasks/            # detalhe de cada fase (M8, M9...)
+│   └── tasks/            # detalhe de cada fase (M8, M9...) + CONTEXT.md
 ├── docs/                 # decisões, ADRs e registro visual do M6
 ├── docker-compose.yml    # app + Postgres 16 (host: app 3001, db 5434)
 ├── Dockerfile            # node:22-alpine, non-root
@@ -96,7 +98,7 @@ route (HTTP) → service (regra) → model (entidade + validação) → reposito
 - Todo planejamento aprovado vira um arquivo em `.devSpecs/tasks/` antes da implementação; `TAREFAS.md` apenas indexa.
 - A tarefa em andamento e o progresso ficam em `.devSpecs/status.md`; o detalhe, em `.devSpecs/tasks/`.
 - O histórico de alterações fica em `.devSpecs/history.md` (append-only).
-- Toda alteração de pasta exige atualizar o `CONTEXT.md` dela.
+- Toda pasta versionada tem `CONTEXT.md` (exceto `.git/` e `node_modules/`); toda alteração exige atualizar o da pasta e criar o que faltar.
 - Ao concluir cada fase, um commit (regra 9 do `AGENTS.md`).
 
 ## Depende de / é usado por

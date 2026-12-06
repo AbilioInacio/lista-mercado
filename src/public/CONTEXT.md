@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Arquivos estáticos servidos pelo Express em `/`: CSS, JavaScript de interface e assets do PWA.
+Arquivos estáticos servidos pelo Express em `/`: CSS, JavaScript de interface e assets do PWA. As subpastas `css/`, `js/` e `img/` têm `CONTEXT.md` próprio; aqui fica a visão da camada.
 
 ## O que cada arquivo faz
 

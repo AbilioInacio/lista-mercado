@@ -9,9 +9,10 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 ## Estado atual
 
 - **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7, M8, M9 e M10.
-- **Fase atual:** nenhuma; a próxima é o **M11** (preços vistos, mercados, marca e embalagem), já planejado em `.devSpecs/tasks/M11-precos-e-embalagem.md`.
+- **Fase atual:** nenhuma; a próxima é o **M11** (calculadora simples A × B, com cálculo no frontend), já planejado em `.devSpecs/tasks/M11-calculadora-simples.md`, seguida do **M12** (preços vistos, mercados, marca e embalagem) e do **M13** (comparação do produto por marca e mercado).
 - **Planejamento (DOC-2):** `.devSpecs/` com `status.md`, `history.md` e `tasks/`; `TAREFAS.md` virou índice das novas fases.
 - **Regras de planejamento (DOC-3):** todo novo planejamento de fase/feature vira um arquivo em `.devSpecs/tasks/` antes da implementação, com `status.md` e `history.md`; formalizado no `AGENTS.md` (seção 10).
+- **Regras de documentação (DOC-4):** toda pasta versionada tem `CONTEXT.md` (exceto `.git/` e `node_modules/`); antes de alterar plano ou código o agente pergunta se pode iniciar, e após o alinhamento faz uma pergunta final sobre algo mais a informar.
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`.
 - **Banco:** 4 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
@@ -56,6 +57,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 14. DOC-3: estratégia de arquivos formalizada no `AGENTS.md`; todo planejamento futuro vira arquivo em `.devSpecs/tasks/` antes da implementação.
 15. M8: migration `003_cart.sql` (loja padrão, `unit_price`, backfill e view), modelo do carrinho, repositórios com último preço e lote, service/rotas `/carrinho`, views compactas, CSS/JS de totais e histórico com unitário.
 16. M9: modelo de comparação, serviço, melhor preço por loja, rota/view `/comparar`, integração no carrinho e na página de preços, CSS/JS de linhas e testes.
+17. DOC-4: `CONTEXT.md` em todas as pastas (18 novos), granularidade formalizada no `AGENTS.md` e perguntas obrigatórias de alinhamento e de início.
 
 ## Validações do DOC-2 (2026-12-06)
 
@@ -309,12 +311,12 @@ M10 validado (2026-12-06):
 ## Pendências / dúvidas abertas
 
 - Nenhuma bloqueante.
-- M10 concluído; M11 é a próxima fase e ainda não começou.
+- M10 concluído; M11 (calculadora) é a próxima fase e ainda não começou; M12 (preços/embalagem) vem depois.
 - O push do M10 não foi feito (commit local); o push fica a critério do usuário.
 
 ## Próximo passo
 
-Começar o **M11** (`preços vistos, mercados, marca e embalagem`) pela **M11-1**: migration 005 com `stores`, `items.brand`/`is_package`/`package_quantity`/`package_unit`, `purchase_items` com snapshot da embalagem e `price_observations`.
+Começar o **M11** (`calculadora simples de comparação A × B`) pela **M11-1**: unidades `m`/`cm` e grupo de comprimento. O cálculo é 100% no frontend (`calculator.js`), com destaque ao vivo do cartão mais barato; `/comparar` passa a ser só GET e o comparador antigo do backend é removido (`comparison.model.js` e `comparison.service.js`). Depois do M11, seguir para o **M12** (`preços vistos, mercados, marca e embalagem`), começando pela **M12-1** (migration 005: `stores`, `items.product_name`/`brand`/`is_package`/`package_quantity`/`package_unit`, snapshot da embalagem em `purchase_items` e `price_observations`). Por último, o **M13** (`comparação do produto por marca e mercado`), começando pela **M13-1** (consulta de variantes e normalização).
 
 - Para evoluir: atualizar a tarefa em `.devSpecs/tasks/`, o `status.md` e o `history.md` a cada entrega.
 - A documentação viva (`CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`, `.devSpecs/`) deve ser atualizada a cada entrega.
@@ -331,6 +333,7 @@ Começar o **M11** (`preços vistos, mercados, marca e embalagem`) pela **M11-1*
 7. ~~DOC-3 — estratégia de arquivos formalizada no `AGENTS.md`.~~ ✅
 8. ~~M8 — carrinho em lote, preço unitário, total previsto, filtros e rodapé fixo.~~ ✅
 9. ~~M9 — comparador de embalagens, rendimento, melhor loja e integração no carrinho.~~ ✅
+10. ~~DOC-4 — `CONTEXT.md` em todas as pastas e perguntas obrigatórias de alinhamento/início.~~ ✅
 
 ## Como rodar
 

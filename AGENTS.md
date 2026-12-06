@@ -7,15 +7,16 @@
 
 - **Produto:** lista de compras compartilhada por família.
 - **Stack:** Node.js + Express + EJS + PostgreSQL + Docker. SQL puro, sem ORM. Renderização no servidor (SSR), instalável como PWA.
-- **Documentação viva:** `PLANO.md`, `TAREFAS.md`, `HANDOFF.md` e um `CONTEXT.md` em cada pasta.
+- **Documentação viva:** `PLANO.md`, `TAREFAS.md`, `HANDOFF.md` e um `CONTEXT.md` em cada pasta (exceto `.git/` e `node_modules/`).
 - **Planejamento e progresso:** `.devSpecs/` com `status.md` (tarefa em andamento), `history.md` (histórico append-only) e `tasks/` (detalhe por fase).
 - **Idioma:** interface e documentação em PT-BR. Moeda BRL.
 
 ## 1. Antes de alterar (obrigatório)
 
 1.1 Ler, nesta ordem: `AGENTS.md` → `HANDOFF.md` → `.devSpecs/status.md` → arquivo da tarefa em andamento em `.devSpecs/tasks/` → `TAREFAS.md` → `CONTEXT.md` da raiz → `CONTEXT.md` da(s) pasta(s) afetada(s).
-1.2 Apresentar o plano da mudança (arquivos, o que muda, riscos) e **aguardar aprovação**. Depois da aprovação, registrar o plano em `.devSpecs/tasks/` e apontar no `.devSpecs/status.md` antes de implementar.
+1.2 Apresentar o plano da mudança (arquivos, o que muda, riscos) e **perguntar explicitamente se pode iniciar ou se o usuário quer ajustar algo**, aguardando a resposta. Só depois da autorização, registrar o plano em `.devSpecs/tasks/` e apontar no `.devSpecs/status.md` antes de implementar.
 1.3 Em qualquer dúvida sobre requisito, nome, regra ou escopo: **perguntar**. Nunca assumir.
+1.4 Ao final de qualquer bloco de perguntas de alinhamento, fazer uma **pergunta final** perguntando se há algo mais a informar ou ajustar antes de seguir.
 
 ## 2. Durante a alteração
 
@@ -25,13 +26,14 @@
 
 ## 3. Depois da alteração (obrigatório, na mesma entrega)
 
-3.1 Atualizar o `CONTEXT.md` de **toda** pasta alterada (arquivos, funções, dependências).
+3.1 Garantir que **toda** pasta alterada tenha `CONTEXT.md` atualizado (arquivos, funções, dependências); se não existir, **criar** na mesma entrega.
 3.2 Se a estrutura de pastas mudar, atualizar também o `CONTEXT.md` da raiz.
 3.3 Atualizar o arquivo da tarefa em `.devSpecs/tasks/`: checklist, log de progresso e status.
 3.4 Atualizar `.devSpecs/status.md`: tarefa atual, progresso, bloqueios e próximo passo.
 3.5 Atualizar `.devSpecs/history.md`: nova entrada append-only com o que mudou, por quê, validação e problemas/solução.
 3.6 Atualizar `TAREFAS.md`: descrição da etapa e status.
 3.7 Atualizar `HANDOFF.md`: o que foi feito, decisões, pendências e próximo passo.
+3.8 Granularidade do `CONTEXT.md`: **toda** pasta do projeto (exceto `.git/` e `node_modules/`) tem o seu, inclusive subpastas como `src/views/items/` e `src/public/css/`. Toda pasta nova nasce com o arquivo; não existe exceção de "pasta-folha".
 
 ## 4. Padrões de código
 
@@ -51,7 +53,7 @@
 Uma tarefa só pode ir para `✅ Concluído` quando:
 
 - [ ] o código funciona no fluxo real (não só no caminho feliz);
-- [ ] o `CONTEXT.md` das pastas afetadas foi atualizado;
+- [ ] o `CONTEXT.md` de **todas** as pastas afetadas foi criado/atualizado;
 - [ ] o arquivo da tarefa em `.devSpecs/tasks/` e o `.devSpecs/status.md` foram atualizados;
 - [ ] o `.devSpecs/history.md` recebeu uma entrada;
 - [ ] o `TAREFAS.md` foi atualizado;
