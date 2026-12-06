@@ -10,7 +10,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 
 - **Fases concluídas:** DOC, M0, M1, M2, M3, M4, M5 e M6.
 - **Fase atual:** nenhuma. MVP concluído e publicado.
-- **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001, banco em `localhost:5434`.
+- **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`.
 - **Banco:** 2 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
 - **Lista (M2):** CRUD de itens e categorias, agrupamento por categoria, prioridade, autor, filtros e confirmação de remoção.
@@ -30,6 +30,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Validação (M6-4):** alvos ≥44 px (marca, Sair, ações e “Ver preços”), teclado validado em details/radios/nav, 22 pares de contraste e Lighthouse 100 em acessibilidade.
 - **Fechamento (M6-5):** fluxo completo 29/29, screenshots em `docs/m6/` e commit local do redesign.
 - **Git:** `main` sincronizada com `origin/main` no GitHub (`AbilioInacio/lista-mercado`); push final do M6 feito.
+- **Acesso na LAN (M6-7):** o app abre por IP na rede com CSS e JS. A CSP do Helmet mantém `upgrade-insecure-requests` **só em produção**; em dev ele é removido para o navegador não tentar `https://` nos estáticos.
 
 ## O que foi feito
 
@@ -240,10 +241,19 @@ M6-6 concluído:
 - docs de fechamento commitadas (`docs: conclui o redesign (M6)`) e `git push` para `origin/main`;
 - `main` sincronizada com o remoto (sem ahead); MVP encerrado.
 
+M6-7 validado (acesso por IP na LAN):
+
+- causa: a CSP do Helmet emitia `upgrade-insecure-requests` em dev, então o navegador reescrevia `/css/app.css` e `/js/app.js` para `https://` na porta 3001 e o app abria sem estilo e sem interação (localhost escapava por ser origem confiável);
+- `GET /login` em `http://192.168.0.70:3001` deixou de enviar o directive;
+- `/css/app.css` e `/js/app.js` respondem 200 (`text/css` e `application/javascript`) por HTTP na LAN;
+- `/health` responde `{"status":"ok","db":"ok"}`;
+- com `NODE_ENV=production` a CSP continua com `upgrade-insecure-requests` (app subido na 3999 dentro do container para conferir);
+- limitação: sem HTTPS o service worker não registra, então o PWA não instala pelo IP (só em localhost ou com certificado/túnel HTTPS).
+
 ## Pendências / dúvidas abertas
 
 - Nenhuma bloqueante.
-- M5 concluído; M6 concluído e publicado.
+- M5 concluído; M6 concluído e publicado; M6-7 corrigiu o acesso por IP na LAN.
 
 ## Próximo passo
 
@@ -268,6 +278,7 @@ curl http://localhost:3001/health
 ```
 
 - App: http://localhost:3001
+- Pelo celular (mesma rede Wi-Fi): `http://<IP-da-máquina>:3001` — ex.: http://192.168.0.70:3001. O PWA/offline só instala em contexto seguro (localhost ou HTTPS).
 - Banco no host: `localhost:5434` (`app` / `app`, banco `mercado`)
 - Logs: `docker compose logs -f app`
 - Migrations manualmente: `docker compose exec app npm run db:migrate`

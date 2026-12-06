@@ -8,7 +8,7 @@ Código da aplicação Express + EJS. Aqui vive o monólito renderizado no servi
 
 | Caminho | Papel |
 | --- | --- |
-| `app.js` | Cria o Express, registra `helmet`, parser, estáticos, `/health` antes da sessão, sessão, auth, flash, locals, CSRF, rotas e erro |
+| `app.js` | Cria o Express, registra `helmet`, parser, estáticos, `/health` antes da sessão, sessão, auth, flash, locals, CSRF, rotas e erro. A CSP desliga `upgrade-insecure-requests` em desenvolvimento para permitir acesso por IP na LAN (`http://192.168.x.x:3001`); em produção o directive é mantido |
 | `server.js` | Bootstrap: valida conexão, roda migrations se `RUN_MIGRATIONS=true`, sobe o servidor e trata SIGINT/SIGTERM |
 | `config/` | `env.js`: leitura e validação de variáveis de ambiente |
 | `db/` | Pool Postgres, runner de migrations, schema e seed de categorias |
@@ -45,4 +45,5 @@ server.js → app.js → session → loadUser → flash → locals → csrf
 - Não importar `pg` fora de `db/` e `repositories/`.
 - `views/` nunca recebe objeto cru do banco sem passar pelo model.
 - `/health` fica antes da sessão de propósito: não deve criar cookie nem linha em `session`.
+- A CSP é `'self'` + `upgrade-insecure-requests` **apenas em produção**. Se voltar a ativar o directive em dev, o navegador reescreve `/css` e `/js` para `https` e o app aparece sem estilo por IP na LAN (localhost escapa porque é origem confiável).
 - Mudou dependência? Rebuild com `docker compose up --build -d -V` (o volume anônimo de `node_modules` é reaproveitado sem `-V`).

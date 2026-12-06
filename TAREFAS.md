@@ -70,6 +70,7 @@
 | M6-4  | M6    | Ajustar responsividade (320–1280), teclado, contraste WCAG AA e alvos de toque | Agente   | ✅     | 2026-12-06    |
 | M6-5  | M6    | Validar fluxos, screenshots, atualizar docs e commitar o redesign        | Agente      | ✅     | 2026-12-06    |
 | M6-6  | M6    | **Push final** para o `origin` após o M6 e após qualquer tarefa extra gerada no caminho | Agente | ✅ | 2026-12-06 |
+| M6-7  | M6    | Corrigir CSS/JS ausentes ao abrir o app por IP na LAN (`upgrade-insecure-requests` só em produção) | Agente | ✅ | 2026-12-06 |
 | GIT-1 | GIT   | `git init`, `.gitattributes`, identidade local e commits iniciais         | Agente      | ✅     | 2026-12-06    |
 | GIT-2 | GIT   | Conectar remote do GitHub e `push -u origin main`                         | Agente      | ✅     | 2026-12-06    |
 
@@ -109,3 +110,4 @@
 | 2026-12-06 | M6-4 concluído (alvos, teclado, contraste e validação final) |
 | 2026-12-06 | M6-5 concluído (fluxo 29/29, screenshots e commit do redesign) |
 | 2026-12-06 | M6-6 concluído; M6 e o MVP publicados no GitHub |
+| 2026-12-06 | M6-7 concluído (acesso por IP na LAN com CSS/JS; CSP de produção preservada) |

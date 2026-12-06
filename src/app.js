@@ -40,7 +40,10 @@ app.use(
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:'],
         formAction: ["'self'"],
-        frameAncestors: ["'none'"]
+        frameAncestors: ["'none'"],
+        // Em dev o app é acessado por IP na LAN via HTTP; o upgrade forçado
+        // quebraria CSS/JS (o navegador tentaria https). Em produção permanece.
+        upgradeInsecureRequests: env.isProduction ? [] : null
       }
     }
   })
