@@ -21,6 +21,21 @@
 
 ---
 
+## 2026-12-06 — DOC-3 — Estratégia de arquivos formalizada
+
+- **Tipo:** docs
+- **O que mudou:**
+  - `AGENTS.md` ganhou a seção 10 com fontes de verdade, planejamento obrigatório, execução e conclusão;
+  - a regra 1.2 passou a exigir o registro do plano em `.devSpecs/tasks/` e o apontamento no `status.md` antes da implementação;
+  - `TAREFAS.md`, `CONTEXT.md` e `HANDOFF.md` foram alinhados ao fluxo.
+- **Por quê:** garantir que todo planejamento futuro seja dividido e organizado em arquivos, com progresso e histórico rastreáveis.
+- **Arquivos principais:** `AGENTS.md`, `.devSpecs/history.md`, `.devSpecs/status.md`, `TAREFAS.md`, `CONTEXT.md`, `HANDOFF.md`, `PLANO.md`.
+- **Validação:** links e Markdown revisados; `git diff --check`; nenhum código de aplicação alterado.
+- **Problemas e solução:** risco de o planejamento voltar a ficar só no chat; a regra agora exige arquivo, link no índice e `status.md` antes de codar.
+- **Commit:** `docs: formaliza a estratégia de tarefas no AGENTS`
+
+---
+
 ## 2026-12-06 — DOC-2 — Reestruturação da documentação
 
 - **Tipo:** docs

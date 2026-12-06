@@ -14,7 +14,7 @@
 ## 1. Antes de alterar (obrigatório)
 
 1.1 Ler, nesta ordem: `AGENTS.md` → `HANDOFF.md` → `.devSpecs/status.md` → arquivo da tarefa em andamento em `.devSpecs/tasks/` → `TAREFAS.md` → `CONTEXT.md` da raiz → `CONTEXT.md` da(s) pasta(s) afetada(s).
-1.2 Apresentar o plano da mudança (arquivos, o que muda, riscos) e **aguardar aprovação**.
+1.2 Apresentar o plano da mudança (arquivos, o que muda, riscos) e **aguardar aprovação**. Depois da aprovação, registrar o plano em `.devSpecs/tasks/` e apontar no `.devSpecs/status.md` antes de implementar.
 1.3 Em qualquer dúvida sobre requisito, nome, regra ou escopo: **perguntar**. Nunca assumir.
 
 ## 2. Durante a alteração
@@ -103,10 +103,39 @@ Portas: app em **3001** no host (3000 já ocupada), Postgres em **5434** no host
 - Antes de commitar: `git status` e `git diff --staged`.
 - Push só quando o usuário pedir; **nunca** `force-push` na `main`.
 
-## 10. Tarefas, progresso e histórico
+## 10. Estratégia de arquivos e planejamento
 
-- `TAREFAS.md` é o índice de fases e status.
-- `.devSpecs/tasks/` guarda o detalhe de cada tarefa (uma por fase).
-- `.devSpecs/status.md` aponta para a tarefa em andamento e mostra o progresso.
-- `.devSpecs/history.md` é o log append-only de alterações, com problemas e soluções.
-- Só existe **uma** tarefa em andamento por vez; ao concluir, atualize o `status.md` para a próxima.
+### 10.1 Fontes de verdade
+
+| Arquivo | Papel |
+| --- | --- |
+| `TAREFAS.md` | Índice de fases, status e links. **Não** duplica o detalhe da tarefa. |
+| `.devSpecs/tasks/<ID>-<slug>.md` | Detalhe da tarefa: objetivo, escopo, decisões, subtarefas, arquivos, critérios de aceite, testes, riscos e log de progresso. |
+| `.devSpecs/status.md` | **Única** fonte da tarefa em andamento e do progresso. |
+| `.devSpecs/history.md` | Log **append-only** de entregas, problemas e soluções. |
+| `HANDOFF.md` | Estado do projeto, decisões, pendências e próximo passo. |
+
+### 10.2 Planejamento obrigatório
+
+- Todo planejamento de fase/feature deve ser dividido em **um arquivo por fase** em `.devSpecs/tasks/`.
+- O arquivo deve existir e estar linkado em `TAREFAS.md` **antes** do início da implementação.
+- O `status.md` deve apontar para a tarefa atual **antes** de codar.
+- Planejamento discutido apenas no chat não é fonte de verdade; o que vale é o arquivo.
+- Nome em kebab-case: `M8-meu-carrinho.md`, `M9-comparacao.md`.
+- Cada arquivo deve conter, no mínimo: objetivo, escopo, decisões, subtarefas em checklist, arquivos afetados, critérios de aceite, testes, riscos e log de progresso.
+- Correções documentais pontuais podem ser registradas apenas no `history.md`; fases e features sempre ganham arquivo próprio.
+
+### 10.3 Durante a execução
+
+- Marcar a subtarefa em andamento no `status.md` e no arquivo da tarefa.
+- Registrar no log de progresso o que foi feito e qual validação foi executada.
+- Atualizar o `status.md` a cada bloco concluído.
+- Só existe **uma** tarefa em andamento por vez.
+
+### 10.4 Na conclusão
+
+- Marcar a tarefa como ✅ no arquivo e em `TAREFAS.md`.
+- Atualizar o `status.md` para a próxima tarefa (ou para “nenhuma”).
+- Adicionar entrada no `history.md` com o que mudou, por quê, validação, problemas/solução e commit.
+- Atualizar o `HANDOFF.md` e os `CONTEXT.md` afetados.
+- Fazer o commit da entrega.

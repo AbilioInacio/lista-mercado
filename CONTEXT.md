@@ -91,6 +91,7 @@ route (HTTP) → service (regra) → model (entidade + validação) → reposito
 - Lista principal em `/`, agrupada por categoria e prioridade; categorias em `/categorias`.
 - Compra em `/compras` (uma aberta por família); finalizar dá baixa só nos itens comprados.
 - Skills de apoio ficam em `skills/` (locais do projeto), nunca em configuração global.
+- Todo planejamento aprovado vira um arquivo em `.devSpecs/tasks/` antes da implementação; `TAREFAS.md` apenas indexa.
 - A tarefa em andamento e o progresso ficam em `.devSpecs/status.md`; o detalhe, em `.devSpecs/tasks/`.
 - O histórico de alterações fica em `.devSpecs/history.md` (append-only).
 - Toda alteração de pasta exige atualizar o `CONTEXT.md` dela.

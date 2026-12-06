@@ -34,6 +34,7 @@
 
 ## Observações
 
+- A estratégia de arquivos foi formalizada no `AGENTS.md` (DOC-3): todo novo planejamento de fase/feature vira um arquivo em `tasks/` antes da implementação.
 - O histórico detalhado de alterações fica em [history.md](history.md).
 - O estado geral do projeto continua em [HANDOFF.md](../HANDOFF.md).
 - O índice de fases continua em [TAREFAS.md](../TAREFAS.md).

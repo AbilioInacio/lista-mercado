@@ -11,6 +11,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6 e M7.
 - **Fase atual:** M8 (Meu carrinho) planejada e aguardando início; o detalhe está em `.devSpecs/tasks/M8-meu-carrinho.md`.
 - **Planejamento (DOC-2):** `.devSpecs/` com `status.md`, `history.md` e `tasks/`; `TAREFAS.md` virou índice das novas fases.
+- **Regras de planejamento (DOC-3):** todo novo planejamento de fase/feature vira um arquivo em `.devSpecs/tasks/` antes da implementação, com `status.md` e `history.md`; formalizado no `AGENTS.md` (seção 10).
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`.
 - **Banco:** 2 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
@@ -49,6 +50,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 11. Migrations: schema completo (incluindo `session`) e `seed_family_categories(uuid)`.
 12. Git: `git init -b main`, `.gitattributes` (LF) e identidade local configurada.
 13. DOC-2: criada a pasta `.devSpecs/` com status, histórico e especificações M8/M9; governança atualizada.
+14. DOC-3: estratégia de arquivos formalizada no `AGENTS.md`; todo planejamento futuro vira arquivo em `.devSpecs/tasks/` antes da implementação.
 
 ## Validações do DOC-2 (2026-12-06)
 
@@ -293,6 +295,7 @@ M6-7 validado (acesso por IP na LAN):
 4. ~~Push final do M6.~~ ✅
 5. ~~M7 — menu hambúrguer, tema no menu, novo bloco de item e filtros.~~ ✅
 6. ~~DOC-2 — `.devSpecs/` com status, histórico e tarefas; governança atualizada.~~ ✅
+7. ~~DOC-3 — estratégia de arquivos formalizada no `AGENTS.md`.~~ ✅
 
 ## Como rodar
 

@@ -35,6 +35,8 @@
 
 O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.devSpecs/status.md`.
 
+> Regra permanente (`AGENTS.md`, seção 10): todo planejamento aprovado vira um arquivo em `.devSpecs/tasks/` antes da implementação; este índice apenas aponta para ele.
+
 | ID | Arquivo | Status |
 | -- | ------- | ------ |
 | M8 | [Meu carrinho](.devSpecs/tasks/M8-meu-carrinho.md) | ⬜ Pendente |
@@ -132,3 +134,4 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | 2026-12-06 | M7 publicado no GitHub |
 | 2026-12-06 | M6-7 concluído (acesso por IP na LAN com CSS/JS; CSP de produção preservada) |
 | 2026-12-06 | DOC-2: `.devSpecs/` criado com status, histórico e tarefas; TAREFAS vira índice das novas fases |
+| 2026-12-06 | DOC-3: estratégia de arquivos formalizada no `AGENTS.md` (seção 10) |

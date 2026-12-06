@@ -192,6 +192,8 @@ Mobile-first: cards, botões grandes, prioridade por cor, feedback via flash.
 | M8   | Meu carrinho: lista compacta, filtros, preço unitário e total previsto   |
 | M9   | Comparação de embalagens, rendimento, histórico e mercados              |
 
+> O detalhe de cada nova fase fica em `.devSpecs/tasks/`; `TAREFAS.md` apenas indexa. A estratégia é obrigatória no `AGENTS.md` (seção 10).
+
 ## 9. Premissas
 
 - Uma compra = um mercado; preços em BRL; interface em PT-BR.
