@@ -63,10 +63,10 @@
 | M5-3  | M5    | Acessibilidade: foco, contraste, navegação por teclado                    | Agente      | ⬜     | —             |
 | M5-4  | M5    | Seed de demonstração (família fake com itens e compras)                   | Agente      | ⬜     | —             |
 | M5-5  | M5    | Testes dos services e repositórios críticos                               | Agente      | ⬜     | —             |
-| M6-1  | M6    | Pesquisar e registrar skill de frontend/design mobile-first em `skills/frontend-mobile-first/` (com fonte e licença) | Agente | ⬜ | — |
+| M6-1  | M6    | Pesquisar skill de frontend/design mobile-first **e paleta de cores adequada ao contexto** (mercado/família), com fonte e licença | Agente | ⬜ | — |
 | M6-2  | M6    | Auditar telas, fluxos e checklist mobile-first/acessibilidade             | Agente      | ⬜     | —             |
-| M6-3  | M6    | Refatorar CSS puro e views EJS (tokens, layout e componentes)             | Agente      | ⬜     | —             |
-| M6-4  | M6    | Ajustar responsividade (320–1280), teclado, contraste e alvos de toque    | Agente      | ⬜     | —             |
+| M6-3  | M6    | Refatorar CSS puro e views EJS com design tokens; **paleta centralizada em variáveis `:root` de fácil troca** | Agente | ⬜ | — |
+| M6-4  | M6    | Ajustar responsividade (320–1280), teclado, contraste WCAG AA e alvos de toque | Agente   | ⬜     | —             |
 | M6-5  | M6    | Validar fluxos, screenshots, atualizar docs e commitar o redesign        | Agente      | ⬜     | —             |
 | GIT-1 | GIT   | `git init`, `.gitattributes`, identidade local e commits iniciais         | Agente      | ✅     | 2026-12-06    |
 | GIT-2 | GIT   | Conectar remote do GitHub e `push -u origin main`                         | Agente      | ✅     | 2026-12-06    |
@@ -85,3 +85,4 @@
 | 2026-12-06 | M3 concluído e validado (compra, checklist, preços, finalizar e cancelar) |
 | 2026-12-06 | M6 registrado (redesign mobile-first após o push), com skill local em `skills/` |
 | 2026-12-06 | GIT-2 concluído (remote `origin` e push inicial para o GitHub) |
+| 2026-12-06 | M6 ajustado: paleta contextual e variáveis CSS de fácil troca |
