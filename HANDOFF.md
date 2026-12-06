@@ -13,6 +13,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001, banco em `localhost:5434`.
 - **Banco:** migrations `001_init.sql` e `002_seed_categories.sql` aplicadas; 7 tabelas + view `item_prices`.
 - **Health:** `GET /health` → `200 {"status":"ok","db":"ok"}`; retorna `503` sem banco.
+- **Git:** repositório inicializado em `main`, com 2 commits (`docs` e `feat` da base M0). Sem remote/push ainda.
 
 ## O que foi feito
 
@@ -22,6 +23,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 4. Estrutura de governança: `AGENTS.md`, `PLANO.md`, `TAREFAS.md`, `HANDOFF.md` e `CONTEXT.md` por pasta.
 5. M0: Docker Compose, Dockerfile, Express + EJS, `helmet`, pool `pg`, runner de migrations, `/health`, 404/500, placeholder e CSS base.
 6. Migrations: schema completo (incluindo a tabela `session` do `connect-pg-simple`) e função `seed_family_categories(uuid)`.
+7. Git: `git init -b main`, `.gitattributes` com normalização LF e identidade local configurada.
 
 ## Decisões tomadas
 

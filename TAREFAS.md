@@ -25,6 +25,7 @@
 | M3   | Ida ao mercado (compra)                      | ⬜     |
 | M4   | Histórico e preços                           | ⬜     |
 | M5   | Polimento e PWA                              | ⬜     |
+| GIT  | Repositório e commits                        | 🔄     |
 
 ## Detalhamento
 
@@ -61,6 +62,8 @@
 | M5-3  | M5    | Acessibilidade: foco, contraste, navegação por teclado                    | Agente      | ⬜     | —             |
 | M5-4  | M5    | Seed de demonstração (família fake com itens e compras)                   | Agente      | ⬜     | —             |
 | M5-5  | M5    | Testes dos services e repositórios críticos                               | Agente      | ⬜     | —             |
+| GIT-1 | GIT   | `git init`, `.gitattributes`, identidade local e commits iniciais         | Agente      | ✅     | 2026-12-06    |
+| GIT-2 | GIT   | Conectar remote do GitHub e `push -u origin main`                         | Agente      | ⬜     | —             |
 
 ## Histórico de atualizações
 
@@ -68,3 +71,4 @@
 | ---------- | --------------------------------------------------------------- |
 | 2026-12-06 | Criação da estrutura de governança e detalhamento de M0–M5      |
 | 2026-12-06 | M0 concluído e validado (Docker, Express/EJS, migrations, seed) |
+| 2026-12-06 | Repositório git inicializado, convenções e 2 commits iniciais   |
