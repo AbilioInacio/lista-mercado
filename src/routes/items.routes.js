@@ -4,6 +4,7 @@ const express = require('express')
 
 const itemService = require('../services/item.service')
 const purchaseService = require('../services/purchase.service')
+const priceService = require('../services/price.service')
 const { requireFamily } = require('../middleware/auth')
 const { ValidationError } = require('../models/errors')
 
@@ -69,6 +70,19 @@ router.post('/itens', requireFamily, async (req, res, next) => {
   }
 })
 
+router.get('/itens/:id/precos', requireFamily, async (req, res, next) => {
+  try {
+    const context = await priceService.getItemPrices(req.user, req.params.id)
+
+    return res.render('items/prices', {
+      title: `Preços de ${context.item.name}`,
+      ...context
+    })
+  } catch (err) {
+    return next(err)
+  }
+})
+
 router.get('/itens/:id/editar', requireFamily, async (req, res, next) => {
   try {
     const context = await itemService.getItemForm(req.user, req.params.id)
@@ -102,6 +116,22 @@ router.post('/itens/:id/editar', requireFamily, async (req, res, next) => {
         return next(renderErr)
       }
     }
+    return next(err)
+  }
+})
+
+router.post('/itens/:id/reativar', requireFamily, async (req, res, next) => {
+  try {
+    const { item, changed } = await itemService.reactivateItem(req.user, req.params.id)
+
+    if (changed) {
+      req.flash('success', `"${item.name}" voltou para a lista.`)
+    } else {
+      req.flash('warning', `"${item.name}" já está na lista.`)
+    }
+
+    return res.redirect('/')
+  } catch (err) {
     return next(err)
   }
 })

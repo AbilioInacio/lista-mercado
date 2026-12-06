@@ -1,0 +1,58 @@
+<%- include('../partials/head', { title: 'Histórico de compras' }) %>
+<%- include('../partials/nav') %>
+
+<main class="container">
+  <%- include('../partials/flash') %>
+
+  <section class="list-head">
+    <div>
+      <p class="eyebrow">Compras</p>
+      <h1>Histórico</h1>
+      <p class="muted small">
+        <%= purchases.length %> compra(s) finalizada(s)
+      </p>
+    </div>
+    <div class="list-head-actions">
+      <a class="button button-secondary" href="/">Voltar para a lista</a>
+    </div>
+  </section>
+
+  <% if (purchases.length === 0) { %>
+  <section class="card empty-state">
+    <h2>Nenhuma compra finalizada ainda</h2>
+    <p class="muted">
+      Ao finalizar uma ida ao mercado, ela aparece aqui com o total gasto.
+    </p>
+    <p><a class="button" href="/compras/nova">Ir ao mercado</a></p>
+  </section>
+  <% } else { %>
+  <% purchases.forEach((purchase) => { %>
+  <section class="card history-card">
+    <div class="history-head">
+      <div>
+        <h2><%= purchase.storeName %></h2>
+        <p class="muted small">
+          Finalizada em <%= purchase.finishedAtText %>
+          <% if (purchase.startedByName) { %>· por <%= purchase.startedByName %><% } %>
+        </p>
+      </div>
+      <p class="history-total">R$ <%= purchase.totalSpentText %></p>
+    </div>
+
+    <p class="muted small">
+      <%= purchase.boughtCount %> comprado(s) ·
+      <%= purchase.notBoughtCount %> não comprado(s) ·
+      <%= purchase.unmarkedCount %> sem marcação
+    </p>
+
+    <p class="history-actions">
+      <a class="button button-secondary small-button" href="/historico/<%= purchase.id %>">
+        Ver detalhe
+      </a>
+    </p>
+  </section>
+  <% }) %>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>

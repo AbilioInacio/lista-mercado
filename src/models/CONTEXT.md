@@ -15,6 +15,8 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 | `category.model.js` | `normalizeName`, `validateCategoryName` (2–40 caracteres), `fromRow` (inclui `itemCount` quando a query trouxer `item_count`) |
 | `item.model.js` | `normalizeName`, `normalizeNotes`, `parseQuantity`, `parsePriority`, `canonicalQuantity`, `formatQuantity`, `validateItem`, `fromRow` |
 | `purchase.model.js` | `validateStart` (loja + observação), `validateChecklistItem` (situação, quantidade, preço e observação), `parsePrice`/`formatPrice`, `parseBought`, conversores de compra, item e resumo, formatadores de data e helpers de formulário |
+| `report.model.js` | `fromHistoryRow` (nº de itens, contagens por situação e total gasto para a lista do histórico) |
+| `price.model.js` | `toCents` (dinheiro em string → centavos inteiros só para cálculo) e `fromPriceRow` (linha da view `item_prices`: pago/visto, total, quantidade e unitário em texto) |
 
 ## Contrato
 

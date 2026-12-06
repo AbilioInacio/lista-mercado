@@ -23,11 +23,12 @@ Não há biblioteca de layout. Cada página segue:
 | Caminho | Papel |
 | --- | --- |
 | `partials/head.ejs` | `<!doctype>`, meta viewport, título, CSS e abertura do `<body>` |
-| `partials/nav.ejs` | Topbar com marca, links Lista/Categorias/Família e botão Sair (quando logado) |
+| `partials/nav.ejs` | Topbar com marca, links Lista/Histórico/Categorias/Família e botão Sair (quando logado) |
 | `partials/flash.ejs` | Mensagens de sucesso/erro da sessão |
 | `partials/footer.ejs` | Rodapé, script `/js/app.js` e fechamento de `<body>`/`<html>` |
 | `partials/item-fields.ejs` | Campos reutilizáveis de item: nome, categoria, prioridade, quantidade + unidade e observação |
-| `partials/item-card.ejs` | Item na lista: nome, prioridade, quantidade, autor, observação, editar e remover |
+| `partials/item-card.ejs` | Item na lista: nome, prioridade, quantidade, autor, observação, preços, editar e remover |
+| `partials/price-sparkline.ejs` | Sparkline SVG do preço unitário (sem JavaScript): linha, pontos pagos/vistos, `role="img"` e legenda |
 | `partials/purchase-item.ejs` | Item do checklist: situação, quantidade, preço total, observação e formulário de salvar |
 | `auth/login.ejs` | Formulário de login (e-mail + senha) |
 | `auth/registro.ejs` | Formulário de registro (nome, e-mail, senha, confirmação) |
@@ -35,16 +36,19 @@ Não há biblioteca de layout. Cada página segue:
 | `family/entrar.ejs` | Entrar em outra família por código, com aviso e confirmação de descarte |
 | `items/index.ejs` | Lista pendente agrupada por categoria, formulário inline, filtros e estado vazio |
 | `items/form.ejs` | Edição de item |
+| `items/prices.ejs` | Histórico de preço do item: resumo pago/visto, sparkline, registros com loja, data, total e unitário e botão de reativar quando comprado |
 | `categories/index.ejs` | Criar, renomear e remover categorias (mostra contagem de itens) |
 | `purchases/start.ejs` | Início da compra: loja, observação e aviso de itens pendentes |
 | `purchases/show.ejs` | Checklist agrupado, resumo (comprados/não comprados/sem marcação, total) e finalizar/cancelar |
+| `history/index.ejs` | Lista de compras finalizadas: loja, data, autor, contagens, total gasto e link para o detalhe |
+| `history/show.ejs` | Detalhe somente leitura: resumo, itens por categoria, situação, quantidade, preço, quem marcou e observações |
 | `errors/403.ejs` | CSRF inválido / acesso negado |
 | `errors/404.ejs` | Rota inexistente |
 | `errors/409.ejs` | Conflito de estado (ex.: compra já finalizada) |
 | `errors/429.ejs` | Rate-limit de login/registro |
 | `errors/500.ejs` | Erro interno |
 
-Planejados (M4+): `history/*`.
+Planejados (M4+): nenhum arquivo novo previsto.
 
 ## Convenções
 

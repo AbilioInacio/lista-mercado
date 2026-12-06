@@ -115,6 +115,26 @@ async function remove(id, familyId, client = db) {
   return itemModel.fromRow(rows[0])
 }
 
+/**
+ * Volta um item comprado para a lista. O `id` e todo o histórico
+ * (`purchase_items` e view `item_prices`) são preservados.
+ * Só altera itens da família que estejam com status 'bought'.
+ */
+async function reactivate(id, familyId, client = db) {
+  const { rows } = await client.query(
+    `UPDATE items
+     SET status = 'pending',
+         bought_at = NULL,
+         updated_at = now()
+     WHERE id = $1
+       AND family_id = $2
+       AND status = 'bought'
+     RETURNING ${RETURNING_COLUMNS}`,
+    [id, familyId]
+  )
+  return itemModel.fromRow(rows[0])
+}
+
 async function countPending(familyId, client = db) {
   const { rows } = await client.query(
     `SELECT count(*)::int AS total
@@ -132,5 +152,6 @@ module.exports = {
   create,
   update,
   remove,
+  reactivate,
   countPending
 }

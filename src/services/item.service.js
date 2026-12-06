@@ -3,7 +3,7 @@
 const itemModel = require('../models/item.model')
 const categoriesRepo = require('../repositories/categories.repo')
 const itemsRepo = require('../repositories/items.repo')
-const { ValidationError, NotFoundError } = require('../models/errors')
+const { ValidationError, NotFoundError, ConflictError } = require('../models/errors')
 const { PRIORITIES, UNITS, isUuid } = require('../models/constants')
 
 function familyIdOf(user) {
@@ -156,6 +156,32 @@ async function removeItem(user, id) {
   return removed
 }
 
+/**
+ * Reativa um item comprado sem perder histórico. Se já estiver na lista,
+ * devolve o item com `changed: false` para a rota avisar sem erro.
+ */
+async function reactivateItem(user, id) {
+  const item = await getItem(user, id)
+
+  if (item.status === 'pending') {
+    return { item, changed: false }
+  }
+
+  const updated = await itemsRepo.reactivate(item.id, user.familyId)
+  if (updated) {
+    return { item: updated, changed: true }
+  }
+
+  // Corrida: outra requisição pode ter reativado entre a leitura e o UPDATE.
+  const current = await itemsRepo.findById(item.id, user.familyId)
+  if (!current) throw new NotFoundError('Item não encontrado.')
+  if (current.status === 'pending') {
+    return { item: current, changed: false }
+  }
+
+  throw new ConflictError('Não foi possível reativar o item. Tente novamente.')
+}
+
 function emptyValues() {
   return {
     name: '',
@@ -197,6 +223,7 @@ module.exports = {
   createItem,
   updateItem,
   removeItem,
+  reactivateItem,
   emptyValues,
   valuesFromItem,
   valuesFromBody

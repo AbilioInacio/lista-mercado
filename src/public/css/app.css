@@ -756,9 +756,245 @@ code {
   flex-wrap: wrap;
 }
 
+/* ── Histórico (M4) ────────────────────────────────────── */
+
+.history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.history-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.history-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.history-head p {
+  margin: 0.15rem 0 0;
+}
+
+.history-total {
+  margin: 0;
+  color: var(--primary);
+  font-size: 1.1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.history-actions {
+  margin: 0.25rem 0 0;
+}
+
+.small-button {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.history-list {
+  gap: 0;
+}
+
+.history-item {
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.history-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.history-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.history-item-head .item-name {
+  margin: 0;
+}
+
+.history-item .item-meta {
+  margin: 0.25rem 0 0;
+}
+
+.history-item .item-notes {
+  margin: 0.35rem 0 0;
+}
+
+.history-item-actions {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+}
+
+.situation-badge {
+  flex: none;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.situation-bought {
+  background: var(--ok-bg);
+  border-color: var(--ok-bg);
+  color: var(--ok);
+}
+
+.situation-not-bought {
+  background: var(--danger-bg);
+  border-color: var(--danger-bg);
+  color: var(--danger);
+}
+
+.situation-unmarked {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+/* ── Histórico de preços (M4-3) ────────────────────────── */
+
+.sparkline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.sparkline-chart {
+  width: 100%;
+  height: 120px;
+  color: var(--primary);
+}
+
+.spark-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.spark-dot-paid {
+  fill: currentColor;
+}
+
+.spark-dot-seen {
+  fill: var(--surface);
+  stroke: var(--muted);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.spark-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.6rem 0 0;
+}
+
+.spark-key {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+}
+
+.spark-key-paid {
+  background: var(--primary);
+}
+
+.spark-key-seen {
+  margin-left: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--muted);
+}
+
+.situation-seen {
+  background: var(--warning-bg);
+  border-color: var(--warning-bg);
+  color: var(--warning);
+}
+
+.price-list {
+  gap: 0;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.price-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.price-main .item-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.price-main .item-meta {
+  margin: 0.2rem 0 0;
+}
+
+.price-values {
+  flex: none;
+  text-align: right;
+}
+
+.price-total {
+  margin: 0;
+  font-weight: 700;
+}
+
+.price-unit {
+  margin: 0.1rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
 @media (max-width: 560px) {
   .filter-row {
     grid-template-columns: 1fr;
+  }
+
+  .history-head {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .history-item-head {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .price-row {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .price-values {
+    text-align: left;
   }
 
   .list-head {

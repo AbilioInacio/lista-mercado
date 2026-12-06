@@ -11,10 +11,10 @@ Camada HTTP: define rotas, lê entrada, valida o mínimo, chama um service e res
 | `health.routes.js` | `GET /health` — checa o banco e responde `200`/`503` |
 | `auth.routes.js` | `GET/POST /registro`, `GET/POST /login`, `POST /logout` (com rate-limit e regeneração de sessão) |
 | `family.routes.js` | `GET /familia`, `POST /familia/renomear`, `POST /familia/codigo`, `GET/POST /familia/entrar` |
-| `items.routes.js` | `GET /` (lista), `POST /itens`, `GET/POST /itens/:id/editar`, `POST /itens/:id/remover` |
+| `items.routes.js` | `GET /` (lista), `POST /itens`, `GET /itens/:id/precos`, `GET/POST /itens/:id/editar`, `POST /itens/:id/reativar`, `POST /itens/:id/remover` |
 | `categories.routes.js` | `GET /categorias`, `POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` |
 | `purchases.routes.js` | `GET /compras/nova`, `POST /compras`, `GET /compras/:id`, `POST /compras/:id/itens/:itemId`, `POST /compras/:id/finalizar`, `POST /compras/:id/cancelar` |
-| `history.routes.js` (M4) | compras finalizadas e detalhe |
+| `history.routes.js` | `GET /historico` (compras finalizadas) e `GET /historico/:id` (detalhe; aberta/inexistente/de outra família → 404); preços previstos no M4-3 |
 
 > `GET /` era um redirect em `app.js`; desde o M2 é a lista principal, em `items.routes.js`, protegida por `requireFamily`.
 

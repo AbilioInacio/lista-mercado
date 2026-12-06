@@ -1,0 +1,106 @@
+<%- include('../partials/head', { title: `Compra em ${purchase.storeName}` }) %>
+<%- include('../partials/nav') %>
+
+<main class="container">
+  <%- include('../partials/flash') %>
+
+  <section class="list-head">
+    <div>
+      <p class="eyebrow">Compra finalizada</p>
+      <h1><%= purchase.storeName %></h1>
+      <p class="muted small">
+        Finalizada em <%= purchase.finishedAtText %>
+        <% if (purchase.startedByName) { %>· por <%= purchase.startedByName %><% } %>
+      </p>
+      <% if (purchase.notes) { %>
+      <p class="muted small"><%= purchase.notes %></p>
+      <% } %>
+    </div>
+    <div class="list-head-actions">
+      <a class="button button-secondary" href="/historico">Voltar ao histórico</a>
+    </div>
+  </section>
+
+  <section class="card summary-card" aria-label="Resumo da compra">
+    <dl class="summary-grid">
+      <div class="summary-stat">
+        <dt>Itens</dt>
+        <dd><%= summary.totalItems %></dd>
+      </div>
+      <div class="summary-stat">
+        <dt>Comprados</dt>
+        <dd><%= summary.boughtCount %></dd>
+      </div>
+      <div class="summary-stat">
+        <dt>Não comprados</dt>
+        <dd><%= summary.notBoughtCount %></dd>
+      </div>
+      <div class="summary-stat">
+        <dt>Sem marcação</dt>
+        <dd><%= summary.unmarkedCount %></dd>
+      </div>
+      <div class="summary-stat summary-total">
+        <dt>Total gasto</dt>
+        <dd>R$ <%= summary.totalSpentText %></dd>
+      </div>
+    </dl>
+    <p class="muted small">
+      O total soma apenas os itens marcados como comprados.
+    </p>
+  </section>
+
+  <% if (groups.length === 0) { %>
+  <section class="card empty-state">
+    <h2>Nenhum item nesta compra</h2>
+    <p class="muted">Esta compra foi finalizada sem itens registrados.</p>
+  </section>
+  <% } else { %>
+  <% groups.forEach((group) => { %>
+  <section class="card item-group">
+    <div class="group-head">
+      <h2><%= group.name %></h2>
+      <span class="count-badge"><%= group.items.length %></span>
+    </div>
+
+    <ul class="item-list history-list">
+      <% group.items.forEach((item) => { %>
+      <li class="history-item">
+        <div class="history-item-head">
+          <p class="item-name"><%= item.name %></p>
+          <span class="situation-badge situation-<%= item.bought === true ? 'bought' : item.bought === false ? 'not-bought' : 'unmarked' %>">
+            <%= item.boughtLabel %>
+          </span>
+        </div>
+
+        <p class="item-meta">
+          <span class="priority-badge priority-<%= item.priority %>"><%= item.priorityLabel %></span>
+          <span><%= item.quantityText %> <%= item.unit %></span>
+          <% if (item.priceText) { %>
+          <span>Preço: R$ <%= item.priceText %></span>
+          <% } else { %>
+          <span>Sem preço registrado</span>
+          <% } %>
+          <% if (item.updatedByName) { %>
+          <span>Marcado por <%= item.updatedByName %></span>
+          <% } %>
+        </p>
+
+        <% if (item.note) { %>
+        <p class="item-notes"><%= item.note %></p>
+        <% } %>
+        <% if (item.itemNotes) { %>
+        <p class="item-notes"><%= item.itemNotes %></p>
+        <% } %>
+
+        <p class="history-item-actions">
+          <a class="link-muted" href="/itens/<%= item.itemId %>/precos">Ver preços</a>
+        </p>
+      </li>
+      <% }) %>
+    </ul>
+  </section>
+  <% }) %>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>

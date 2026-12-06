@@ -1,0 +1,125 @@
+<%- include('../partials/head', { title: `Preços de ${item.name}` }) %>
+<%- include('../partials/nav') %>
+
+<main class="container">
+  <%- include('../partials/flash') %>
+
+  <section class="list-head">
+    <div>
+      <p class="eyebrow">Histórico de preços</p>
+      <h1><%= item.name %></h1>
+      <p class="item-meta">
+        <span class="priority-badge priority-<%= item.priority %>"><%= item.priorityLabel %></span>
+        <span><%= item.quantityText %> <%= item.unit %></span>
+        <% if (item.categoryName) { %>
+        <span><%= item.categoryName %></span>
+        <% } %>
+        <span><%= item.status === 'bought' ? 'Comprado' : 'Na lista' %></span>
+      </p>
+    </div>
+    <div class="list-head-actions">
+      <% if (item.status === 'bought') { %>
+      <form
+        method="post"
+        action="/itens/<%= item.id %>/reativar"
+        class="inline-form"
+        data-confirm="Voltar este item para a lista? O histórico de compras e preços é mantido."
+      >
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button class="button" type="submit">Reativar na lista</button>
+      </form>
+      <% } %>
+      <a class="button button-secondary" href="/">Voltar para a lista</a>
+    </div>
+  </section>
+
+  <section class="card summary-card" aria-label="Resumo de preços">
+    <dl class="summary-grid">
+      <div class="summary-stat">
+        <dt>Pagos</dt>
+        <dd><%= summary.paidCount %></dd>
+      </div>
+      <div class="summary-stat">
+        <dt>Vistos</dt>
+        <dd><%= summary.seenCount %></dd>
+      </div>
+      <div class="summary-stat">
+        <dt>Último pago</dt>
+        <dd>
+          <% if (summary.lastPaidText) { %>R$ <%= summary.lastPaidText %><% } else { %>—<% } %>
+        </dd>
+      </div>
+      <div class="summary-stat summary-total">
+        <dt>Menor pago</dt>
+        <dd>
+          <% if (summary.lowestPaidText) { %>R$ <%= summary.lowestPaidText %><% } else { %>—<% } %>
+        </dd>
+      </div>
+    </dl>
+    <p class="muted small">
+      Valores por unidade. <strong>Pago</strong> é o preço de um item comprado;
+      <strong>visto</strong> é o preço anotado sem comprar.
+      <% if (summary.lastSeenText) { %>
+      Último visto: R$ <%= summary.lastSeenText %>.
+      <% } %>
+    </p>
+  </section>
+
+  <% if (prices.length === 0) { %>
+  <section class="card empty-state">
+    <h2>Nenhum preço registrado ainda</h2>
+    <p class="muted">
+      Os preços aparecem aqui quando você informa o valor de um item durante uma
+      ida ao mercado.
+    </p>
+    <p><a class="button" href="/compras/nova">Ir ao mercado</a></p>
+  </section>
+  <% } else { %>
+  <% if (sparkline) { %>
+  <section class="card">
+    <div class="group-head">
+      <h2>Evolução do preço unitário</h2>
+    </div>
+    <%- include('../partials/price-sparkline', { sparkline }) %>
+    <p class="spark-legend muted small">
+      <span class="spark-key spark-key-paid"></span> pago
+      <span class="spark-key spark-key-seen"></span> visto
+    </p>
+  </section>
+  <% } %>
+
+  <section class="card item-group">
+    <div class="group-head">
+      <h2>Registros</h2>
+      <span class="count-badge"><%= prices.length %></span>
+    </div>
+
+    <ul class="item-list price-list">
+      <% prices.forEach((price) => { %>
+      <li class="price-row">
+        <div class="price-main">
+          <p class="item-name">
+            <span class="situation-badge situation-<%= price.bought ? 'bought' : 'seen' %>">
+              <%= price.situationLabel %>
+            </span>
+            <%= price.storeName %>
+          </p>
+          <p class="item-meta">
+            <span><%= price.finishedAtText %></span>
+            <span><%= price.quantityText %> unidade(s)</span>
+          </p>
+        </div>
+        <div class="price-values">
+          <p class="price-total">R$ <%= price.priceText %></p>
+          <% if (price.unitPriceText) { %>
+          <p class="price-unit">R$ <%= price.unitPriceText %> / unidade</p>
+          <% } %>
+        </div>
+      </li>
+      <% }) %>
+    </ul>
+  </section>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>

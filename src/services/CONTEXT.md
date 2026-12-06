@@ -11,10 +11,12 @@ Regras de negócio. Orquestram models e repositories, sem conhecer HTTP (`req`/`
 | `auth.service.js` | `register` (valida, gera hash, cria família + usuário + seed em uma transação) e `login` (comparação com bcryptjs e mensagem genérica) |
 | `family.service.js` | `generateInviteCode`, `createFamily`, `getOverview`, `renameFamily`, `rotateInviteCode`, `getJoinContext`, `joinByCode` |
 | `category.service.js` | `listCategories`, `createCategory`, `renameCategory`, `removeCategory` (nome único por família, remoção preserva itens) |
-| `item.service.js` | `getBoard` (lista + grupos + filtros), `getItem`, `getItemForm`, `createItem`, `updateItem`, `removeItem`, helpers de valores de formulário |
+| `item.service.js` | `getBoard` (lista + grupos + filtros), `getItem`, `getItemForm`, `createItem`, `updateItem`, `removeItem`, `reactivateItem` (volta item comprado para a lista sem perder histórico; já pendente → `changed: false`), helpers de valores de formulário |
 | `purchase.service.js` | `getStartContext`, `getOpenSummary`, `startPurchase`, `getPurchase`, `saveItemState`, `finishPurchase`, `cancelPurchase` (uma compra aberta por família, checklist sincronizado) |
+| `history.service.js` | `listPurchases` (compras finalizadas da família) e `getPurchase` (detalhe: itens, grupos por categoria e resumo; só compras `finished`) |
+| `price.service.js` | `getItemPrices` (item escopado pela família, preços pagos/vistos, resumo e sparkline) e `buildSparkline` (pontos SVG em memória) |
 
-Planejados: `price.service.js`, `stats.service.js` (M4).
+Sem serviços planejados para o M4.
 
 ## Regras de domínio implementadas
 

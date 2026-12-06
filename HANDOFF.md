@@ -4,18 +4,22 @@
 
 ## Resumo
 
-App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens) e M3 (ida ao mercado) estão prontos e validados; a próxima fase é o M4 (histórico e preços).
+App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens), M3 (ida ao mercado) e **M4 (histórico e preços)** estão prontos e validados; a próxima fase é o M5 (polimento e PWA).
 
 ## Estado atual
 
-- **Fases concluídas:** DOC, M0, M1, M2 e M3.
-- **Fase atual:** nenhuma em andamento. Próxima: M4 (histórico e preços).
+- **Fases concluídas:** DOC, M0, M1, M2, M3 e M4.
+- **Fase atual:** nenhuma em andamento. Próxima: M5 (polimento e PWA).
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001, banco em `localhost:5434`.
 - **Banco:** 2 migrations aplicadas; 7 tabelas + view `item_prices`. Dados de teste removidos; a conta/família real foi preservada.
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
 - **Lista (M2):** CRUD de itens e categorias, agrupamento por categoria, prioridade, autor, filtros e confirmação de remoção.
 - **Compra (M3):** iniciar com loja, checklist, comprado/não comprado/sem marcação, preço total opcional, total gasto, finalizar e cancelar.
-- **Git:** `main` com remote `origin` no GitHub (`AbilioInacio/lista-mercado`) e push inicial feito. Os commits de M4, M5 e M6 ainda serão enviados.
+- **Histórico (M4-1):** lista de compras finalizadas com loja, data, autor, contagens por situação e total gasto; link no nav.
+- **Detalhe (M4-2):** `GET /historico/:id` somente leitura, com resumo, itens por categoria, situação, quantidade, preço, quem marcou e observações; link em cada compra.
+- **Preços (M4-3):** `GET /itens/:id/precos` com pago vs visto, preço total e unitário, loja/data, resumo e sparkline SVG gerada no servidor (sem JS); links na lista e no detalhe do histórico.
+- **Reativar (M4-4):** item comprado volta para `pending` sem perder id nem histórico; botão na página de preços e aviso quando já está na lista.
+- **Git:** `main` com remote `origin` no GitHub (`AbilioInacio/lista-mercado`) e push inicial feito. Commits de M4 ficam locais; push no fim do M5 e push final depois do M6.
 
 ## O que foi feito
 
@@ -27,8 +31,9 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 6. M1: modelos de usuário/família, repositórios, services de auth/família, sessão `connect-pg-simple`, CSRF, rate-limit, telas de login/registro/família.
 7. M2: models de categoria/item e constantes, repositórios, services, rotas de itens/categorias, views da lista e de categorias, JS de confirmação e CSS.
 8. M3: model de compra, repositórios de compra e itens da compra, service de compra, rotas `/compras`, telas de início/checklist, alerta de aviso, CSS e mapeamento de 409.
-9. Migrations: schema completo (incluindo `session`) e `seed_family_categories(uuid)`.
-10. Git: `git init -b main`, `.gitattributes` (LF) e identidade local configurada.
+9. M4: histórico de compras finalizadas, detalhe somente leitura, histórico de preços por item com sparkline SVG (sem JS) e reativação de item comprado sem perder histórico.
+10. Migrations: schema completo (incluindo `session`) e `seed_family_categories(uuid)`.
+11. Git: `git init -b main`, `.gitattributes` (LF) e identidade local configurada.
 
 ## Decisões tomadas
 
@@ -85,22 +90,64 @@ Testado via HTTP e SQL (dados de teste removidos ao final):
 - cancelar apaga a compra e mantém os itens pendentes;
 - POST sem `_csrf` retorna 403 com a página de erro renderizando.
 
+## Validações do M4 (em andamento)
+
+M4-1 testado via HTTP e SQL (dados de teste removidos ao final):
+
+- `/historico` deslogado redireciona para `/login`; logado responde 200;
+- duas compras finalizadas aparecem com totais `R$ 10,00` e `R$ 5,50`;
+- mais recente aparece primeiro;
+- contagem de comprados e autor da compra aparecem;
+- compra aberta não entra no histórico;
+- família sem compras mostra o estado vazio;
+- nav tem link para o histórico.
+
+M4-2 testado via HTTP e SQL (dados de teste removidos ao final):
+
+- cada compra do histórico tem o link **Ver detalhe**;
+- `GET /historico/:id` de compra finalizada responde 200 e mostra loja, resumo e itens;
+- situação comprado/não comprado/sem marcação, quantidade + unidade, preço e quem marcou aparecem;
+- item sem preço mostra "Sem preço registrado";
+- detalhe não mistura itens de outra compra; total soma só os comprados (`R$ 10,00` e `R$ 7,25`);
+- compra aberta, id inválido, id inexistente e compra de outra família retornam 404;
+- deslogado redireciona para `/login`; POST sem CSRF continua 403.
+
+M4-3 testado via HTTP e SQL (dados de teste removidos ao final):
+
+- `/itens/:id/precos` deslogado redireciona para `/login`; item da família responde 200;
+- histórico distingue **Pago** e **Visto** e mostra total, unitário, loja e data;
+- unitários conferem com `preço ÷ quantidade` (`5,00`, `4,00`, `9,00`);
+- resumo conta pagos/vistos e mostra último pago e menor pago;
+- sparkline com 3 pontos: `polyline`, `role="img"`, aria-label com mínimo/máximo e pontos pagos/vistos diferenciados;
+- sparkline com 1 ponto fica centralizado; item sem preço mostra estado vazio e nenhum SVG;
+- lista de itens e detalhe do histórico têm link para os preços;
+- item de outra família, UUID inválido e item inexistente retornam 404.
+
+M4-4 testado via HTTP e SQL (dados de teste removidos ao final):
+
+- página de preços de item comprado mostra o botão **Reativar na lista**;
+- reativar volta o item para `pending`, limpa `bought_at`, preserva o id e o faz aparecer em `/`;
+- `purchase_items` e a view `item_prices` continuam intactos, assim como o histórico e o detalhe da compra;
+- reativar de novo mostra aviso "já está na lista" sem erro;
+- item de outra família, UUID inválido e item inexistente retornam 404 e não alteram nada;
+- deslogado vai para `/login`; POST sem CSRF retorna 403 e mantém o item comprado.
+
 ## Pendências / dúvidas abertas
 
 - Nenhuma bloqueante.
-- O detalhamento de compras finalizadas e o histórico de preços (`GET /historico`, `GET /itens/:id/precos`) ficam para o M4.
+- M4 concluído; o M5 (polimento e PWA) começa com aprovação do plano.
 
 ## Próximo passo
 
-Executar **M4** (histórico e preços):
+Fechar e revisar o **M4** (feito: docs + commit local). Em seguida, apresentar o plano do **M5** e aguardar aprovação:
 
-1. `history.routes.js` com lista de compras finalizadas e detalhe.
-2. `reports.repo.js`/`price.service.js` para consultar `item_prices` e totais.
-3. Histórico de preço por item (pago vs. visto) e sparkline SVG.
-4. Reativar item comprado sem perder histórico.
-5. Atualizar `CONTEXT.md`, `TAREFAS.md` e este `HANDOFF.md`; commit da fase.
+1. Manifest PWA, ícones e instalação.
+2. Estados vazios, mensagens de erro e 404 consistentes.
+3. Acessibilidade: foco, contraste, teclado e alvos de toque.
+4. Testes dos services e repositórios críticos.
+5. Fechar o M5: docs, commit e **push**.
 
-Antes de começar, apresentar o plano detalhado do M4 e aguardar aprovação (regra 1.2 do `AGENTS.md`).
+O loop segue com pausa de 30 s entre tarefas.
 
 ## Sequência acordada
 
@@ -109,7 +156,7 @@ Antes de começar, apresentar o plano detalhado do M4 e aguardar aprovação (re
 3. **M6** — redesign mobile-first, em **chat novo** (contexto limpo), usando a skill local em `skills/frontend-mobile-first/`. Inclui pesquisa de uma **paleta contextual** (mercado/família) e variáveis CSS `:root` de fácil troca, com contraste WCAG AA.
 4. **Push final** — depois do M6 e de qualquer tarefa extra que surgir no caminho.
 
-O M6 está registrado no `TAREFAS.md` e não começa antes do push.
+O M6 começa depois do push do M5, em **chat novo**; o **push final** acontece depois do M6 e de qualquer tarefa extra.
 
 ## Como rodar
 

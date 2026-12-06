@@ -11,11 +11,12 @@
 | `users.repo.js` | `findById`, `findByEmail` (com hash), `create`, `setFamily`, `listByFamily`, `countByFamily` |
 | `families.repo.js` | `create`, `findById`, `findByInviteCode`, `updateName`, `updateInviteCode`, `setCreatedBy`, `seedCategories`, `countItems`, `remove` |
 | `categories.repo.js` | `listByFamily` (com contagem de itens pendentes), `findById`, `findByName`, `create`, `updateName`, `countItems`, `remove` |
-| `items.repo.js` | `listPending` (joins com categoria/autor e filtros opcionais), `listAuthors`, `findById`, `create`, `update`, `remove`, `countPending` |
+| `items.repo.js` | `listPending` (joins com categoria/autor e filtros opcionais), `listAuthors`, `findById`, `create`, `update`, `remove`, `reactivate` (bought → pending, limpa `bought_at`, preserva id e histórico), `countPending` |
 | `purchases.repo.js` | `create`, `findById`, `findOpenByFamily`, `finish`, `remove` — compra sempre filtrada por `family_id` |
 | `purchase-items.repo.js` | `syncPending` (copia itens pendentes), `listByPurchase`, `summary` (contagens + total gasto), `updateState`, `markBoughtItems` (baixa nos comprados) |
+| `reports.repo.js` | `listFinished` — compras finalizadas da família com contagens e total gasto (só itens comprados); `findFinishedById` — compra finalizada da família (aberta/inexistente/de outra família → `null`); `listPricesByItem` — preços do item pela view `item_prices`, mais recentes primeiro |
 
-Planejados para as próximas fases: `reports.repo.js` (M4).
+Sem consultas planejadas para o M4.
 
 ## Contrato
 

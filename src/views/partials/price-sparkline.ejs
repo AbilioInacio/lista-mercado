@@ -1,0 +1,22 @@
+<figure class="sparkline">
+  <svg
+    class="sparkline-chart"
+    viewBox="0 0 <%= sparkline.width %> <%= sparkline.height %>"
+    role="img"
+    aria-label="<%= sparkline.label %>"
+    preserveAspectRatio="none"
+  >
+    <polyline class="spark-line" points="<%= sparkline.polyline %>" />
+    <% sparkline.points.forEach((point) => { %>
+    <circle
+      class="spark-dot spark-dot-<%= point.bought ? 'paid' : 'seen' %>"
+      cx="<%= point.x %>"
+      cy="<%= point.y %>"
+      r="<%= sparkline.points.length > 12 ? 1.6 : 2 %>"
+    >
+      <title>R$ <%= point.unitPriceText %> · <%= point.storeName %> · <%= point.finishedAtText %> (<%= point.bought ? 'pago' : 'visto' %>)</title>
+    </circle>
+    <% }) %>
+  </svg>
+  <figcaption class="muted small"><%= sparkline.caption %></figcaption>
+</figure>

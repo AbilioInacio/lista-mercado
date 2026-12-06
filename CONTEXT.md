@@ -34,10 +34,10 @@ App de lista de compras compartilhada por família (MVP web/PWA). Este arquivo �
     ├── db/               # pool + migrations + seed
     ├── models/           # entidades, validação e erros
     ├── repositories/     # SQL puro (users, families, categories, items, purchases)
-    ├── services/         # regras (auth, family, category, item, purchase)
-    ├── routes/           # health, items, categories, purchases, auth, family
+    ├── services/         # regras (auth, family, category, item, purchase, history)
+    ├── routes/           # health, items, categories, purchases, history, auth, family
     ├── middleware/       # session, auth, flash, locals, csrf, rate-limit, error
-    ├── views/            # partials, auth, family, items, categories, purchases, errors
+    ├── views/            # partials, auth, family, items, categories, purchases, history, errors
     └── public/           # css e js
 ```
 

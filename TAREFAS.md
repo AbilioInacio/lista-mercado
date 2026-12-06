@@ -23,7 +23,7 @@
 | M1   | Contas e família                             | ✅     |
 | M2   | Lista de itens                               | ✅     |
 | M3   | Ida ao mercado (compra)                      | ✅     |
-| M4   | Histórico e preços                           | ⬜     |
+| M4   | Histórico e preços                           | ✅     |
 | M5   | Polimento e PWA                              | ⬜     |
 | GIT  | Repositório e commits                        | 🔄     |
 | M6   | Redesign mobile-first (skill local)          | ⬜     |
@@ -54,10 +54,10 @@
 | M3-3  | M3    | Registrar preço pago ou preço visto                                       | Agente      | ✅     | 2026-12-06    |
 | M3-4  | M3    | Finalizar compra e dar baixa nos itens comprados                          | Agente      | ✅     | 2026-12-06    |
 | M3-5  | M3    | Retomar compra aberta (uma por família)                                   | Agente      | ✅     | 2026-12-06    |
-| M4-1  | M4    | Lista de compras finalizadas com total gasto                              | Agente      | ⬜     | —             |
-| M4-2  | M4    | Detalhe da compra (itens, preços, quem marcou)                            | Agente      | ⬜     | —             |
-| M4-3  | M4    | Histórico de preço por item + sparkline SVG                               | Agente      | ⬜     | —             |
-| M4-4  | M4    | Reativar item comprado (volta para a lista sem perder histórico)          | Agente      | ⬜     | —             |
+| M4-1  | M4    | Lista de compras finalizadas com total gasto                              | Agente      | ✅     | 2026-12-06    |
+| M4-2  | M4    | Detalhe da compra (itens, preços, quem marcou)                            | Agente      | ✅     | 2026-12-06    |
+| M4-3  | M4    | Histórico de preço por item + sparkline SVG                               | Agente      | ✅     | 2026-12-06    |
+| M4-4  | M4    | Reativar item comprado (volta para a lista sem perder histórico)          | Agente      | ✅     | 2026-12-06    |
 | M5-1  | M5    | Manifest PWA e ícones                                                     | Agente      | ⬜     | —             |
 | M5-2  | M5    | Estados vazios, mensagens de erro e 404                                   | Agente      | ⬜     | —             |
 | M5-3  | M5    | Acessibilidade: foco, contraste, navegação por teclado                    | Agente      | ⬜     | —             |
@@ -93,3 +93,7 @@
 | 2026-12-06 | Fechamento do M4 e do M5 exige commit + push |
 | 2026-12-06 | Push final movido para depois do M6 (e de tarefas extras) |
 | 2026-12-06 | Push do M5 mantido; push final após o M6 |
+| 2026-12-06 | M4-1 concluído (histórico de compras finalizadas) |
+| 2026-12-06 | M4-2 concluído (detalhe da compra finalizada) |
+| 2026-12-06 | M4-3 concluído (histórico de preços com sparkline SVG) |
+| 2026-12-06 | M4-4 concluído (reativar item comprado); M4 finalizado |
