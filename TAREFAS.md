@@ -1,0 +1,70 @@
+# TAREFAS — divisão de trabalho e status
+
+Última atualização: 2026-12-06
+
+## Legenda
+
+| Símbolo | Significado  |
+| ------- | ------------ |
+| ⬜      | Pendente     |
+| 🔄      | Em andamento |
+| ✅      | Concluído    |
+| ⛔      | Bloqueado    |
+
+> Regra: toda tarefa só vai para ✅ quando cumprir a Definição de Pronto do `AGENTS.md`
+> (código + `CONTEXT.md` + `TAREFAS.md` + `HANDOFF.md`).
+
+## Visão por fase
+
+| Fase | Objetivo                                     | Status |
+| ---- | -------------------------------------------- | ------ |
+| DOC  | Governança e documentação viva               | ✅     |
+| M0   | Base técnica (Docker, Express, migrations)   | ✅     |
+| M1   | Contas e família                             | ⬜     |
+| M2   | Lista de itens                               | ⬜     |
+| M3   | Ida ao mercado (compra)                      | ⬜     |
+| M4   | Histórico e preços                           | ⬜     |
+| M5   | Polimento e PWA                              | ⬜     |
+
+## Detalhamento
+
+| ID    | Etapa | Descrição                                                                 | Responsável | Status | Atualizado em |
+| ----- | ----- | ------------------------------------------------------------------------- | ----------- | ------ | ------------- |
+| DOC-1 | DOC   | Criar `AGENTS.md`, `PLANO.md`, `TAREFAS.md`, `HANDOFF.md` e `CONTEXT.md` em todas as pastas | Agente      | ✅     | 2026-12-06    |
+| M0-1  | M0    | `docker-compose.yml` com app + Postgres 16 (app `3001`, banco `5434` no host) | Agente   | ✅     | 2026-12-06    |
+| M0-2  | M0    | `Dockerfile`, `.env.example`, `.dockerignore` e `.gitignore`              | Agente      | ✅     | 2026-12-06    |
+| M0-3  | M0    | Express + EJS: `app.js`, `server.js`, health, 404, 500 e placeholder      | Agente      | ✅     | 2026-12-06    |
+| M0-4  | M0    | Pool Postgres (`query`, `withTransaction`, `ping`) + runner de migrations | Agente      | ✅     | 2026-12-06    |
+| M0-5  | M0    | Migration `001_init.sql` (7 tabelas, índices, view `item_prices`)         | Agente      | ✅     | 2026-12-06    |
+| M0-6  | M0    | `seed_family_categories(uuid)` com 11 categorias padrão (idempotente)    | Agente      | ✅     | 2026-12-06    |
+| M1-1  | M1    | Registro de usuário (validação + bcrypt)                                  | Agente      | ⬜     | —             |
+| M1-2  | M1    | Login/logout, sessão em cookie (connect-pg-simple) e `requireAuth`        | Agente      | ⬜     | —             |
+| M1-3  | M1    | Criar família, gerar código de convite e chamar o seed de categorias      | Agente      | ⬜     | —             |
+| M1-4  | M1    | Entrar em família existente por código                                    | Agente      | ⬜     | —             |
+| M1-5  | M1    | Tela da família com membros e código                                      | Agente      | ⬜     | —             |
+| M2-1  | M2    | Models `Item` e `Category` (validação e constantes)                       | Agente      | ⬜     | —             |
+| M2-2  | M2    | CRUD de categorias                                                        | Agente      | ⬜     | —             |
+| M2-3  | M2    | CRUD de itens                                                             | Agente      | ⬜     | —             |
+| M2-4  | M2    | Lista agrupada por categoria e ordenada por prioridade                    | Agente      | ⬜     | —             |
+| M2-5  | M2    | Filtros (categoria, prioridade, autor)                                    | Agente      | ⬜     | —             |
+| M3-1  | M3    | Iniciar compra (loja + puxar itens pendentes)                              | Agente      | ⬜     | —             |
+| M3-2  | M3    | Checklist: marcar comprado / não comprado                                 | Agente      | ⬜     | —             |
+| M3-3  | M3    | Registrar preço pago ou preço visto                                       | Agente      | ⬜     | —             |
+| M3-4  | M3    | Finalizar compra e dar baixa nos itens comprados                          | Agente      | ⬜     | —             |
+| M3-5  | M3    | Retomar compra aberta (uma por família)                                   | Agente      | ⬜     | —             |
+| M4-1  | M4    | Lista de compras finalizadas com total gasto                              | Agente      | ⬜     | —             |
+| M4-2  | M4    | Detalhe da compra (itens, preços, quem marcou)                            | Agente      | ⬜     | —             |
+| M4-3  | M4    | Histórico de preço por item + sparkline SVG                               | Agente      | ⬜     | —             |
+| M4-4  | M4    | Reativar item comprado (volta para a lista sem perder histórico)          | Agente      | ⬜     | —             |
+| M5-1  | M5    | Manifest PWA e ícones                                                     | Agente      | ⬜     | —             |
+| M5-2  | M5    | Estados vazios, mensagens de erro e 404                                   | Agente      | ⬜     | —             |
+| M5-3  | M5    | Acessibilidade: foco, contraste, navegação por teclado                    | Agente      | ⬜     | —             |
+| M5-4  | M5    | Seed de demonstração (família fake com itens e compras)                   | Agente      | ⬜     | —             |
+| M5-5  | M5    | Testes dos services e repositórios críticos                               | Agente      | ⬜     | —             |
+
+## Histórico de atualizações
+
+| Data       | O que mudou                                                     |
+| ---------- | --------------------------------------------------------------- |
+| 2026-12-06 | Criação da estrutura de governança e detalhamento de M0–M5      |
+| 2026-12-06 | M0 concluído e validado (Docker, Express/EJS, migrations, seed) |
