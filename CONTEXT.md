@@ -26,6 +26,7 @@ App de lista de compras compartilhada por família (MVP web/PWA). Este arquivo �
 ├── .gitattributes        # normalização de fim de linha (LF)
 ├── package.json          # scripts start/dev/db:migrate
 ├── package-lock.json
+├── skills/               # skills locais do projeto (M6)
 └── src/
     ├── app.js            # monta o Express e a ordem dos middlewares
     ├── server.js         # bootstrap (ping, migrations, listen, shutdown)
@@ -81,6 +82,7 @@ route (HTTP) → service (regra) → model (entidade + validação) → reposito
 - Interface e documentação em PT-BR; moeda BRL.
 - Lista principal em `/`, agrupada por categoria e prioridade; categorias em `/categorias`.
 - Compra em `/compras` (uma aberta por família); finalizar dá baixa só nos itens comprados.
+- Skills de apoio ficam em `skills/` (locais do projeto), nunca em configuração global.
 - Toda alteração de pasta exige atualizar o `CONTEXT.md` dela.
 - Ao concluir cada fase, um commit (regra 9 do `AGENTS.md`).
 

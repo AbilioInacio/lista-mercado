@@ -102,6 +102,15 @@ Executar **M4** (histórico e preços):
 
 Antes de começar, apresentar o plano detalhado do M4 e aguardar aprovação (regra 1.2 do `AGENTS.md`).
 
+## Sequência acordada
+
+1. **M4** — histórico e preços.
+2. **M5** — polimento e PWA.
+3. **GIT-2** — push para o GitHub com tudo funcionando.
+4. **M6** — redesign mobile-first, em **chat novo** (contexto limpo), usando a skill local em `skills/frontend-mobile-first/`.
+
+O M6 está registrado no `TAREFAS.md` e não começa antes do push.
+
 ## Como rodar
 
 ```bash
