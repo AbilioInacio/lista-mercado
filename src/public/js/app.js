@@ -34,6 +34,121 @@ if (menu) {
   })
 }
 
+// Carrinho: totais ao vivo (progressivo). Sem JS, o servidor mostra o último salvo.
+const cartForm = document.querySelector('[data-cart-form]')
+
+if (cartForm) {
+  const money = new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })
+
+  const parseMoneyCents = (raw) => {
+    const cleaned = String(raw || '')
+      .trim()
+      .replace(/^R\$\s*/i, '')
+      .replace(/\s+/g, '')
+
+    if (!cleaned) return null
+
+    const normalized = cleaned.includes(',')
+      ? cleaned.replace(/\./g, '').replace(',', '.')
+      : cleaned
+
+    if (!/^\d{1,6}(\.\d{1,2})?$/.test(normalized)) return null
+
+    const [integerPart, decimalPart = ''] = normalized.split('.')
+    return Number(integerPart) * 100 + Number(decimalPart.padEnd(2, '0'))
+  }
+
+  const parseQuantityMilli = (raw) => {
+    const normalized = String(raw || '').trim().replace(',', '.')
+    if (!/^\d{1,5}(\.\d{1,3})?$/.test(normalized)) return null
+
+    const [integerPart, decimalPart = ''] = normalized.split('.')
+    return Number(integerPart) * 1000 + Number(decimalPart.padEnd(3, '0').slice(0, 3))
+  }
+
+  const formatBRL = (cents) => `R$ ${money.format((cents || 0) / 100)}`
+
+  const syncItem = (item) => {
+    const quantityInput = item.querySelector('[data-cart-quantity]')
+    const unitPriceInput = item.querySelector('[data-cart-unit-price]')
+    const badge = item.querySelector('[data-cart-badge]')
+    const quantityText = item.querySelector('[data-cart-quantity-text]')
+    const totals = item.querySelectorAll('[data-line-total]')
+
+    const milli = parseQuantityMilli(quantityInput ? quantityInput.value : '')
+    const unitCents = parseMoneyCents(unitPriceInput ? unitPriceInput.value : '')
+    const lineCents =
+      milli === null || unitCents === null ? null : Math.round((unitCents * milli) / 1000)
+
+    totals.forEach((node) => {
+      node.textContent = formatBRL(lineCents)
+    })
+
+    if (quantityText && quantityInput) {
+      quantityText.textContent = quantityInput.value.trim() || quantityText.textContent
+    }
+
+    if (badge) {
+      const checked = item.querySelector('[data-cart-bought]:checked')
+      const value = checked ? checked.value : ''
+      badge.classList.remove(
+        'situation-bought',
+        'situation-not-bought',
+        'situation-unmarked'
+      )
+
+      if (value === 'true') {
+        badge.classList.add('situation-bought')
+        badge.textContent = 'No carrinho'
+      } else if (value === 'false') {
+        badge.classList.add('situation-not-bought')
+        badge.textContent = 'Não peguei'
+      } else {
+        badge.classList.add('situation-unmarked')
+        badge.textContent = 'A decidir'
+      }
+    }
+
+    return lineCents
+  }
+
+  const syncCart = () => {
+    let selectedCount = 0
+    let totalCents = 0
+
+    cartForm.querySelectorAll('.cart-item').forEach((item) => {
+      const lineCents = syncItem(item)
+      const checked = item.querySelector('[data-cart-bought]:checked')
+
+      if (checked && checked.value === 'true') {
+        selectedCount += 1
+        if (lineCents !== null) totalCents += lineCents
+      }
+    })
+
+    const countNode = document.querySelector('[data-cart-selected-count]')
+    const totalNode = document.querySelector('[data-cart-total]')
+    if (countNode) countNode.textContent = String(selectedCount)
+    if (totalNode) totalNode.textContent = formatBRL(totalCents)
+  }
+
+  cartForm.addEventListener('input', syncCart)
+  cartForm.addEventListener('change', syncCart)
+  cartForm.addEventListener(
+    'invalid',
+    (event) => {
+      const details = event.target.closest('details')
+      if (details) details.open = true
+    },
+    true
+  )
+
+  syncCart()
+}
+
 // PWA instalável: registra o service worker mínimo (sem cache offline).
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

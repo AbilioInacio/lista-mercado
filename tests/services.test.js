@@ -12,7 +12,7 @@ const priceService = require('../src/services/price.service')
 const reportsRepo = require('../src/repositories/reports.repo')
 const usersRepo = require('../src/repositories/users.repo')
 const familiesRepo = require('../src/repositories/families.repo')
-const { NotFoundError, UnauthorizedError } = require('../src/models/errors')
+const { NotFoundError, UnauthorizedError, ValidationError } = require('../src/models/errors')
 
 const PASSWORD = 'senha1234'
 const DEMO_EMAIL = 'demo@lista.local'
@@ -218,6 +218,97 @@ test('fluxos críticos de auth, itens, compra, histórico e preços', async (t) 
         () => purchaseService.getPurchase(carlos, purchase.id),
         NotFoundError
       )
+    })
+
+    await t.test('carrinho em lote, preço unitário e total previsto', async () => {
+      const empty = await purchaseService.getCart(ana, {})
+      assert.equal(empty.purchase, null)
+
+      const cart = await purchaseService.startCart(ana, { storeName: '', notes: '' })
+      assert.equal(cart.storeName, 'Mercado')
+
+      const context = await purchaseService.getCart(ana, {})
+      assert.equal(context.purchase.id, cart.id)
+      assert.equal(context.items.length, 2)
+      assert.equal(context.summary.selectedCount, 0)
+      assert.equal(context.summary.estimatedTotalText, '0,00')
+
+      const body = {
+        itemId: [itemA.id, itemB.id],
+        [`bought_${itemA.id}`]: 'true',
+        [`quantity_${itemA.id}`]: '2',
+        [`unitPrice_${itemA.id}`]: '5,00',
+        [`note_${itemA.id}`]: 'pacote',
+        [`bought_${itemB.id}`]: 'false',
+        [`quantity_${itemB.id}`]: '1',
+        [`unitPrice_${itemB.id}`]: '4,50'
+      }
+
+      await assert.rejects(
+        () => purchaseService.saveCart(carlos, cart.id, body),
+        NotFoundError
+      )
+
+      const invalid = { ...body, [`unitPrice_${itemB.id}`]: 'abc' }
+      await assert.rejects(
+        () => purchaseService.saveCart(ana, cart.id, invalid),
+        (err) => {
+          assert.ok(err instanceof ValidationError)
+          assert.ok(err.itemErrors[itemB.id].unitPrice)
+          return true
+        }
+      )
+
+      const saved = await purchaseService.saveCart(ana, cart.id, body)
+      assert.equal(saved.savedCount, 2)
+      assert.equal(saved.summary.selectedCount, 1)
+      assert.equal(saved.summary.estimatedTotalText, '10,00')
+
+      const filtered = await purchaseService.getCart(ana, { situation: 'bought' })
+      assert.equal(filtered.items.length, 1)
+      assert.equal(filtered.items[0].itemId, itemA.id)
+      assert.equal(filtered.items[0].unitPriceText, '5,00')
+      assert.equal(filtered.items[0].priceText, '10,00')
+      assert.equal(filtered.items[0].lastUnitPriceText, '5,00')
+      assert.equal(filtered.items[0].cartSituationLabel, 'No carrinho')
+
+      const bySearch = await purchaseService.getCart(ana, { q: 'Feijão' })
+      assert.equal(bySearch.items.length, 1)
+      assert.equal(bySearch.items[0].itemId, itemB.id)
+
+      const finished = await purchaseService.finishCart(ana, cart.id, body)
+      assert.equal(finished.purchase.status, 'finished')
+      assert.equal(finished.summary.selectedCount, 1)
+      assert.equal(finished.summary.estimatedTotalText, '10,00')
+
+      assert.equal((await itemService.getItem(ana, itemA.id)).status, 'bought')
+      assert.equal((await itemService.getItem(ana, itemB.id)).status, 'pending')
+
+      const detail = await historyService.getPurchase(ana, cart.id)
+      const detailA = detail.items.find((item) => item.itemId === itemA.id)
+      const detailB = detail.items.find((item) => item.itemId === itemB.id)
+      assert.equal(detailA.priceText, '10,00')
+      assert.equal(detailA.unitPriceText, '5,00')
+      assert.equal(detailB.priceText, '4,50')
+      assert.equal(detailB.unitPriceText, '4,50')
+
+      const prices = await reportsRepo.listPricesByItem(itemA.id, ana.familyId)
+      assert.equal(prices[0].unitPriceText, '5,00')
+      assert.equal(prices[0].priceText, '10,00')
+
+      const secondCart = await purchaseService.startCart(ana, {
+        storeName: 'Feira',
+        notes: ''
+      })
+      await purchaseService.saveCart(ana, secondCart.id, {
+        itemId: itemB.id,
+        [`bought_${itemB.id}`]: 'true',
+        [`quantity_${itemB.id}`]: '1',
+        [`unitPrice_${itemB.id}`]: '3,00'
+      })
+      await purchaseService.cancelCart(ana, secondCart.id)
+      assert.equal((await itemService.getItem(ana, itemB.id)).status, 'pending')
+      assert.equal((await purchaseService.getCart(ana, {})).purchase, null)
     })
   } finally {
     for (const familyId of createdFamilyIds) {

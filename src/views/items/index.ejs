@@ -17,9 +17,9 @@
     </div>
     <div class="list-head-actions">
       <% if (locals.openPurchase) { %>
-      <a class="button" href="/compras/<%= openPurchase.id %>">Retomar compra</a>
+      <a class="button" href="/carrinho">Retomar carrinho</a>
       <% } else { %>
-      <a class="button" href="/compras/nova">Ir ao mercado</a>
+      <a class="button" href="/carrinho">Iniciar carrinho</a>
       <% } %>
       <a class="button button-secondary" href="/categorias">Categorias</a>
     </div>
@@ -28,15 +28,15 @@
   <% if (locals.openPurchase) { %>
   <section class="card purchase-banner">
     <div>
-      <p class="eyebrow">Compra em andamento</p>
+      <p class="eyebrow">Carrinho em andamento</p>
       <h2><%= openPurchase.storeName %></h2>
       <p class="muted small">
-        Iniciada em <%= openPurchase.startedAtText %> ·
+        Iniciado em <%= openPurchase.startedAtText %> ·
         <%= openPurchase.summary.boughtCount %>/<%= openPurchase.summary.totalItems %>
-        marcados como comprados
+        no carrinho
       </p>
     </div>
-    <a class="button button-secondary" href="/compras/<%= openPurchase.id %>">Abrir checklist</a>
+    <a class="button button-secondary" href="/carrinho">Abrir carrinho</a>
   </section>
   <% } %>
 

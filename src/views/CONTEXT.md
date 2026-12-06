@@ -30,7 +30,8 @@ Não há biblioteca de layout. Cada página segue:
 | `partials/item-fields.ejs` | Campos reutilizáveis de item: nome, categoria, prioridade, quantidade + unidade e observação |
 | `partials/item-card.ejs` | Item na lista: nome, prioridade, quantidade, autor, observação, preços, editar e remover |
 | `partials/price-sparkline.ejs` | Sparkline SVG do preço unitário (sem JavaScript): linha, pontos pagos/vistos, `role="img"` e legenda |
-| `partials/purchase-item.ejs` | Item do checklist: situação em segmented control, quantidade, preço, observação em `<details>` e salvar |
+| `partials/purchase-item.ejs` | Item do checklist antigo: situação em segmented control, quantidade, preço, observação em `<details>` e salvar |
+| `partials/cart-item.ejs` | Item compacto do carrinho: `<details>/<summary>` com nome, situação, quantidade, último preço e total da linha; ao abrir, situação, quantidade pega, preço unitário, observação e link de preços |
 | `auth/login.ejs` | Formulário de login (e-mail + senha) |
 | `auth/registro.ejs` | Formulário de registro (nome, e-mail, senha, confirmação) |
 | `family/index.ejs` | Nome editável, código de convite, rotação e lista de membros |
@@ -39,17 +40,16 @@ Não há biblioteca de layout. Cada página segue:
 | `items/form.ejs` | Edição de item |
 | `items/prices.ejs` | Histórico de preço do item: resumo pago/visto, sparkline, registros e uma ação primária (reativar) + link de volta |
 | `categories/index.ejs` | Categorias com criação inline (aberta quando não há categorias), renomear e remover |
-| `purchases/start.ejs` | Início da compra; sem itens pendentes mostra aviso e ação para adicionar |
-| `purchases/show.ejs` | Checklist agrupado, resumo (comprados/não comprados/sem marcação, total) e finalizar/cancelar |
+| `purchases/start.ejs` | Início do carrinho (“Meu carrinho”): loja opcional com padrão “Mercado”; sem itens pendentes mostra aviso e ação para adicionar |
+| `purchases/cart.ejs` | Modo mercado: loja editável, filtros (busca/categoria/prioridade/autor/situação), lista compacta, salvar/finalizar em lote, cancelar e rodapé fixo com total previsto |
+| `purchases/show.ejs` | Checklist antigo (M3), mantido para referência; não é mais renderizado pelas rotas |
 | `history/index.ejs` | Lista de compras finalizadas: loja, data, autor, contagens, total gasto e link para o detalhe |
-| `history/show.ejs` | Detalhe somente leitura: resumo, itens por categoria, situação, quantidade, preço, quem marcou e observações |
+| `history/show.ejs` | Detalhe somente leitura: resumo, itens por categoria, situação, quantidade, total da linha, preço unitário, quem marcou e observações |
 | `errors/403.ejs` | Acesso negado com mensagem específica (ex.: CSRF) e atalho para novo login |
 | `errors/404.ejs` | Página não encontrada: caminho (rota inexistente) ou mensagem do recurso |
 | `errors/409.ejs` | Conflito com o estado atual, com mensagem do service |
 | `errors/429.ejs` | Muitas tentativas, com link para o login |
 | `errors/500.ejs` | Erro interno, com detalhe apenas fora de produção |
-
-Planejados (M4+): nenhum arquivo novo previsto.
 
 ## Convenções
 
@@ -66,8 +66,10 @@ Planejados (M4+): nenhum arquivo novo previsto.
 - Botões repetidos (Editar/Remover/Preços/Salvar) levam `aria-label` com o nome do item ou categoria.
 - `item-fields.ejs` recebe `values`, `categories`, `units`, `priorities` e `errors`; não busca dados sozinho.
 - A confirmação de remoção vem do atributo `data-confirm` (ver `public/js/app.js`).
-- No checklist, `purchase-item.ejs` recebe `item`, `purchaseId` e `checklistError`; o erro só se aplica ao item com o mesmo `itemId`.
-- `purchases/show.ejs` usa `groups` já montados pelo service; a view não agrupa nem calcula total.
+- No checklist antigo, `purchase-item.ejs` recebe `item`, `purchaseId` e `checklistError`; o erro só se aplica ao item com o mesmo `itemId`.
+- `purchases/cart.ejs` recebe `groups`, `summary`, `filters`, `filterQuery`, `itemErrors`, `itemOverrides` e `storeErrors`; a view não agrupa nem calcula total.
+- `cart-item.ejs` usa nomes de campo com o `itemId` no final (`bought_<id>`, `quantity_<id>`, `unitPrice_<id>`, `note_<id>`), permitindo salvar o lote inteiro mesmo com `<details>` fechados.
+- O rodapé do carrinho é fixo no mobile (com `padding-bottom` no container) e estático no desktop.
 
 ## Depende de / é usado por
 

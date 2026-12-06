@@ -1,12 +1,12 @@
-<%- include('../partials/head', { title: 'Ir ao mercado' }) %>
+<%- include('../partials/head', { title: 'Meu carrinho' }) %>
 <%- include('../partials/nav') %>
 
 <main class="container" id="conteudo">
   <%- include('../partials/flash') %>
 
   <section class="card">
-    <p class="eyebrow">Compra</p>
-    <h1>Ir ao mercado</h1>
+    <p class="eyebrow">Modo mercado</p>
+    <h1>Meu carrinho</h1>
 
     <% if (locals.errors && errors.form) { %>
     <p class="alert alert-error"><%= errors.form %></p>
@@ -14,30 +14,30 @@
 
     <% if (pendingCount === 0) { %>
     <p class="alert alert-warning">
-      Não há itens pendentes na lista. Adicione itens antes de iniciar a compra.
+      Não há itens pendentes na lista. Adicione itens antes de iniciar o carrinho.
     </p>
     <p><a class="button" href="/">Adicionar itens à lista</a></p>
     <% } else { %>
     <p class="muted">
       Você tem <strong><%= pendingCount %></strong> item(ns) pendente(s). Todos serão copiados
-      para esta compra.
+      para o carrinho.
     </p>
 
-    <form method="post" action="/compras" class="form">
+    <form method="post" action="/carrinho" class="form">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
 
-      <label for="storeName">Loja</label>
+      <label for="storeName">Loja (opcional)</label>
       <input
         id="storeName"
         name="storeName"
         type="text"
         maxlength="80"
-        required
         autocomplete="off"
         <%= locals.errors && Object.keys(errors).length > 0 ? 'autofocus' : '' %>
-        placeholder="Ex.: Mercado do bairro"
+        placeholder="Mercado"
         value="<%= (locals.values && values.storeName) || '' %>"
       />
+      <p class="muted small">Sem informar a loja, o carrinho usa “Mercado”.</p>
       <% if (locals.errors && errors.storeName) { %>
       <p class="field-error"><%= errors.storeName %></p>
       <% } %>
@@ -54,11 +54,11 @@
       <p class="field-error"><%= errors.notes %></p>
       <% } %>
 
-      <button class="button" type="submit">Iniciar compra</button>
+      <button class="button" type="submit">Iniciar carrinho</button>
     </form>
 
     <p class="muted small">
-      Preço é opcional e pode ser preenchido durante o checklist.
+      No carrinho você informa a quantidade pega e o preço unitário; o total é calculado.
     </p>
     <% } %>
 

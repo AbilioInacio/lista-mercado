@@ -28,7 +28,7 @@
 | GIT  | Repositório e commits                        | ✅     |
 | M6   | Redesign mobile-first (skill local)          | ✅     |
 | M7   | Ajustes de navegação e lista                 | ✅     |
-| M8   | Meu carrinho (modo mercado)                  | ⬜     |
+| M8   | Meu carrinho (modo mercado)                  | ✅     |
 | M9   | Comparação de produtos                       | ⬜     |
 
 ## Tarefas detalhadas (M8+)
@@ -39,7 +39,7 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 
 | ID | Arquivo | Status |
 | -- | ------- | ------ |
-| M8 | [Meu carrinho](.devSpecs/tasks/M8-meu-carrinho.md) | ⬜ Pendente |
+| M8 | [Meu carrinho](.devSpecs/tasks/M8-meu-carrinho.md) | ✅ Concluído |
 | M9 | [Comparação de produtos](.devSpecs/tasks/M9-comparacao.md) | ⬜ Pendente |
 
 ## Detalhamento
@@ -90,6 +90,12 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M7-1  | M7    | Trocar a barra inferior por menu hambúrguer na topbar (mobile) com tema dentro | Agente | ✅ | 2026-12-06 |
 | M7-2  | M7    | Redesenhar o bloco “Adicionar item” e estilizar os filtros da lista | Agente | ✅ | 2026-12-06 |
 | M7-3  | M7    | Validar menu, tema, filtros, teclado; atualizar docs e commit local | Agente | ✅ | 2026-12-06 |
+| M8-1  | M8    | Migration 003: loja padrão, `unit_price`, backfill e view de preços      | Agente      | ✅     | 2026-12-06    |
+| M8-2  | M8    | Modelo do carrinho: unitário, total em centavos, lote e último preço     | Agente      | ✅     | 2026-12-06    |
+| M8-3  | M8    | Repositórios: filtros, último preço, lote transacional e resumo          | Agente      | ✅     | 2026-12-06    |
+| M8-4  | M8    | Service e rotas `/carrinho` (loja, salvar, finalizar, cancelar)          | Agente      | ✅     | 2026-12-06    |
+| M8-5  | M8    | Views compactas, início, navegação e CSS do carrinho                     | Agente      | ✅     | 2026-12-06    |
+| M8-6  | M8    | JS de totais ao vivo, testes, validação, docs e commit                   | Agente      | ✅     | 2026-12-06    |
 | GIT-1 | GIT   | `git init`, `.gitattributes`, identidade local e commits iniciais         | Agente      | ✅     | 2026-12-06    |
 | GIT-2 | GIT   | Conectar remote do GitHub e `push -u origin main`                         | Agente      | ✅     | 2026-12-06    |
 
@@ -135,3 +141,4 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | 2026-12-06 | M6-7 concluído (acesso por IP na LAN com CSS/JS; CSP de produção preservada) |
 | 2026-12-06 | DOC-2: `.devSpecs/` criado com status, histórico e tarefas; TAREFAS vira índice das novas fases |
 | 2026-12-06 | DOC-3: estratégia de arquivos formalizada no `AGENTS.md` (seção 10) |
+| 2026-12-06 | M8 concluído (carrinho em lote, preço unitário, total previsto, filtros e rodapé fixo) |

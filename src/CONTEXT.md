@@ -14,8 +14,8 @@ Código da aplicação Express + EJS. Aqui vive o monólito renderizado no servi
 | `db/` | Pool Postgres, runner de migrations, schema e seed de categorias |
 | `models/` | Entidades de domínio em JS puro + validação e constantes |
 | `repositories/` | Único lugar com SQL (`users`, `families`, `categories`, `items`, `purchases`, `purchase_items`) |
-| `services/` | Regras de negócio (`auth`, `family`, `category`, `item`, `purchase`, `history`) |
-| `routes/` | HTTP: `health`, `items`, `categories`, `purchases`, `history`, `theme`, `auth`, `family` |
+| `services/` | Regras de negócio (`auth`, `family`, `category`, `item`, `purchase`/carrinho, `history`, `price`) |
+| `routes/` | HTTP: `health`, `items`, `categories`, `purchases`/carrinho, `history`, `theme`, `auth`, `family` |
 | `middleware/` | Sessão, auth, flash, locals, CSRF, rate-limit e erro |
 | `views/` | EJS: partials, auth, family, items, categories, purchases, history e páginas de erro |
 | `public/` | CSS e JS de interface; futuramente manifest/ícones do PWA |

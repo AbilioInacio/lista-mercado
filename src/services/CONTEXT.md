@@ -12,11 +12,9 @@ Regras de negócio. Orquestram models e repositories, sem conhecer HTTP (`req`/`
 | `family.service.js` | `generateInviteCode`, `createFamily`, `getOverview`, `renameFamily`, `rotateInviteCode`, `getJoinContext`, `joinByCode` |
 | `category.service.js` | `listCategories`, `createCategory`, `renameCategory`, `removeCategory` (nome único por família, remoção preserva itens) |
 | `item.service.js` | `getBoard` (lista + grupos + filtros), `getItem`, `getItemForm`, `createItem`, `updateItem`, `removeItem`, `reactivateItem` (volta item comprado para a lista sem perder histórico; já pendente → `changed: false`), helpers de valores de formulário |
-| `purchase.service.js` | `getStartContext`, `getOpenSummary`, `startPurchase`, `getPurchase`, `saveItemState`, `finishPurchase`, `cancelPurchase` (uma compra aberta por família, checklist sincronizado) |
+| `purchase.service.js` | `getStartContext`, `getOpenSummary`, `getCart` (carrinho aberto ou tela de início, filtros e último preço), `startCart`, `saveCart` (lote transacional), `finishCart` (salva e finaliza na mesma transação), `updateStore`, `cancelCart`, além dos fluxos antigos `startPurchase`, `getPurchase`, `saveItemState`, `finishPurchase` e `cancelPurchase` |
 | `history.service.js` | `listPurchases` (compras finalizadas da família) e `getPurchase` (detalhe: itens, grupos por categoria e resumo; só compras `finished`) |
 | `price.service.js` | `getItemPrices` (item escopado pela família, preços pagos/vistos, resumo e sparkline) e `buildSparkline` (pontos SVG em memória) |
-
-Sem serviços planejados para o M4.
 
 ## Regras de domínio implementadas
 
@@ -39,6 +37,12 @@ Sem serviços planejados para o M4.
 - O preço do item não comprado fica gravado como "preço visto" no histórico da compra.
 - **Cancelar** apaga a compra (e seus `purchase_items` por cascade) e mantém os itens pendentes.
 - Compra finalizada não aceita edição: `getPurchase` e `saveItemState` respondem `ConflictError`.
+- **Carrinho** é a compra aberta: `/carrinho` cria/reabre a mesma entidade, sem tabela nova. Loja vazia vira “Mercado”.
+- A lista do carrinho sincroniza itens pendentes, filtra por categoria/prioridade/autor/busca/situação e traz o último preço da view `item_prices`.
+- O **preço unitário** vem do formulário; o total da linha e o total previsto são calculados em centavos pelo model. `purchase_items.price` continua sendo o total da linha.
+- O total previsto soma só `bought IS TRUE` (“No carrinho”); “Não peguei” e “A decidir” ficam fora.
+- O lote é validado antes da transação e é todo-ou-nada; erros são mapeados por `itemId` em `err.itemErrors`.
+- `finishCart` salva o lote, finaliza e dá baixa nos itens “No carrinho” na mesma transação; cancelar apaga só a compra e mantém os itens pendentes.
 
 ## Contrato
 
@@ -66,4 +70,7 @@ async function joinByCode(user, { code, confirm }) { ... }
 - Em `purchase.service`, valide a loja **antes** de abrir a transação; a checagem de compra aberta e a contagem de pendentes acontecem dentro dela.
 - `finishPurchase` e `startPurchase` são transacionais; `cancelPurchase` depende do `DELETE` com `status = 'open'` para não apagar histórico por engano.
 - `saveItemState` valida situação/quantidade/preço no model antes de chamar o repositório; o repositório repete o escopo de família e status no SQL.
-- `getPurchase` sincroniza itens pendentes a cada abertura; é intencional e idempotente.
+- `getPurchase`/`getCart` sincronizam itens pendentes a cada abertura; é intencional e idempotente.
+- O carrinho não guarda estado de filtro no banco: os filtros vêm da query string e são repassados pelo formulário em lote.
+- `saveCart`/`finishCart` validam o lote fora da transação e releem a compra dentro dela; isso evita gravar em carrinho finalizado por corrida.
+- O formulário em lote usa `itemId` + `bought_<id>`, `quantity_<id>`, `unitPrice_<id>` e `note_<id>`; itens dentro de `<details>` fechados continuam sendo enviados.

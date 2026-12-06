@@ -77,7 +77,10 @@
           <span class="priority-badge priority-<%= item.priority %>"><%= item.priorityLabel %></span>
           <span><%= item.quantityText %> <%= item.unit %></span>
           <% if (item.priceText) { %>
-          <span>Preço: R$ <%= item.priceText %></span>
+          <span>Total: R$ <%= item.priceText %></span>
+          <% if (item.unitPriceText) { %>
+          <span>Unitário: R$ <%= item.unitPriceText %> / <%= item.unit %></span>
+          <% } %>
           <% } else { %>
           <span>Sem preço registrado</span>
           <% } %>

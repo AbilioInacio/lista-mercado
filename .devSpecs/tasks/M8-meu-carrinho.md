@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Fase | M8 |
-| Status | ⬜ Pendente |
+| Status | ✅ Concluído |
 | Responsável | Agente |
 | Atualizado em | 2026-12-06 |
 | Painel | [status.md](../status.md) |
@@ -23,6 +23,9 @@ Transformar a compra aberta no “modo mercado” da família: uma aba **Meu car
 - O total previsto soma apenas itens com situação **No carrinho**.
 - A lista é compacta: nome, quantidade e último preço; os campos abrem em `<details>`.
 - Sem dependências novas.
+- Plano aprovado em 2026-12-06; execução sequencial M8 → M9.
+- Validação em lote: o lote inteiro é rejeitado se qualquer item for inválido, com erros por `itemId` e valores digitados preservados.
+- `POST /compras/:id/itens/:itemId` (M3) continua existindo por compatibilidade; `GET /compras/nova` e `GET /compras/:id` redirecionam para `/carrinho`.
 
 ## Escopo
 
@@ -144,27 +147,27 @@ LEFT JOIN LATERAL (
 
 ## Subtarefas
 
-- [ ] **M8-1 — Migration 003, backfill e view de preços**
+- [x] **M8-1 — Migration 003, backfill e view de preços**
   - criar `003_cart.sql`;
   - rodar no container e conferir o backfill;
   - validar que os totais das compras finalizadas não mudaram;
   - atualizar o `CONTEXT.md` de `src/db/`.
 
-- [ ] **M8-2 — Modelo: preço unitário, total da linha e preço anterior**
+- [x] **M8-2 — Modelo: preço unitário, total da linha e preço anterior**
   - validar preço unitário reaproveitando `parsePrice`;
   - calcular o total da linha em centavos inteiros (sem `float`);
   - mapear `lastUnitPriceText`, `lastPriceSituationLabel`, `lastPriceStore` e `lastPriceAtText`;
   - manter compatibilidade de leitura com `price` antigo;
   - testes unitários.
 
-- [ ] **M8-3 — Repositório: lista com último preço, salvamento em lote e resumo**
+- [x] **M8-3 — Repositório: lista com último preço, salvamento em lote e resumo**
   - `listByPurchase` com o último preço e filtros;
   - atualização em lote dentro de transação;
   - resumo com `selectedCount` e `estimatedTotal`/`estimatedTotalText`;
   - `purchases.repo` com atualização de loja;
   - escopo sempre por `family_id`.
 
-- [ ] **M8-4 — Service e rotas `/carrinho`**
+- [x] **M8-4 — Service e rotas `/carrinho`**
   - `getCart`, `startCart`, `saveCart`, `finishCart`, `cancelCart` e `updateStore`;
   - filtros normalizados;
   - campos em lote: `itemId`, `bought_<id>`, `quantity_<id>`, `unitPrice_<id>` e `note_<id>`;
@@ -172,7 +175,7 @@ LEFT JOIN LATERAL (
   - redirecionamentos de `/compras/nova` e `/compras/:id`;
   - atualizar `src/app.js` se necessário.
 
-- [ ] **M8-5 — Views: lista compacta expansível, início e navegação**
+- [x] **M8-5 — Views: lista compacta expansível, início e navegação**
   - `purchases/cart.ejs` com filtros, lista e rodapé fixo;
   - `partials/cart-item.ejs` com `<details>`/`<summary>`;
   - `purchases/start.ejs` com loja opcional e texto de “Iniciar carrinho”;
@@ -180,7 +183,7 @@ LEFT JOIN LATERAL (
   - link “Retomar compra” em `items/index.ejs`;
   - CSS da lista compacta e do rodapé.
 
-- [ ] **M8-6 — CSS/JS, testes, validação, documentação e commit**
+- [x] **M8-6 — CSS/JS, testes, validação, documentação e commit**
   - JS de totais ao vivo e atualização do selo;
   - testes unitários e de integração;
   - validação manual em 320 px, teclado, contraste, sem JS e com JS;
@@ -198,6 +201,7 @@ LEFT JOIN LATERAL (
 - `src/app.js`
 - `src/views/purchases/cart.ejs`
 - `src/views/purchases/start.ejs`
+- `src/views/history/show.ejs` (mostrar total e unitário)
 - `src/views/partials/cart-item.ejs`
 - `src/views/partials/nav.ejs`
 - `src/views/items/index.ejs`
@@ -208,20 +212,20 @@ LEFT JOIN LATERAL (
 
 ## Critérios de aceite
 
-- [ ] Aba **Meu carrinho** visível no desktop e no menu mobile.
-- [ ] `/carrinho` inicia sem loja e assume “Mercado”; loja pode ser alterada.
-- [ ] A lista fechada mostra nome, quantidade e último preço quando houver histórico.
-- [ ] O último preço é o mais recente registrado, com situação, loja e data.
-- [ ] Só ao expandir aparecem os campos de situação, quantidade, preço unitário e observação.
-- [ ] Expandir/recolher funciona por toque, mouse e teclado.
-- [ ] Itens recolhidos não perdem os valores já salvos ao salvar o carrinho.
-- [ ] Salvar quantidade e unitário produz total de linha e total previsto corretos ao centavo.
-- [ ] “Não peguei” e “A decidir” ficam fora do total previsto.
-- [ ] Finalizar grava unitário e total, dá baixa só nos itens “No carrinho” e o histórico mostra os dois valores.
-- [ ] Cancelar mantém os itens pendentes.
-- [ ] Funciona sem JS; com JS, total ao vivo.
-- [ ] Escopo por família, CSRF, 404 e validação preservando o que foi digitado.
-- [ ] Nenhuma dependência nova.
+- [x] Aba **Meu carrinho** visível no desktop e no menu mobile.
+- [x] `/carrinho` inicia sem loja e assume “Mercado”; loja pode ser alterada.
+- [x] A lista fechada mostra nome, quantidade e último preço quando houver histórico.
+- [x] O último preço é o mais recente registrado, com situação, loja e data.
+- [x] Só ao expandir aparecem os campos de situação, quantidade, preço unitário e observação.
+- [x] Expandir/recolher funciona por toque, mouse e teclado.
+- [x] Itens recolhidos não perdem os valores já salvos ao salvar o carrinho.
+- [x] Salvar quantidade e unitário produz total de linha e total previsto corretos ao centavo.
+- [x] “Não peguei” e “A decidir” ficam fora do total previsto.
+- [x] Finalizar grava unitário e total, dá baixa só nos itens “No carrinho” e o histórico mostra os dois valores.
+- [x] Cancelar mantém os itens pendentes.
+- [x] Funciona sem JS; com JS, total ao vivo.
+- [x] Escopo por família, CSRF, 404 e validação preservando o que foi digitado.
+- [x] Nenhuma dependência nova.
 
 ## Testes
 
@@ -264,6 +268,12 @@ LEFT JOIN LATERAL (
 | Data | Subtarefa | O que foi feito | Validação |
 | --- | --- | --- | --- |
 | 2026-12-06 | — | Especificação criada | — |
+| 2026-12-06 | M8-1 | Plano aprovado; migration `003_cart.sql` criada e aplicada (loja padrão, `unit_price`, backfill e view) | `sum(price)` antes/depois = 160.20; 15 linhas com preço receberam unitário |
+| 2026-12-06 | M8-2 | Modelo do carrinho: unitário, total em centavos, quantidade em milésimos, lote e último preço | Testes de modelo 12/12 |
+| 2026-12-06 | M8-3 | Repositórios: filtros, `LATERAL` do último preço, `updateBatch`, resumo e `updateStore` | Integração 20/20 (`npm test`) |
+| 2026-12-06 | M8-4 | Service e rotas `/carrinho` com lote, loja, finalizar/cancelar e redirects de `/compras` | Fluxo HTTP 30/30 |
+| 2026-12-06 | M8-5 | Views do carrinho, item compacto, início, nav, links da lista e CSS | HTML validado no fluxo HTTP e na demo |
+| 2026-12-06 | M8-6 | JS de totais ao vivo, histórico com unitário, testes, docs e commit | `npm test` 20/20; demo 4 itens/1 último preço; contadores limpos |
 
 ## Commit previsto
 

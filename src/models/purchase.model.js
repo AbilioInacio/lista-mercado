@@ -2,7 +2,9 @@
 
 const { ValidationError } = require('./errors')
 const itemModel = require('./item.model')
-const { PURCHASE_LIMITS } = require('./constants')
+const { PURCHASE_LIMITS, isUuid } = require('./constants')
+
+const DEFAULT_STORE_NAME = 'Mercado'
 
 const DATE_TIME_FORMATTER = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
@@ -53,6 +55,55 @@ function formatPrice(value) {
   return `${integer},${decimalPart.padEnd(2, '0').slice(0, 2)}`
 }
 
+/**
+ * Dinheiro em string decimal ("12.34") para centavos inteiros.
+ * Não usa float e nunca é usado para gravar valores.
+ */
+function moneyToCents(value) {
+  if (value === null || value === undefined || value === '') return null
+
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value).trim())
+  if (!match) return null
+
+  return Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'))
+}
+
+function centsToDecimal(cents) {
+  if (cents === null || cents === undefined) return null
+
+  const sign = cents < 0 ? '-' : ''
+  const absolute = Math.abs(cents)
+  return `${sign}${Math.floor(absolute / 100)}.${String(absolute % 100).padStart(2, '0')}`
+}
+
+/**
+ * Quantidade canônica ("2.5") para milésimos inteiros.
+ * `numeric(10,3)` aceita até 3 casas, então 1 unidade = 1000.
+ */
+function quantityToMilli(value) {
+  const canonical = itemModel.parseQuantity(value)
+  if (canonical === null) return null
+
+  const [integerPart, decimalPart = ''] = canonical.split('.')
+  return (
+    Number(integerPart) * 1000 +
+    Number(decimalPart.padEnd(3, '0').slice(0, 3))
+  )
+}
+
+/**
+ * Total da linha em centavos: unitário × quantidade, arredondado ao centavo.
+ * Ex.: R$ 5,00 × 2,5 = 1250 centavos.
+ */
+function lineTotalCents(unitPrice, quantity) {
+  const unitCents = moneyToCents(unitPrice)
+  const milli = quantityToMilli(quantity)
+
+  if (unitCents === null || milli === null) return null
+
+  return Math.round((unitCents * milli) / 1000)
+}
+
 function parseBought(value) {
   if (value === undefined || value === null || value === '') return null
 
@@ -66,10 +117,11 @@ function parseBought(value) {
 
 function validateStart(input = {}) {
   const errors = {}
-  const storeName = normalizeStoreName(input.storeName)
+  const rawStoreName = normalizeStoreName(input.storeName)
+  const storeName = rawStoreName || DEFAULT_STORE_NAME
   const notes = normalizeNotes(input.notes)
 
-  if (storeName.length < PURCHASE_LIMITS.storeNameMin) {
+  if (rawStoreName && rawStoreName.length < PURCHASE_LIMITS.storeNameMin) {
     errors.storeName = `Informe a loja (mínimo ${PURCHASE_LIMITS.storeNameMin} caracteres).`
   }
   if (storeName.length > PURCHASE_LIMITS.storeNameMax) {
@@ -113,6 +165,103 @@ function validateChecklistItem(input = {}) {
   return { bought, quantity, price, note }
 }
 
+/**
+ * Valida um item do carrinho em lote: situação, quantidade, preço unitário
+ * e observação. O total da linha é calculado em centavos e vira `price`.
+ */
+function validateCartEntry(input = {}) {
+  const errors = {}
+
+  const bought = parseBought(input.bought)
+  if (bought === undefined) {
+    errors.bought = 'Escolha No carrinho, Não peguei ou A decidir.'
+  }
+
+  const quantity = itemModel.parseQuantity(input.quantity)
+  if (quantity === null) {
+    errors.quantity = 'Informe uma quantidade entre 0,001 e 99.999.'
+  }
+
+  const rawUnitPrice = String(
+    input.unitPrice === undefined || input.unitPrice === null ? '' : input.unitPrice
+  ).trim()
+  const unitPrice = parsePrice(rawUnitPrice)
+  if (rawUnitPrice !== '' && unitPrice === null) {
+    errors.unitPrice = 'Informe um preço unitário válido (até 999.999,99).'
+  }
+
+  const note = normalizeNotes(input.note)
+  if (note && note.length > PURCHASE_LIMITS.notesMax) {
+    errors.note = `A observação deve ter no máximo ${PURCHASE_LIMITS.notesMax} caracteres.`
+  }
+
+  if (Object.keys(errors).length > 0) throw new ValidationError(errors)
+
+  const totalCents =
+    unitPrice === null ? null : lineTotalCents(unitPrice, quantity)
+
+  return {
+    bought,
+    quantity,
+    unitPrice,
+    unitPriceCents: moneyToCents(unitPrice),
+    lineTotalCents: totalCents,
+    price: centsToDecimal(totalCents),
+    note
+  }
+}
+
+function batchItemIds(body = {}) {
+  const raw = body.itemId
+  const ids = Array.isArray(raw) ? raw : raw ? [raw] : []
+  const seen = new Set()
+
+  return ids
+    .map((id) => String(id))
+    .filter((id) => {
+      if (!isUuid(id) || seen.has(id)) return false
+      seen.add(id)
+      return true
+    })
+}
+
+/**
+ * Extrai os itens do formulário em lote. Os nomes têm o `itemId` no final
+ * (`bought_<id>`, `quantity_<id>`, ...), então itens recolhidos também são lidos.
+ */
+function entriesFromCartBody(body = {}) {
+  return batchItemIds(body).map((itemId) => ({
+    itemId,
+    bought: body[`bought_${itemId}`] === undefined ? '' : String(body[`bought_${itemId}`]),
+    quantity:
+      body[`quantity_${itemId}`] === undefined ? '' : String(body[`quantity_${itemId}`]),
+    unitPrice:
+      body[`unitPrice_${itemId}`] === undefined ? '' : String(body[`unitPrice_${itemId}`]),
+    note: body[`note_${itemId}`] === undefined ? '' : String(body[`note_${itemId}`])
+  }))
+}
+
+/**
+ * Valores digitados por item, usados para re-renderizar após erro sem
+ * perder o que o usuário preencheu.
+ */
+function cartValuesFromBody(body = {}) {
+  const values = {}
+
+  for (const itemId of batchItemIds(body)) {
+    values[itemId] = {
+      bought: body[`bought_${itemId}`] === undefined ? '' : String(body[`bought_${itemId}`]),
+      quantity:
+        body[`quantity_${itemId}`] === undefined ? '' : String(body[`quantity_${itemId}`]),
+      unitPrice:
+        body[`unitPrice_${itemId}`] === undefined ? '' : String(body[`unitPrice_${itemId}`]),
+      note: body[`note_${itemId}`] === undefined ? '' : String(body[`note_${itemId}`])
+    }
+  }
+
+  return values
+}
+
 function fromRow(row) {
   if (!row) return null
 
@@ -135,6 +284,7 @@ function fromItemRow(row) {
   if (!row) return null
 
   const bought = row.bought === null || row.bought === undefined ? null : Boolean(row.bought)
+  const hasLastPrice = row.last_unit_price !== null && row.last_unit_price !== undefined
 
   return {
     id: row.id,
@@ -150,10 +300,25 @@ function fromItemRow(row) {
     itemNotes: row.item_notes,
     bought,
     boughtLabel: bought === true ? 'Comprado' : bought === false ? 'Não comprado' : 'Sem marcação',
+    cartSituationLabel:
+      bought === true ? 'No carrinho' : bought === false ? 'Não peguei' : 'A decidir',
     quantity: itemModel.canonicalQuantity(row.quantity),
     quantityText: itemModel.formatQuantity(row.quantity),
     price: row.price === null || row.price === undefined ? null : String(row.price),
     priceText: formatPrice(row.price),
+    unitPrice:
+      row.unit_price === null || row.unit_price === undefined
+        ? null
+        : String(row.unit_price),
+    unitPriceText: formatPrice(row.unit_price),
+    lastUnitPriceText: hasLastPrice ? formatPrice(row.last_unit_price) : null,
+    lastPriceSituationLabel: hasLastPrice
+      ? row.last_bought === true
+        ? 'Pago'
+        : 'Visto'
+      : null,
+    lastPriceStore: hasLastPrice ? row.last_store_name || null : null,
+    lastPriceAtText: hasLastPrice ? formatDateTime(row.last_finished_at) : null,
     note: row.note,
     updatedBy: row.updated_by,
     updatedByName: row.updated_by_name || null,
@@ -162,13 +327,23 @@ function fromItemRow(row) {
 }
 
 function fromSummaryRow(row) {
+  const estimatedTotal =
+    row.estimated_total === null || row.estimated_total === undefined
+      ? row.total_spent
+      : row.estimated_total
+
   return {
     totalItems: Number(row.total_items),
     boughtCount: Number(row.bought_count),
     notBoughtCount: Number(row.not_bought_count),
     unmarkedCount: Number(row.unmarked_count),
-    totalSpent: row.total_spent === null || row.total_spent === undefined ? '0' : String(row.total_spent),
-    totalSpentText: formatPrice(row.total_spent) || '0,00'
+    selectedCount: Number(row.selected_count === undefined ? row.bought_count : row.selected_count),
+    totalSpent:
+      row.total_spent === null || row.total_spent === undefined ? '0' : String(row.total_spent),
+    totalSpentText: formatPrice(row.total_spent) || '0,00',
+    estimatedTotal:
+      estimatedTotal === null || estimatedTotal === undefined ? '0' : String(estimatedTotal),
+    estimatedTotalText: formatPrice(estimatedTotal) || '0,00'
   }
 }
 
@@ -199,13 +374,21 @@ function valuesFromChecklistBody(body = {}) {
 }
 
 module.exports = {
+  DEFAULT_STORE_NAME,
   normalizeStoreName,
   normalizeNotes,
   parsePrice,
   formatPrice,
+  moneyToCents,
+  centsToDecimal,
+  quantityToMilli,
+  lineTotalCents,
   parseBought,
   validateStart,
   validateChecklistItem,
+  validateCartEntry,
+  entriesFromCartBody,
+  cartValuesFromBody,
   fromRow,
   fromItemRow,
   fromSummaryRow,

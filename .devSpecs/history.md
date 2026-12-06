@@ -21,6 +21,24 @@
 
 ---
 
+## 2026-12-06 — M8 — Meu carrinho com preço unitário
+
+- **Tipo:** feat
+- **O que mudou:**
+  - nova migration `003_cart.sql`: loja padrão “Mercado”, coluna `purchase_items.unit_price`, backfill `price ÷ quantity` e recriação da view `item_prices`;
+  - modelo do carrinho com preço unitário, total da linha em centavos, quantidade em milésimos, leitura do lote e mapeamento do último preço;
+  - repositórios com filtros de busca/situação, `LATERAL` do último preço, resumo com total previsto, atualização em lote e troca de loja;
+  - rotas `/carrinho` (abrir, iniciar, loja, salvar, finalizar, cancelar) e redirects de `/compras/nova` e `/compras/:id`;
+  - views `purchases/cart.ejs` e `partials/cart-item.ejs`, início do carrinho, aba no nav, links na lista, rodapé fixo e CSS/JS progressivo;
+  - histórico mostra total da linha e preço unitário.
+- **Por quê:** transformar a compra aberta no “modo mercado” da família, com lista compacta, quantidade pega, preço unitário e total previsto antes do caixa.
+- **Arquivos principais:** `src/db/migrations/003_cart.sql`, `src/models/purchase.model.js`, `src/repositories/purchase-items.repo.js`, `src/repositories/purchases.repo.js`, `src/services/purchase.service.js`, `src/routes/purchases.routes.js`, `src/views/purchases/cart.ejs`, `src/views/partials/cart-item.ejs`, `src/public/css/app.css`, `src/public/js/app.js`, `tests/`.
+- **Validação:** `sum(price)` das compras finalizadas manteve **160.20**; `npm test` **20/20**; fluxo HTTP do carrinho **30/30**; demo com 4 itens, 1 último preço e 2 no filtro “No carrinho”; `node --check` nos arquivos JS; contadores e e-mails de teste limpos.
+- **Problemas e solução:** o detalhe do histórico não mostrava o preço unitário; a view `history/show.ejs` foi ajustada para exibir total e unitário. Itens dentro de `<details>` fechados continuam no DOM e são enviados no lote; o formulário usa `formaction` para salvar/finalizar sem aninhar forms.
+- **Commit:** `feat: meu carrinho com preço unitário (M8)`
+
+---
+
 ## 2026-12-06 — DOC-3 — Estratégia de arquivos formalizada
 
 - **Tipo:** docs

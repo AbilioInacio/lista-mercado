@@ -9,6 +9,7 @@
     <% if (locals.currentUser) { %>
     <nav class="nav" aria-label="Navegação principal">
       <a href="/" <% if (isCurrent('/')) { %>aria-current="page"<% } %>>Lista</a>
+      <a href="/carrinho" <% if (isCurrent('/carrinho')) { %>aria-current="page"<% } %>>Carrinho</a>
       <a href="/historico" <% if (isCurrent('/historico')) { %>aria-current="page"<% } %>>Histórico</a>
       <a href="/categorias" <% if (isCurrent('/categorias')) { %>aria-current="page"<% } %>>Categorias</a>
       <a href="/familia" <% if (isCurrent('/familia')) { %>aria-current="page"<% } %>>Família</a>
@@ -30,6 +31,7 @@
       <div class="menu-panel">
         <nav class="menu-nav" aria-label="Menu principal">
           <a href="/" <% if (isCurrent('/')) { %>aria-current="page"<% } %>>Lista</a>
+          <a href="/carrinho" <% if (isCurrent('/carrinho')) { %>aria-current="page"<% } %>>Carrinho</a>
           <a href="/historico" <% if (isCurrent('/historico')) { %>aria-current="page"<% } %>>Histórico</a>
           <a href="/categorias" <% if (isCurrent('/categorias')) { %>aria-current="page"<% } %>>Categorias</a>
           <a href="/familia" <% if (isCurrent('/familia')) { %>aria-current="page"<% } %>>Família</a>

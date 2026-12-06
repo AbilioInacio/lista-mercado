@@ -7,30 +7,35 @@
 
 | Campo | Valor |
 | --- | --- |
-| ID | M8 |
-| Nome | Meu carrinho |
-| Arquivo | [tasks/M8-meu-carrinho.md](tasks/M8-meu-carrinho.md) |
-| Status | ⬜ Pendente |
-| Progresso | 0/6 subtarefas |
-| Subtarefa atual | — |
+| ID | M9 |
+| Nome | Comparação de produtos |
+| Arquivo | [tasks/M9-comparacao.md](tasks/M9-comparacao.md) |
+| Status | 🔄 Em andamento |
+| Progresso | 0/5 subtarefas |
+| Subtarefa atual | M9-1 — Modelo de comparação |
 | Bloqueios | Nenhum |
-| Próximo passo | Iniciar M8-1 (migration `003_cart.sql`) |
+| Próximo passo | Implementar normalização, preço normalizado, rendimento e melhor oferta |
 
 ## Checklist rápido
 
-- [ ] M8-1 — Migration 003, backfill e view de preços
-- [ ] M8-2 — Modelo: preço unitário, total da linha e preço anterior
-- [ ] M8-3 — Repositório: lista com último preço, salvamento em lote e resumo
-- [ ] M8-4 — Service e rotas `/carrinho`
-- [ ] M8-5 — Views: lista compacta expansível, início e navegação
-- [ ] M8-6 — CSS/JS, testes, validação, documentação e commit
+- [x] M8-1 — Migration 003, backfill e view de preços
+- [x] M8-2 — Modelo: preço unitário, total da linha e preço anterior
+- [x] M8-3 — Repositório: lista com último preço, salvamento em lote e resumo
+- [x] M8-4 — Service e rotas `/carrinho`
+- [x] M8-5 — Views: lista compacta expansível, início e navegação
+- [x] M8-6 — CSS/JS, testes, validação, documentação e commit
+- [ ] M9-1 — Modelo de comparação
+- [ ] M9-2 — Serviço e consultas de histórico
+- [ ] M9-3 — Rota e view `/comparar`
+- [ ] M9-4 — Integração no carrinho e na página de preços
+- [ ] M9-5 — Testes, validação, documentação e commit
 
 ## Fila
 
 | Ordem | ID | Tarefa | Arquivo | Status |
 | --- | --- | --- | --- | --- |
-| 1 | M8 | Meu carrinho | [tasks/M8-meu-carrinho.md](tasks/M8-meu-carrinho.md) | ⬜ Pendente |
-| 2 | M9 | Comparação de produtos | [tasks/M9-comparacao.md](tasks/M9-comparacao.md) | ⬜ Pendente |
+| 1 | M8 | Meu carrinho | [tasks/M8-meu-carrinho.md](tasks/M8-meu-carrinho.md) | ✅ Concluído |
+| 2 | M9 | Comparação de produtos | [tasks/M9-comparacao.md](tasks/M9-comparacao.md) | 🔄 Em andamento |
 
 ## Observações
 

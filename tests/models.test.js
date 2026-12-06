@@ -53,6 +53,99 @@ test('quantidade é normalizada como string decimal', () => {
   assert.equal(itemModel.formatQuantity('2.500'), '2,5')
 })
 
+test('preço unitário e total da linha são calculados em centavos', () => {
+  assert.equal(purchaseModel.moneyToCents('5.00'), 500)
+  assert.equal(purchaseModel.moneyToCents('0.05'), 5)
+  assert.equal(purchaseModel.moneyToCents(''), null)
+  assert.equal(purchaseModel.centsToDecimal(1234), '12.34')
+  assert.equal(purchaseModel.centsToDecimal(5), '0.05')
+  assert.equal(purchaseModel.centsToDecimal(null), null)
+
+  assert.equal(purchaseModel.quantityToMilli('2'), 2000)
+  assert.equal(purchaseModel.quantityToMilli('2,5'), 2500)
+  assert.equal(purchaseModel.quantityToMilli('0,001'), 1)
+  assert.equal(purchaseModel.quantityToMilli('abc'), null)
+
+  assert.equal(purchaseModel.lineTotalCents('5.00', '2.5'), 1250)
+  assert.equal(purchaseModel.lineTotalCents('3.33', '3'), 999)
+  assert.equal(purchaseModel.lineTotalCents('10.05', '1.5'), 1508)
+  assert.equal(purchaseModel.lineTotalCents(null, '2'), null)
+})
+
+test('validateCartEntry valida item do carrinho e monta price do total', () => {
+  const entry = purchaseModel.validateCartEntry({
+    bought: 'true',
+    quantity: '2,5',
+    unitPrice: 'R$ 5,00',
+    note: '  marca boa  '
+  })
+
+  assert.equal(entry.bought, true)
+  assert.equal(entry.quantity, '2.5')
+  assert.equal(entry.unitPrice, '5.00')
+  assert.equal(entry.unitPriceCents, 500)
+  assert.equal(entry.lineTotalCents, 1250)
+  assert.equal(entry.price, '12.50')
+  assert.equal(entry.note, 'marca boa')
+
+  assert.throws(
+    () =>
+      purchaseModel.validateCartEntry({
+        bought: 'talvez',
+        quantity: '0',
+        unitPrice: 'abc',
+        note: ''
+      }),
+    (err) => {
+      assert.ok(err.fieldErrors.bought)
+      assert.ok(err.fieldErrors.quantity)
+      assert.ok(err.fieldErrors.unitPrice)
+      return true
+    }
+  )
+
+  const noPrice = purchaseModel.validateCartEntry({ bought: '', quantity: '1', unitPrice: '' })
+  assert.equal(noPrice.bought, null)
+  assert.equal(noPrice.price, null)
+})
+
+test('entriesFromCartBody lê campos em lote e ignora ids repetidos', () => {
+  const idA = '00000000-0000-4000-8000-000000000001'
+  const idB = '00000000-0000-4000-8000-000000000002'
+  const body = {
+    itemId: [idA, idB, idA, 'invalido'],
+    [`bought_${idA}`]: 'true',
+    [`quantity_${idA}`]: '2',
+    [`unitPrice_${idA}`]: '5,00',
+    [`note_${idA}`]: 'obs',
+    [`bought_${idB}`]: 'false',
+    [`quantity_${idB}`]: '1',
+    [`unitPrice_${idB}`]: ''
+  }
+
+  const entries = purchaseModel.entriesFromCartBody(body)
+  assert.equal(entries.length, 2)
+  assert.deepEqual(entries[0], {
+    itemId: idA,
+    bought: 'true',
+    quantity: '2',
+    unitPrice: '5,00',
+    note: 'obs'
+  })
+  assert.equal(entries[1].itemId, idB)
+
+  const values = purchaseModel.cartValuesFromBody(body)
+  assert.equal(values[idA].unitPrice, '5,00')
+  assert.equal(values[idB].bought, 'false')
+
+  const single = purchaseModel.entriesFromCartBody({
+    itemId: idA,
+    [`bought_${idA}`]: 'true',
+    [`quantity_${idA}`]: '1'
+  })
+  assert.equal(single.length, 1)
+})
+
 test('toCents converte dinheiro sem float', () => {
   assert.equal(priceModel.toCents('12.34'), 1234)
   assert.equal(priceModel.toCents('0.05'), 5)

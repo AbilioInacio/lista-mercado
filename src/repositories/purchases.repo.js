@@ -42,6 +42,17 @@ async function findOpenByFamily(familyId, client = db) {
   return purchaseModel.fromRow(rows[0])
 }
 
+async function updateStore(id, familyId, storeName, client = db) {
+  const { rows } = await client.query(
+    `UPDATE purchases
+     SET store_name = $3
+     WHERE id = $1 AND family_id = $2 AND status = 'open'
+     RETURNING ${COLUMNS}`,
+    [id, familyId, storeName]
+  )
+  return purchaseModel.fromRow(rows[0])
+}
+
 async function finish(id, familyId, client = db) {
   const { rows } = await client.query(
     `UPDATE purchases
@@ -67,6 +78,7 @@ module.exports = {
   create,
   findById,
   findOpenByFamily,
+  updateStore,
   finish,
   remove
 }

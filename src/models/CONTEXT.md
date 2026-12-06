@@ -14,7 +14,7 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 | `family.model.js` | `normalizeFamilyName`, `normalizeInviteCode`, `isValidInviteCode`, `validateFamilyName`, `defaultFamilyName`, `fromRow` |
 | `category.model.js` | `normalizeName`, `validateCategoryName` (2–40 caracteres), `fromRow` (inclui `itemCount` quando a query trouxer `item_count`) |
 | `item.model.js` | `normalizeName`, `normalizeNotes`, `parseQuantity`, `parsePriority`, `canonicalQuantity`, `formatQuantity`, `validateItem`, `fromRow` |
-| `purchase.model.js` | `validateStart` (loja + observação), `validateChecklistItem` (situação, quantidade, preço e observação), `parsePrice`/`formatPrice`, `parseBought`, conversores de compra, item e resumo, formatadores de data e helpers de formulário |
+| `purchase.model.js` | `validateStart` (loja opcional com padrão “Mercado” + observação), `validateChecklistItem` (checklist antiga), `validateCartEntry` (situação, quantidade, preço unitário e observação), `parsePrice`/`formatPrice`, `moneyToCents`, `centsToDecimal`, `quantityToMilli`, `lineTotalCents`, `parseBought`, leitura de lote (`entriesFromCartBody`, `cartValuesFromBody`), conversores de compra, item (inclui último preço) e resumo (total previsto), formatadores de data e helpers de formulário |
 | `report.model.js` | `fromHistoryRow` (nº de itens, contagens por situação e total gasto para a lista do histórico) |
 | `price.model.js` | `toCents` (dinheiro em string → centavos inteiros só para cálculo) e `fromPriceRow` (linha da view `item_prices`: pago/visto, total, quantidade e unitário em texto) |
 
@@ -35,8 +35,11 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 - **Quantidade** é validada e devolvida como **string decimal** (aceita vírgula), nunca `Number` de domínio; o banco usa `numeric(10,3)`.
 - Prioridade só aceita `1`, `2`, `3` ou as chaves `alta`, `media`/`média`, `baixa`.
 - Observação: até 500 caracteres; vazia vira `null`.
-- **Preço** é dinheiro: validado e devolvido como string com 2 casas (`"12.50"`), aceitando `12,50`, `12.50` e `1.234,56`. O formulário usa o **total da linha**, não o preço unitário.
-- Situação no checklist: `bought` aceita `true/false` (ou vazio para "sem marcação"); valor desconhecido é erro.
+- **Preço** é dinheiro: validado e devolvido como string com 2 casas (`"12.50"`), aceitando `12,50`, `12.50` e `1.234,56`.
+- No **carrinho**, o formulário informa o **preço unitário**; o total da linha (`price`) é calculado em centavos inteiros pela quantidade em milésimos e arredondado ao centavo.
+- No checklist antigo (M3), o formulário ainda envia o **total da linha**; o repositório deriva o unitário para manter a compatibilidade.
+- Situação no carrinho: `true` = “No carrinho”, `false` = “Não peguei”, vazio = “A decidir”; valor desconhecido é erro.
+- O lote do carrinho é todo-ou-nada: se qualquer item falhar, o service devolve erros por `itemId` e nada é gravado.
 
 ## Depende de / é usado por
 

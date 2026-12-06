@@ -4,16 +4,16 @@
 
 ## Resumo
 
-App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens), M3 (ida ao mercado), M4 (histórico e preços), M5 (polimento e PWA) e **M6 (redesign mobile-first)** estão prontos, validados e publicados. O planejamento das novas fases fica em `.devSpecs/`.
+App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens), M3 (ida ao mercado), M4 (histórico e preços), M5 (polimento e PWA), **M6 (redesign mobile-first)**, M7 (navegação) e **M8 (Meu carrinho)** estão prontos, validados e publicados. O planejamento das novas fases fica em `.devSpecs/`.
 
 ## Estado atual
 
-- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6 e M7.
-- **Fase atual:** M8 (Meu carrinho) planejada e aguardando início; o detalhe está em `.devSpecs/tasks/M8-meu-carrinho.md`.
+- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7 e M8.
+- **Fase atual:** M9 (Comparação de produtos) planejada e aguardando início; o detalhe está em `.devSpecs/tasks/M9-comparacao.md`.
 - **Planejamento (DOC-2):** `.devSpecs/` com `status.md`, `history.md` e `tasks/`; `TAREFAS.md` virou índice das novas fases.
 - **Regras de planejamento (DOC-3):** todo novo planejamento de fase/feature vira um arquivo em `.devSpecs/tasks/` antes da implementação, com `status.md` e `history.md`; formalizado no `AGENTS.md` (seção 10).
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`.
-- **Banco:** 2 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
+- **Banco:** 3 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
 - **Lista (M2):** CRUD de itens e categorias, agrupamento por categoria, prioridade, autor, filtros e confirmação de remoção.
 - **Compra (M3):** iniciar com loja, checklist, comprado/não comprado/sem marcação, preço total opcional, total gasto, finalizar e cancelar.
@@ -34,6 +34,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Ajustes M7:** menu hambúrguer no mobile (links, tema e Sair), nav inline e tema no rodapé no desktop; tile novo de “Adicionar item”; filtros com selects próprios e cabeçalho.
 - **Git:** `main` sincronizada com `origin/main` no GitHub (`AbilioInacio/lista-mercado`); push do M7 feito.
 - **Acesso na LAN (M6-7):** o app abre por IP na rede com CSS e JS. A CSP do Helmet mantém `upgrade-insecure-requests` **só em produção**; em dev ele é removido para o navegador não tentar `https://` nos estáticos.
+- **Carrinho (M8):** `/carrinho` é o modo mercado da compra aberta, com lista compacta em `<details>`, filtros (busca, categoria, prioridade, autor e situação), último preço, preço unitário, total da linha e total previsto. Loja padrão “Mercado”, salvamento em lote, finalizar/cancelar e JS progressivo para totais ao vivo. `/compras/nova` e `/compras/:id` redirecionam para `/carrinho`; o histórico mostra total e unitário.
 
 ## O que foi feito
 
@@ -51,6 +52,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 12. Git: `git init -b main`, `.gitattributes` (LF) e identidade local configurada.
 13. DOC-2: criada a pasta `.devSpecs/` com status, histórico e especificações M8/M9; governança atualizada.
 14. DOC-3: estratégia de arquivos formalizada no `AGENTS.md`; todo planejamento futuro vira arquivo em `.devSpecs/tasks/` antes da implementação.
+15. M8: migration `003_cart.sql` (loja padrão, `unit_price`, backfill e view), modelo do carrinho, repositórios com último preço e lote, service/rotas `/carrinho`, views compactas, CSS/JS de totais e histórico com unitário.
 
 ## Validações do DOC-2 (2026-12-06)
 
@@ -273,15 +275,24 @@ M6-7 validado (acesso por IP na LAN):
 - com `NODE_ENV=production` a CSP continua com `upgrade-insecure-requests` (app subido na 3999 dentro do container para conferir);
 - limitação: sem HTTPS o service worker não registra, então o PWA não instala pelo IP (só em localhost ou com certificado/túnel HTTPS).
 
+M8 validado (2026-12-06):
+
+- migration `003_cart.sql` aplicada; `sum(price)` das compras finalizadas permaneceu **160.20** (14 compras) e 15 linhas com preço receberam `unit_price`;
+- `npm test` **20/20** (modelos + integração), duas execuções seguidas sem sobrar `@teste.local` e com contadores restaurados;
+- fluxo HTTP completo do carrinho **30/30**: registro, itens, início sem loja → “Mercado”, validação em lote com 400 e valor preservado, salvar, filtros, finalizar, histórico com total/unitário, preços, segundo carrinho e cancelamento;
+- demo verificada em `/carrinho`: 4 itens, 1 com último preço, 2 no filtro “No carrinho”, select de situação e `/compras/nova` → `/carrinho`;
+- sem JS, os POSTs funcionam (fluxo HTTP); com JS, o total da linha, o total previsto e o selo atualizam ao digitar;
+- limitação: sem navegador redimensionável no ambiente, a validação de 320 px/teclado foi estática (CSS, alvos de 44 px e `padding-bottom` do rodapé fixo).
+
 ## Pendências / dúvidas abertas
 
 - Nenhuma bloqueante.
 - M5 concluído; M6 concluído e publicado; M6-7 corrigiu o acesso por IP na LAN.
-- M8 e M9 planejadas; aguardando início da M8.
+- M8 concluído e commitado localmente; M9 planejada.
 
 ## Próximo passo
 
-**M8 — Meu carrinho.** Começar por M8-1 (migration `003_cart.sql`), seguindo `.devSpecs/tasks/M8-meu-carrinho.md`. O progresso ao vivo fica em `.devSpecs/status.md`.
+**M9 — Comparação de produtos.** Começar por M9-1 (modelo de comparação), seguindo `.devSpecs/tasks/M9-comparacao.md`. O progresso ao vivo fica em `.devSpecs/status.md`.
 
 - Para evoluir: atualizar a tarefa em `.devSpecs/tasks/`, o `status.md` e o `history.md` a cada entrega.
 - A documentação viva (`CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`, `.devSpecs/`) deve ser atualizada a cada entrega.
@@ -296,6 +307,7 @@ M6-7 validado (acesso por IP na LAN):
 5. ~~M7 — menu hambúrguer, tema no menu, novo bloco de item e filtros.~~ ✅
 6. ~~DOC-2 — `.devSpecs/` com status, histórico e tarefas; governança atualizada.~~ ✅
 7. ~~DOC-3 — estratégia de arquivos formalizada no `AGENTS.md`.~~ ✅
+8. ~~M8 — carrinho em lote, preço unitário, total previsto, filtros e rodapé fixo.~~ ✅
 
 ## Como rodar
 
@@ -323,11 +335,12 @@ curl http://localhost:3001/health
 - `CONTEXT.md` — mapa do repositório e das camadas.
 - `.devSpecs/status.md` — tarefa em andamento e progresso.
 - `.devSpecs/history.md` — histórico append-only de alterações.
-- `.devSpecs/tasks/M8-meu-carrinho.md` e `.devSpecs/tasks/M9-comparacao.md` — especificações das próximas fases.
-- `src/db/migrations/001_init.sql` — schema completo.
+- `.devSpecs/tasks/M8-meu-carrinho.md` e `.devSpecs/tasks/M9-comparacao.md` — especificações das fases recentes/próxima.
+- `src/db/migrations/001_init.sql` — schema completo; `003_cart.sql` — loja padrão, unitário e view atualizada.
 - `src/app.js` — ordem dos middlewares e rotas.
 - `src/services/auth.service.js` e `src/services/family.service.js` — regras de conta/família.
 - `src/services/item.service.js` e `src/services/category.service.js` — regras da lista.
 - `src/services/purchase.service.js` — regras da compra.
 - `src/views/items/index.ejs` — lista, formulário inline e filtros.
-- `src/views/purchases/show.ejs` — checklist e resumo da compra.
+- `src/views/purchases/cart.ejs` e `src/views/partials/cart-item.ejs` — carrinho compacto, filtros e total previsto.
+- `src/views/purchases/show.ejs` — checklist antigo (M3), mantido como referência.

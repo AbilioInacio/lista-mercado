@@ -12,11 +12,9 @@
 | `families.repo.js` | `create`, `findById`, `findByInviteCode`, `updateName`, `updateInviteCode`, `setCreatedBy`, `seedCategories`, `countItems`, `remove` |
 | `categories.repo.js` | `listByFamily` (com contagem de itens pendentes), `findById`, `findByName`, `create`, `updateName`, `countItems`, `remove` |
 | `items.repo.js` | `listPending` (joins com categoria/autor e filtros opcionais), `listAuthors`, `findById`, `create`, `update`, `remove`, `reactivate` (bought → pending, limpa `bought_at`, preserva id e histórico), `countPending` |
-| `purchases.repo.js` | `create`, `findById`, `findOpenByFamily`, `finish`, `remove` — compra sempre filtrada por `family_id` |
-| `purchase-items.repo.js` | `syncPending` (copia itens pendentes), `listByPurchase`, `summary` (contagens + total gasto), `updateState`, `markBoughtItems` (baixa nos comprados) |
+| `purchases.repo.js` | `create`, `findById`, `findOpenByFamily`, `updateStore` (loja do carrinho aberto), `finish`, `remove` — compra sempre filtrada por `family_id` |
+| `purchase-items.repo.js` | `syncPending` (copia itens pendentes), `listByPurchase` (escopo por família, filtros de categoria/prioridade/autor/busca/situação e `LATERAL` com o último preço), `summary` (contagens + total gasto + total previsto), `updateState`, `updateBatch` (lote transacional), `markBoughtItems` (baixa nos comprados) |
 | `reports.repo.js` | `listFinished` — compras finalizadas da família com contagens e total gasto (só itens comprados); `findFinishedById` — compra finalizada da família (aberta/inexistente/de outra família → `null`); `listPricesByItem` — preços do item pela view `item_prices`, mais recentes primeiro |
-
-Sem consultas planejadas para o M4.
 
 ## Contrato
 
@@ -54,4 +52,7 @@ async function create(data, client = db) { ... }
 - `purchase-items.repo.syncPending` usa `ON CONFLICT (purchase_id, item_id) DO NOTHING`, então pode rodar a cada abertura do checklist sem duplicar linhas.
 - `updateState` faz join com `purchases` para exigir `family_id` e `status = 'open'` no próprio SQL; se a compra fechar no meio, nada é gravado.
 - `markBoughtItems` só altera itens `pending` comprados naquela compra; os demais continuam pendentes.
-- `price` e `quantity` saem do banco com `::text` para não virarem `Number` no driver.
+- `price`, `unit_price` e `quantity` saem do banco com `::text` para não virarem `Number` no driver.
+- `listByPurchase` exige `family_id` e faz `JOIN purchases`; o último preço vem da view `item_prices` com `ORDER BY finished_at DESC, purchase_id DESC LIMIT 1`.
+- `updateBatch` roda um `UPDATE` por item dentro da transação; se um `itemId` não pertencer ao carrinho, devolve em `missing` para o service virar 404/409.
+- `summary` calcula `selected_count` e `estimated_total` com os itens `bought IS TRUE`; `total_spent` continua existindo para o histórico.

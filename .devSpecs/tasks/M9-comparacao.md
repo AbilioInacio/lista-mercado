@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Fase | M9 |
-| Status | ⬜ Pendente |
+| Status | 🔄 Em andamento |
 | Responsável | Agente |
 | Atualizado em | 2026-12-06 |
 | Painel | [status.md](../status.md) |
@@ -184,6 +184,7 @@ Para cada oferta:
 | Data | Subtarefa | O que foi feito | Validação |
 | --- | --- | --- | --- |
 | 2026-12-06 | — | Especificação criada | — |
+| 2026-12-06 | M9-1 | Plano aprovado e início do modelo de comparação | — |
 
 ## Commit previsto
 

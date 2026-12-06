@@ -1,0 +1,239 @@
+<%- include('../partials/head', { title: `Carrinho em ${purchase.storeName}` }) %>
+<%- include('../partials/nav') %>
+
+<main class="container cart-page" id="conteudo">
+  <%- include('../partials/flash') %>
+
+  <section class="list-head">
+    <div>
+      <p class="eyebrow">Modo mercado</p>
+      <h1><%= purchase.storeName %></h1>
+      <p class="muted small">
+        Iniciado em <%= purchase.startedAtText %>
+        · <%= summary.selectedCount %>/<%= summary.totalItems %> no carrinho
+      </p>
+    </div>
+    <div class="list-head-actions">
+      <a class="button button-secondary" href="/">Voltar para a lista</a>
+    </div>
+  </section>
+
+  <section class="card cart-store" aria-label="Loja do carrinho">
+    <form method="post" action="/carrinho/<%= purchase.id %>/loja" class="cart-store-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <div class="field">
+        <label for="cart-store">Loja</label>
+        <input
+          id="cart-store"
+          name="storeName"
+          type="text"
+          maxlength="80"
+          required
+          value="<%= purchase.storeName %>"
+        />
+        <% if (storeErrors && storeErrors.storeName) { %>
+        <p class="field-error"><%= storeErrors.storeName %></p>
+        <% } %>
+        <% if (storeErrors && storeErrors.form) { %>
+        <p class="field-error"><%= storeErrors.form %></p>
+        <% } %>
+      </div>
+      <button class="button button-secondary" type="submit">Trocar loja</button>
+    </form>
+  </section>
+
+  <form method="get" action="/carrinho" class="card filters" aria-label="Filtrar carrinho">
+    <div class="filters-head">
+      <div>
+        <p class="eyebrow">Filtros</p>
+        <h2>Refinar carrinho</h2>
+      </div>
+      <% if (filters.active) { %>
+      <a class="link-muted" href="/carrinho">Limpar filtros</a>
+      <% } %>
+    </div>
+
+    <div class="filter-row cart-filter-row">
+      <div class="field">
+        <label for="cart-filter-search">Buscar</label>
+        <input
+          id="cart-filter-search"
+          name="q"
+          type="search"
+          maxlength="80"
+          placeholder="Nome do item"
+          value="<%= filters.search || '' %>"
+        />
+      </div>
+
+      <div class="field">
+        <label for="cart-filter-category">Categoria</label>
+        <div class="select-wrap">
+          <select id="cart-filter-category" name="category">
+            <option value="">Todas</option>
+            <% categories.forEach((category) => { %>
+            <option
+              value="<%= category.id %>"
+              <%= filters.categoryId === category.id ? 'selected' : '' %>
+            >
+              <%= category.name %>
+            </option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cart-filter-priority">Prioridade</label>
+        <div class="select-wrap">
+          <select id="cart-filter-priority" name="priority">
+            <option value="">Todas</option>
+            <% priorities.forEach((priority) => { %>
+            <option
+              value="<%= priority.value %>"
+              <%= String(filters.priority) === String(priority.value) ? 'selected' : '' %>
+            >
+              <%= priority.label %>
+            </option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cart-filter-author">Autor</label>
+        <div class="select-wrap">
+          <select id="cart-filter-author" name="author">
+            <option value="">Todos</option>
+            <% authors.forEach((author) => { %>
+            <option
+              value="<%= author.id %>"
+              <%= filters.authorId === author.id ? 'selected' : '' %>
+            >
+              <%= author.name %>
+            </option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cart-filter-situation">Situação</label>
+        <div class="select-wrap">
+          <select id="cart-filter-situation" name="situation">
+            <% situations.forEach((situation) => { %>
+            <option
+              value="<%= situation.value %>"
+              <%= String(filters.situation || '') === String(situation.value) ? 'selected' : '' %>
+            >
+              <%= situation.label %>
+            </option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-actions">
+      <button class="button" type="submit">Filtrar</button>
+      <% if (filters.active) { %>
+      <span class="muted small"><%= items.length %> item(ns) com os filtros</span>
+      <% } %>
+    </div>
+  </form>
+
+  <% if (groups.length === 0) { %>
+  <section class="card empty-state">
+    <% if (filters.active) { %>
+    <h2>Nenhum item com esses filtros</h2>
+    <p class="muted">Tente outra combinação ou <a href="/carrinho">limpe os filtros</a>.</p>
+    <% } else { %>
+    <h2>Carrinho vazio</h2>
+    <p class="muted">Adicione itens na lista e volte para incluí-los no carrinho.</p>
+    <p><a class="button" href="/">Adicionar itens à lista</a></p>
+    <% } %>
+  </section>
+  <% } else { %>
+  <form
+    method="post"
+    action="/carrinho/<%= purchase.id %>/salvar<%= filterQuery %>"
+    class="cart-form"
+    id="cart-form"
+    data-cart-form
+  >
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+    <% groups.forEach((group) => { %>
+    <section class="card item-group">
+      <div class="group-head">
+        <h2><%= group.name %></h2>
+        <span class="count-badge"><%= group.items.length %></span>
+      </div>
+
+      <ul class="item-list cart-list">
+        <% group.items.forEach((item) => { %>
+        <%- include('../partials/cart-item', { item, itemErrors, itemOverrides }) %>
+        <% }) %>
+      </ul>
+    </section>
+    <% }) %>
+
+    <section class="card purchase-actions cart-actions">
+      <div>
+        <p class="eyebrow">Finalizar</p>
+        <h2>Fechar a compra</h2>
+        <p class="muted small">
+          Itens “No carrinho” saem da lista. “Não peguei” e “A decidir” continuam pendentes.
+        </p>
+      </div>
+      <div class="form-actions">
+        <button class="button button-secondary" type="submit">
+          Salvar carrinho
+        </button>
+        <button
+          class="button"
+          type="submit"
+          formaction="/carrinho/<%= purchase.id %>/finalizar<%= filterQuery %>"
+          data-confirm="Finalizar a compra? Itens 'No carrinho' saem da lista."
+        >
+          Finalizar compra
+        </button>
+      </div>
+    </section>
+  </form>
+  <% } %>
+
+  <section class="card purchase-actions">
+    <div>
+      <p class="eyebrow">Cancelar</p>
+      <h2>Descartar o carrinho</h2>
+      <p class="muted small">
+        O carrinho é apagado e todos os itens continuam pendentes na lista.
+      </p>
+    </div>
+    <form
+      method="post"
+      action="/carrinho/<%= purchase.id %>/cancelar"
+      data-confirm="Cancelar este carrinho? Os itens continuam na lista."
+    >
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button class="button button-secondary link-danger" type="submit">
+        Cancelar carrinho
+      </button>
+    </form>
+  </section>
+
+  <div class="cart-summary-bar" aria-live="polite">
+    <div class="cart-summary-bar-inner">
+      <span class="cart-summary-bar-count">
+        <strong data-cart-selected-count><%= summary.selectedCount %></strong> no carrinho
+      </span>
+      <span class="cart-summary-bar-total">
+        Total previsto
+        <strong data-cart-total>R$ <%= summary.estimatedTotalText %></strong>
+      </span>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

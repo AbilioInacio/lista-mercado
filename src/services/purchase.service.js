@@ -5,8 +5,16 @@ const purchaseModel = require('../models/purchase.model')
 const purchasesRepo = require('../repositories/purchases.repo')
 const purchaseItemsRepo = require('../repositories/purchase-items.repo')
 const itemsRepo = require('../repositories/items.repo')
+const categoriesRepo = require('../repositories/categories.repo')
 const { ValidationError, NotFoundError, ConflictError } = require('../models/errors')
-const { isUuid } = require('../models/constants')
+const { PRIORITIES, UNITS, isUuid } = require('../models/constants')
+
+const CART_SITUATIONS = Object.freeze([
+  { value: '', label: 'Todos' },
+  { value: 'bought', label: 'No carrinho' },
+  { value: 'not_bought', label: 'Não peguei' },
+  { value: 'unmarked', label: 'A decidir' }
+])
 
 function familyIdOf(user) {
   if (!user || !user.familyId) {
@@ -40,6 +48,80 @@ function groupByCategory(items) {
   return groups
 }
 
+/**
+ * Normaliza os filtros do carrinho. Valores inválidos são ignorados,
+ * nunca chegam ao banco (evita erro de cast de UUID).
+ */
+function normalizeCartFilters(query = {}) {
+  const search = String(query.q === undefined || query.q === null ? '' : query.q)
+    .trim()
+    .slice(0, 80)
+  const situationValue = String(query.situation || '')
+
+  return {
+    categoryId: isUuid(query.category) ? query.category : null,
+    priority: [1, 2, 3].includes(Number(query.priority)) ? Number(query.priority) : null,
+    authorId: isUuid(query.author) ? query.author : null,
+    search: search || null,
+    situation: ['bought', 'not_bought', 'unmarked'].includes(situationValue)
+      ? situationValue
+      : null
+  }
+}
+
+function filtersActive(filters) {
+  return Boolean(
+    filters.categoryId ||
+      filters.priority ||
+      filters.authorId ||
+      filters.search ||
+      filters.situation
+  )
+}
+
+/**
+ * Valida todas as entradas do formulário em lote. O lote inteiro é rejeitado
+ * se qualquer item for inválido, com erros mapeados por `itemId`.
+ */
+function validateCartEntries(entries) {
+  const itemErrors = {}
+  const validated = []
+
+  for (const entry of entries) {
+    try {
+      validated.push({ ...purchaseModel.validateCartEntry(entry), itemId: entry.itemId })
+    } catch (err) {
+      if (err instanceof ValidationError) {
+        itemErrors[entry.itemId] = err.fieldErrors
+      } else {
+        throw err
+      }
+    }
+  }
+
+  if (Object.keys(itemErrors).length > 0) {
+    const error = new ValidationError({ form: 'Revise os itens destacados e salve novamente.' })
+    error.itemErrors = itemErrors
+    throw error
+  }
+
+  return validated
+}
+
+async function loadOpenCart(user, id, client = db) {
+  const familyId = familyIdOf(user)
+
+  if (!isUuid(id)) throw new NotFoundError('Carrinho não encontrado.')
+
+  const purchase = await purchasesRepo.findById(id, familyId, client)
+  if (!purchase) throw new NotFoundError('Carrinho não encontrado.')
+  if (purchase.status !== 'open') {
+    throw new ConflictError('Este carrinho já foi finalizado.')
+  }
+
+  return purchase
+}
+
 async function getStartContext(user) {
   const familyId = familyIdOf(user)
 
@@ -59,6 +141,161 @@ async function getOpenSummary(user) {
 
   const summary = await purchaseItemsRepo.summary(purchase.id)
   return { ...purchase, summary }
+}
+
+/**
+ * Abre o carrinho da família. Sem compra aberta, devolve a tela de início.
+ * Com compra aberta, sincroniza itens novos e aplica os filtros.
+ */
+async function getCart(user, query = {}) {
+  const familyId = familyIdOf(user)
+  const filters = normalizeCartFilters(query)
+
+  const [openPurchase, pendingCount] = await Promise.all([
+    purchasesRepo.findOpenByFamily(familyId),
+    itemsRepo.countPending(familyId)
+  ])
+
+  if (!openPurchase) {
+    return {
+      purchase: null,
+      pendingCount,
+      items: [],
+      groups: [],
+      summary: null,
+      categories: [],
+      authors: [],
+      filters: { ...filters, active: filtersActive(filters) },
+      units: UNITS,
+      priorities: PRIORITIES,
+      situations: CART_SITUATIONS
+    }
+  }
+
+  // Itens pendentes criados depois do início entram no carrinho ao reabrir.
+  await purchaseItemsRepo.syncPending(openPurchase.id, familyId)
+
+  const [items, summary, categories, authors] = await Promise.all([
+    purchaseItemsRepo.listByPurchase(openPurchase.id, familyId, filters),
+    purchaseItemsRepo.summary(openPurchase.id),
+    categoriesRepo.listByFamily(familyId),
+    itemsRepo.listAuthors(familyId)
+  ])
+
+  return {
+    purchase: openPurchase,
+    pendingCount,
+    items,
+    groups: groupByCategory(items),
+    summary,
+    categories,
+    authors,
+    filters: { ...filters, active: filtersActive(filters) },
+    units: UNITS,
+    priorities: PRIORITIES,
+    situations: CART_SITUATIONS
+  }
+}
+
+async function startCart(user, input = {}) {
+  return startPurchase(user, input)
+}
+
+/**
+ * Salva todos os itens do carrinho em uma transação.
+ * Erros de validação marcam `itemErrors` por item.
+ */
+async function saveCart(user, id, input = {}) {
+  const familyId = familyIdOf(user)
+  const purchase = await loadOpenCart(user, id)
+  const entries = purchaseModel.entriesFromCartBody(input)
+  const validated = validateCartEntries(entries)
+
+  if (validated.length === 0) {
+    const summary = await purchaseItemsRepo.summary(purchase.id)
+    return { purchase, savedCount: 0, summary }
+  }
+
+  return db.withTransaction(async (client) => {
+    const current = await purchasesRepo.findById(purchase.id, familyId, client)
+    if (!current) throw new NotFoundError('Carrinho não encontrado.')
+    if (current.status !== 'open') {
+      throw new ConflictError('Este carrinho já foi finalizado.')
+    }
+
+    const { updated, missing } = await purchaseItemsRepo.updateBatch(
+      current.id,
+      familyId,
+      validated,
+      user.id,
+      client
+    )
+
+    if (missing.length > 0) {
+      throw new NotFoundError('Um dos itens não pertence mais a este carrinho.')
+    }
+
+    const summary = await purchaseItemsRepo.summary(current.id, client)
+    return { purchase: current, savedCount: updated, summary }
+  })
+}
+
+/**
+ * Salva o lote e finaliza na mesma transação. Só dá baixa nos itens
+ * marcados como “No carrinho”.
+ */
+async function finishCart(user, id, input = {}) {
+  const familyId = familyIdOf(user)
+  const purchase = await loadOpenCart(user, id)
+  const entries = purchaseModel.entriesFromCartBody(input)
+  const validated = validateCartEntries(entries)
+
+  return db.withTransaction(async (client) => {
+    const current = await purchasesRepo.findById(purchase.id, familyId, client)
+    if (!current) throw new NotFoundError('Carrinho não encontrado.')
+    if (current.status !== 'open') {
+      throw new ConflictError('Este carrinho já foi finalizado.')
+    }
+
+    if (validated.length > 0) {
+      const { missing } = await purchaseItemsRepo.updateBatch(
+        current.id,
+        familyId,
+        validated,
+        user.id,
+        client
+      )
+      if (missing.length > 0) {
+        throw new NotFoundError('Um dos itens não pertence mais a este carrinho.')
+      }
+    }
+
+    const finished = await purchasesRepo.finish(current.id, familyId, client)
+    if (!finished) {
+      throw new ConflictError('Não foi possível finalizar a compra. Tente novamente.')
+    }
+
+    await purchaseItemsRepo.markBoughtItems(current.id, familyId, client)
+    const summary = await purchaseItemsRepo.summary(current.id, client)
+
+    return { purchase: finished, summary, savedCount: validated.length }
+  })
+}
+
+async function updateStore(user, id, input = {}) {
+  const familyId = familyIdOf(user)
+  const purchase = await loadOpenCart(user, id)
+  const data = purchaseModel.validateStart({
+    storeName: input.storeName,
+    notes: purchase.notes || ''
+  })
+
+  const updated = await purchasesRepo.updateStore(purchase.id, familyId, data.storeName)
+  if (!updated) {
+    throw new ConflictError('Não foi possível alterar a loja. Tente novamente.')
+  }
+
+  return updated
 }
 
 async function startPurchase(user, input = {}) {
@@ -119,7 +356,7 @@ async function getPurchase(user, id) {
   await purchaseItemsRepo.syncPending(purchase.id, familyId)
 
   const [items, summary] = await Promise.all([
-    purchaseItemsRepo.listByPurchase(purchase.id),
+    purchaseItemsRepo.listByPurchase(purchase.id, familyId),
     purchaseItemsRepo.summary(purchase.id)
   ])
 
@@ -209,11 +446,19 @@ async function cancelPurchase(user, id) {
 }
 
 module.exports = {
+  CART_SITUATIONS,
+  normalizeCartFilters,
   getStartContext,
   getOpenSummary,
+  getCart,
+  startCart,
   startPurchase,
   getPurchase,
+  saveCart,
+  finishCart,
+  updateStore,
   saveItemState,
   finishPurchase,
-  cancelPurchase
+  cancelPurchase,
+  cancelCart: cancelPurchase
 }

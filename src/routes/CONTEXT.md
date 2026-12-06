@@ -13,7 +13,7 @@ Camada HTTP: define rotas, lê entrada, valida o mínimo, chama um service e res
 | `family.routes.js` | `GET /familia`, `POST /familia/renomear`, `POST /familia/codigo`, `GET/POST /familia/entrar` |
 | `items.routes.js` | `GET /` (lista), `POST /itens`, `GET /itens/:id/precos`, `GET/POST /itens/:id/editar`, `POST /itens/:id/reativar`, `POST /itens/:id/remover` |
 | `categories.routes.js` | `GET /categorias`, `POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` |
-| `purchases.routes.js` | `GET /compras/nova`, `POST /compras`, `GET /compras/:id`, `POST /compras/:id/itens/:itemId`, `POST /compras/:id/finalizar`, `POST /compras/:id/cancelar` |
+| `purchases.routes.js` | `GET/POST /carrinho`, `POST /carrinho/:id/loja`, `POST /carrinho/:id/salvar`, `POST /carrinho/:id/finalizar`, `POST /carrinho/:id/cancelar`; `GET /compras/nova` e `GET /compras/:id` redirecionam para `/carrinho`; `POST /compras/:id/itens/:itemId` fica por compatibilidade com o checklist antigo |
 | `history.routes.js` | `GET /historico` (compras finalizadas) e `GET /historico/:id` (detalhe; aberta/inexistente/de outra família → 404) |
 | `theme.routes.js` | `POST /tema` — grava `auto|light|dark` na sessão e redireciona para um caminho interno seguro (rejeita `//` e `\`) |
 
@@ -37,10 +37,11 @@ router.post('/familia/renomear', async (req, res, next) => {
 - Após POST bem-sucedido: `redirect` (Post/Redirect/Get), nunca renderizar direto.
 - Erros de formulário são capturados na rota e re-renderizados com `errors` e `values`.
 - Erros inesperados vão para `middleware/error.js`.
-- Rotas de item usam `requireFamily` (redireciona para `/login` ou `/familia`); `/categorias` e `/compras` protegem o prefixo com `router.use(..., requireFamily)`.
-- Em erro de validação, a rota precisa recarregar os dados da tela (`getBoard`/`listCategories`/`getPurchase`) e responder com o status do erro.
-- `ConflictError` em compra (compra já aberta/finalizada) vira flash + redirect, nunca página de erro.
-- O checklist guarda o erro de validação por item (`checklistError`) para reabrir o formulário certo com os valores digitados.
+- Rotas de item usam `requireFamily` (redireciona para `/login` ou `/familia`); `/categorias`, `/carrinho` e `/compras` protegem o prefixo com `router.use(..., requireFamily)`.
+- Em erro de validação, a rota precisa recarregar os dados da tela (`getBoard`/`listCategories`/`getCart`) e responder com o status do erro.
+- `ConflictError` em compra/carrinho (já aberto/finalizado) vira flash + redirect, nunca página de erro.
+- O carrinho re-renderiza erros por item (`err.itemErrors`) e valores digitados (`cartValuesFromBody`), preservando os filtros da query.
+- O formulário em lote usa `formaction` para salvar/finalizar sem aninhar forms; cancelar e trocar loja são formulários separados.
 
 ## Depende de / é usado por
 

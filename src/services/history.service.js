@@ -58,7 +58,7 @@ async function getPurchase(user, id) {
   if (!purchase) throw new NotFoundError('Compra não encontrada.')
 
   const [items, summary] = await Promise.all([
-    purchaseItemsRepo.listByPurchase(purchase.id),
+    purchaseItemsRepo.listByPurchase(purchase.id, familyId),
     purchaseItemsRepo.summary(purchase.id)
   ])
 

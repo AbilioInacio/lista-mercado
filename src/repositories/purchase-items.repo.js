@@ -19,25 +19,58 @@ async function syncPending(purchaseId, familyId, client = db) {
   return rowCount
 }
 
-async function listByPurchase(purchaseId, client = db) {
+async function listByPurchase(purchaseId, familyId, filters = {}, client = db) {
   const { rows } = await client.query(
     `SELECT pi.id, pi.purchase_id, pi.item_id, pi.bought,
-            pi.quantity::text AS quantity, pi.price::text AS price, pi.note,
+            pi.quantity::text AS quantity, pi.price::text AS price,
+            pi.unit_price::text AS unit_price, pi.note,
             pi.updated_by, pi.updated_at,
             i.name, i.priority, i.unit, i.category_id, i.notes AS item_notes,
             c.name AS category_name, c.position AS category_position,
-            u.name AS updated_by_name
+            u.name AS updated_by_name,
+            last_price.unit_price::text AS last_unit_price,
+            last_price.store_name AS last_store_name,
+            last_price.finished_at AS last_finished_at,
+            last_price.bought AS last_bought
      FROM purchase_items pi
+     JOIN purchases p ON p.id = pi.purchase_id
      JOIN items i ON i.id = pi.item_id
      LEFT JOIN categories c ON c.id = i.category_id
      LEFT JOIN users u ON u.id = pi.updated_by
+     LEFT JOIN LATERAL (
+       SELECT ip.unit_price, ip.store_name, ip.finished_at, ip.bought
+       FROM item_prices ip
+       WHERE ip.item_id = i.id
+         AND ip.family_id = i.family_id
+       ORDER BY ip.finished_at DESC, ip.purchase_id DESC
+       LIMIT 1
+     ) last_price ON true
      WHERE pi.purchase_id = $1
+       AND p.family_id = $2
+       AND ($3::uuid IS NULL OR i.category_id = $3)
+       AND ($4::smallint IS NULL OR i.priority = $4)
+       AND ($5::uuid IS NULL OR i.created_by = $5)
+       AND ($6::text IS NULL OR i.name ILIKE '%' || $6 || '%')
+       AND (
+         $7::text IS NULL
+         OR ($7 = 'bought' AND pi.bought IS TRUE)
+         OR ($7 = 'not_bought' AND pi.bought IS FALSE)
+         OR ($7 = 'unmarked' AND pi.bought IS NULL)
+       )
      ORDER BY c.position NULLS LAST,
               lower(c.name) NULLS LAST,
               i.priority,
               i.created_at,
               lower(i.name)`,
-    [purchaseId]
+    [
+      purchaseId,
+      familyId,
+      filters.categoryId || null,
+      filters.priority || null,
+      filters.authorId || null,
+      filters.search || null,
+      filters.situation || null
+    ]
   )
   return rows.map((row) => purchaseModel.fromItemRow(row))
 }
@@ -48,7 +81,9 @@ async function summary(purchaseId, client = db) {
             count(*) FILTER (WHERE pi.bought IS TRUE)::int AS bought_count,
             count(*) FILTER (WHERE pi.bought IS FALSE)::int AS not_bought_count,
             count(*) FILTER (WHERE pi.bought IS NULL)::int AS unmarked_count,
-            coalesce(sum(pi.price) FILTER (WHERE pi.bought IS TRUE), 0)::text AS total_spent
+            count(*) FILTER (WHERE pi.bought IS TRUE)::int AS selected_count,
+            coalesce(sum(pi.price) FILTER (WHERE pi.bought IS TRUE), 0)::text AS total_spent,
+            coalesce(sum(pi.price) FILTER (WHERE pi.bought IS TRUE), 0)::text AS estimated_total
      FROM purchase_items pi
      WHERE pi.purchase_id = $1`,
     [purchaseId]
@@ -68,6 +103,10 @@ async function updateState(
      SET bought = $4,
          quantity = $5,
          price = $6,
+         unit_price = CASE
+           WHEN $6::numeric IS NULL THEN NULL
+           ELSE round($6::numeric / NULLIF($5::numeric, 0), 2)
+         END,
          note = $7,
          updated_by = $8,
          updated_at = now()
@@ -78,11 +117,56 @@ async function updateState(
        AND p.status = 'open'
        AND pi.item_id = $3
      RETURNING pi.id, pi.purchase_id, pi.item_id, pi.bought,
-               pi.quantity::text AS quantity, pi.price::text AS price, pi.note,
+               pi.quantity::text AS quantity, pi.price::text AS price,
+               pi.unit_price::text AS unit_price, pi.note,
                pi.updated_by, pi.updated_at`,
     [purchaseId, familyId, itemId, bought, quantity, price, note, updatedBy]
   )
   return purchaseModel.fromItemRow(rows[0])
+}
+
+/**
+ * Salva o carrinho em lote. Cada entrada já chega validada pelo model.
+ * Retorna quantos itens foram atualizados e quais não pertencem à compra.
+ */
+async function updateBatch(purchaseId, familyId, entries, updatedBy, client = db) {
+  let updated = 0
+  const missing = []
+
+  for (const entry of entries) {
+    const { rowCount } = await client.query(
+      `UPDATE purchase_items pi
+       SET bought = $4,
+           quantity = $5,
+           price = $6,
+           unit_price = $7,
+           note = $8,
+           updated_by = $9,
+           updated_at = now()
+       FROM purchases p
+       WHERE pi.purchase_id = $1
+         AND p.id = pi.purchase_id
+         AND p.family_id = $2
+         AND p.status = 'open'
+         AND pi.item_id = $3`,
+      [
+        purchaseId,
+        familyId,
+        entry.itemId,
+        entry.bought,
+        entry.quantity,
+        entry.price,
+        entry.unitPrice,
+        entry.note,
+        updatedBy
+      ]
+    )
+
+    if (rowCount === 0) missing.push(entry.itemId)
+    else updated += rowCount
+  }
+
+  return { updated, missing }
 }
 
 /**
@@ -112,5 +196,6 @@ module.exports = {
   listByPurchase,
   summary,
   updateState,
+  updateBatch,
   markBoughtItems
 }
