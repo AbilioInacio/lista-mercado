@@ -1,0 +1,13 @@
+<%- include('../partials/head', { title: 'Erro interno' }) %>
+
+<section class="card">
+  <p class="eyebrow">500</p>
+  <h1>Algo deu errado</h1>
+  <p>Não foi possível concluir a operação agora. Tente novamente.</p>
+  <% if (locals.message) { %>
+  <p class="muted"><code><%= locals.message %></code></p>
+  <% } %>
+  <p><a class="button" href="/">Voltar para o início</a></p>
+</section>
+
+<%- include('../partials/footer') %>

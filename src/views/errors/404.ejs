@@ -1,0 +1,10 @@
+<%- include('../partials/head', { title: 'Página não encontrada' }) %>
+
+<section class="card">
+  <p class="eyebrow">404</p>
+  <h1>Página não encontrada</h1>
+  <p>O endereço <code><%= locals.path || '/' %></code> não existe.</p>
+  <p><a class="button" href="/">Voltar para o início</a></p>
+</section>
+
+<%- include('../partials/footer') %>
