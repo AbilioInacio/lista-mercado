@@ -8,32 +8,31 @@ Código da aplicação Express + EJS. Aqui vive o monólito renderizado no servi
 
 | Caminho | Papel |
 | --- | --- |
-| `app.js` | Cria o app Express, registra `helmet`, body parser, estáticos, a rota `/` placeholder, health, 404 e erro |
+| `app.js` | Cria o Express, registra `helmet`, parser, estáticos, `/health` antes da sessão, sessão, auth, flash, locals, CSRF, rotas e erro |
 | `server.js` | Bootstrap: valida conexão, roda migrations se `RUN_MIGRATIONS=true`, sobe o servidor e trata SIGINT/SIGTERM |
 | `config/` | `env.js`: leitura e validação de variáveis de ambiente |
 | `db/` | Pool Postgres, runner de migrations, schema e seed de categorias |
-| `models/` (a criar) | Entidades de domínio em JS puro + validação e constantes |
-| `repositories/` (a criar) | Único lugar com SQL |
-| `services/` (a criar) | Regras de negócio |
-| `routes/` | Rotas HTTP; hoje só `health.routes.js` |
-| `middleware/` | Tratamento de erro; auth/flash/csrf chegam no M1 |
-| `views/` | Templates EJS (partials, placeholder, erros) |
+| `models/` | Entidades de domínio em JS puro + validação e constantes |
+| `repositories/` | Único lugar com SQL (`users`, `families`) |
+| `services/` | Regras de negócio (`auth`, `family`) |
+| `routes/` | HTTP: `health`, `auth`, `family` |
+| `middleware/` | Sessão, auth, flash, locals, CSRF, rate-limit e erro |
+| `views/` | EJS: partials, auth, family e páginas de erro |
 | `public/` | CSS e, futuramente, JS/manifest PWA |
 
 ## Fluxo de uma requisição
 
 ```
-server.js → app.js → middleware (auth/locals/csrf) → routes/*.js → services/*.js
+server.js → app.js → session → loadUser → flash → locals → csrf
+          → routes/*.js → services/*.js
           → models/*.js (validação) → repositories/*.js (SQL) → Postgres
           → views/*.ejs (render) ou redirect + flash
 ```
 
-Hoje o fluxo é reduzido: `app.js → health.routes.js` ou `app.js → error.js`.
-
 ## Responsabilidades
 
 - Manter a separação de camadas do `AGENTS.md`: rota não tem SQL, service não conhece `req`/`res`, model não conhece banco.
-- Nenhuma consulta sem filtro por `family_id` (exceto login/registro/catálogo global).
+- Nenhuma consulta sem filtro por `family_id` (exceto login/registro e `/health`).
 
 ## Depende de / é usado por
 
@@ -45,4 +44,5 @@ Hoje o fluxo é reduzido: `app.js → health.routes.js` ou `app.js → error.js`
 - Não criar lógica de negócio em `routes/`.
 - Não importar `pg` fora de `db/` e `repositories/`.
 - `views/` nunca recebe objeto cru do banco sem passar pelo model.
-- `app.js` não deve executar migrations; isso é papel de `server.js`.
+- `/health` fica antes da sessão de propósito: não deve criar cookie nem linha em `session`.
+- Mudou dependência? Rebuild com `docker compose up --build -d -V` (o volume anônimo de `node_modules` é reaproveitado sem `-V`).

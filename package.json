@@ -13,9 +13,12 @@
     "db:migrate": "node src/db/migrate.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "connect-pg-simple": "^10.0.0",
     "dotenv": "^16.4.7",
     "ejs": "^3.1.10",
     "express": "^4.21.2",
+    "express-session": "^1.19.0",
     "helmet": "^8.0.0",
     "pg": "^8.13.1"
   }

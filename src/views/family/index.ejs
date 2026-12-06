@@ -1,0 +1,53 @@
+<%- include('../partials/head', { title: 'Família' }) %>
+<%- include('../partials/nav') %>
+
+<main class="container">
+  <%- include('../partials/flash') %>
+
+  <section class="card">
+    <p class="eyebrow">Sua família</p>
+    <h1><%= family.name %></h1>
+
+    <form method="post" action="/familia/renomear" class="form-inline">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <label class="sr-only" for="name">Nome da família</label>
+      <input id="name" name="name" value="<%= family.name %>" maxlength="60" required />
+      <button class="button button-secondary" type="submit">Renomear</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Convite</h2>
+    <p>Compartilhe o código abaixo com quem você quer na família:</p>
+    <p class="invite-code"><%= family.inviteCode %></p>
+
+    <form method="post" action="/familia/codigo">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button class="button button-secondary" type="submit">Gerar novo código</button>
+    </form>
+    <p class="muted small">Ao gerar um novo, o código anterior deixa de funcionar.</p>
+  </section>
+
+  <section class="card">
+    <h2>Membros (<%= members.length %>)</h2>
+    <ul class="member-list">
+      <% members.forEach((member) => { %>
+      <li>
+        <span><%= member.name %></span>
+        <% if (member.id === currentUser.id) { %>
+        <span class="badge">você</span>
+        <% } %>
+      </li>
+      <% }) %>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Entrar em outra família</h2>
+    <p class="muted">
+      Tem um código de convite? <a href="/familia/entrar">Usar código</a>
+    </p>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

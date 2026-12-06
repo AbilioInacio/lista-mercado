@@ -7,8 +7,11 @@
   --primary: #0f766e;
   --primary-ink: #ffffff;
   --danger: #b91c1c;
+  --danger-bg: #fef2f2;
   --warning: #b45309;
+  --warning-bg: #fffbeb;
   --ok: #15803d;
+  --ok-bg: #f0fdf4;
   --radius: 12px;
   --shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 4px 12px rgb(15 23 42 / 0.04);
 }
@@ -46,6 +49,10 @@ h1 {
   font-size: 1.5rem;
 }
 
+h2 {
+  font-size: 1.15rem;
+}
+
 p {
   margin: 0 0 0.75rem;
 }
@@ -61,12 +68,59 @@ code {
   font-size: 0.9em;
 }
 
+/* ── Estrutura ─────────────────────────────────────────── */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.nav a:hover {
+  color: var(--primary);
+}
+
 .container {
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
   padding: 1.25rem 1rem 2rem;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .card {
@@ -75,6 +129,12 @@ code {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 1.25rem;
+}
+
+.auth-card {
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .eyebrow {
@@ -90,6 +150,81 @@ code {
   color: var(--muted);
 }
 
+.small {
+  font-size: 0.8rem;
+}
+
+/* ── Formulários ───────────────────────────────────────── */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.form label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 0.4rem;
+}
+
+.form input[type="text"],
+.form input[type="email"],
+.form input[type="password"],
+.form input:not([type]),
+.form-inline input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.form input:focus,
+.form-inline input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+.form .button {
+  margin-top: 0.9rem;
+}
+
+.form-inline {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.form-inline input {
+  flex: 1;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-top: 0.6rem;
+}
+
+.checkbox input {
+  margin-top: 0.2rem;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.8rem;
+}
+
+/* ── Botões ────────────────────────────────────────────── */
+
 .button {
   display: inline-block;
   background: var(--primary);
@@ -97,15 +232,124 @@ code {
   border: 0;
   border-radius: 10px;
   padding: 0.7rem 1.1rem;
+  font: inherit;
   font-size: 1rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  text-align: center;
 }
 
 .button:hover {
   filter: brightness(1.08);
 }
+
+.button-secondary {
+  background: transparent;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  font-size: 0.9rem;
+  padding: 0.55rem 0.9rem;
+}
+
+.inline-form {
+  display: inline;
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  color: var(--danger);
+}
+
+/* ── Alertas e flash ───────────────────────────────────── */
+
+.flash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.alert {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.alert-success {
+  background: var(--ok-bg);
+  border-color: #bbf7d0;
+  color: var(--ok);
+}
+
+.alert-error {
+  background: var(--danger-bg);
+  border-color: #fecaca;
+  color: var(--danger);
+}
+
+.alert-warning {
+  background: var(--warning-bg);
+  border-color: #fde68a;
+  color: var(--warning);
+}
+
+/* ── Família ───────────────────────────────────────────── */
+
+.invite-code {
+  display: inline-block;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--primary);
+  background: #f0fdfa;
+  border: 1px dashed var(--primary);
+  border-radius: 10px;
+  padding: 0.4rem 0.9rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.member-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.member-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+}
+
+.badge {
+  background: #f0fdfa;
+  color: var(--primary);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.1rem 0.55rem;
+}
+
+/* ── Utilitários ───────────────────────────────────────── */
 
 .footer {
   border-top: 1px solid var(--line);
@@ -113,6 +357,18 @@ code {
   font-size: 0.8rem;
   padding: 1rem;
   text-align: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Prioridades (usadas a partir do M2) */

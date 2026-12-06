@@ -9,23 +9,23 @@ Camada HTTP: define rotas, lê entrada, valida o mínimo, chama um service e res
 | Arquivo | Rotas |
 | --- | --- |
 | `health.routes.js` | `GET /health` — checa o banco e responde `200`/`503` |
-| `auth.routes.js` (M1) | `GET/POST /registro`, `GET/POST /login`, `POST /logout` |
-| `family.routes.js` (M1) | `GET /familia`, `GET/POST /familia/entrar`, `POST /familia/codigo` (rotacionar) |
-| `items.routes.js` (M2) | `GET /`, `POST /itens`, `GET/POST /itens/:id/editar`, `POST /itens/:id/remover`, `POST /itens/:id/reativar`, `GET /itens/:id/precos` |
-| `purchases.routes.js` (M3) | `GET /compras/nova`, `POST /compras`, `GET /compras/:id`, `POST /compras/:id/itens/:itemId`, `POST /compras/:id/finalizar` |
-| `history.routes.js` (M4) | `GET /historico`, `GET /historico/:id` |
-| `categories.routes.js` (M2) | `GET/POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` |
+| `auth.routes.js` | `GET/POST /registro`, `GET/POST /login`, `POST /logout` (com rate-limit e regeneração de sessão) |
+| `family.routes.js` | `GET /familia`, `POST /familia/renomear`, `POST /familia/codigo`, `GET/POST /familia/entrar` |
+| `items.routes.js` (M2) | `GET /`, CRUD de itens e `GET /itens/:id/precos` |
+| `purchases.routes.js` (M3) | iniciar, checklist e finalizar compra |
+| `history.routes.js` (M4) | compras finalizadas e detalhe |
+| `categories.routes.js` (M2) | CRUD de categorias |
 
-> `GET /` hoje é definido em `app.js` e renderiza `em-breve.ejs`; no M2 passa para `items.routes.js`.
+> `GET /` está em `app.js`: redireciona para `/familia` (logado) ou `/login`.
 
 ## Padrão de handler
 
 ```js
-router.post('/itens', requireAuth, async (req, res, next) => {
+router.post('/familia/renomear', async (req, res, next) => {
   try {
-    await itemService.create(req.user, req.body)
-    req.flash('success', 'Item adicionado.')
-    res.redirect('/')
+    await familyService.renameFamily(req.user, req.body.name)
+    req.flash('success', 'Nome da família atualizado.')
+    res.redirect('/familia')
   } catch (err) {
     next(err)
   }
@@ -34,16 +34,17 @@ router.post('/itens', requireAuth, async (req, res, next) => {
 
 - Entrada vem de `req.body`/`req.params`; o service valida de verdade.
 - Após POST bem-sucedido: `redirect` (Post/Redirect/Get), nunca renderizar direto.
-- Erros vão para `middleware/error.js`.
-- Rotas privadas usam `requireAuth`; rotas de auth não usam.
+- Erros de formulário são capturados na rota e re-renderizados com `errors` e `values`.
+- Erros inesperados vão para `middleware/error.js`.
 
 ## Depende de / é usado por
 
-- Depende de `services/`, `middleware/` e `views/`.
-- Usado por `app.js`, que monta os routers.
+- Depende de: `services/`, `middleware/` e `views/`.
+- Usado por: `app.js`, que monta os routers.
 
 ## Armadilhas
 
-- Esquecer `requireAuth` numa rota privada.
-- Passar `req.params.id` direto ao banco antes de validar UUID.
+- Esquecer `requireAuth` numa rota privada (em `/familia` há um `router.use` protegendo o prefixo).
+- Passar `req.params.id` ao banco antes de validar UUID (a partir do M2).
 - Renderizar após POST (quebra refresh e duplica envio).
+- O CSRF é global: todo POST precisa do `_csrf` no formulário.

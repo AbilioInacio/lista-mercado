@@ -1,0 +1,15 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">Lista de Mercado</a>
+
+    <% if (locals.currentUser) { %>
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="/familia">Família</a>
+      <form method="post" action="/logout" class="inline-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button type="submit" class="link-button">Sair</button>
+      </form>
+    </nav>
+    <% } %>
+  </div>
+</header>

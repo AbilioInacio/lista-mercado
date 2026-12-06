@@ -4,26 +4,27 @@
 
 ## Resumo
 
-App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. A base técnica (M0) está pronta e rodando; a autenticação começa no M1.
+App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base) e M1 (contas e família) estão prontos e validados; a lista de itens começa no M2.
 
 ## Estado atual
 
-- **Fase concluída:** DOC e M0.
-- **Fase atual:** nenhuma em andamento. Próxima: M1 (contas e família).
+- **Fases concluídas:** DOC, M0 e M1.
+- **Fase atual:** nenhuma em andamento. Próxima: M2 (lista de itens).
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001, banco em `localhost:5434`.
-- **Banco:** migrations `001_init.sql` e `002_seed_categories.sql` aplicadas; 7 tabelas + view `item_prices`.
-- **Health:** `GET /health` → `200 {"status":"ok","db":"ok"}`; retorna `503` sem banco.
-- **Git:** repositório inicializado em `main`, com 2 commits (`docs` e `feat` da base M0). Sem remote/push ainda.
+- **Banco:** 3 migrations aplicadas; 7 tabelas + view `item_prices`.
+- **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
+- **Git:** `main` com commits de docs, M0 e M1. Sem remote/push ainda.
 
 ## O que foi feito
 
 1. Definição do produto e do escopo do MVP (login, família por convite, lista colaborativa, compra, preços).
 2. Arquitetura em camadas: `route → service → model → repository → PostgreSQL`.
 3. Modelagem do banco (6 tabelas de domínio + `session` + view de preços).
-4. Estrutura de governança: `AGENTS.md`, `PLANO.md`, `TAREFAS.md`, `HANDOFF.md` e `CONTEXT.md` por pasta.
-5. M0: Docker Compose, Dockerfile, Express + EJS, `helmet`, pool `pg`, runner de migrations, `/health`, 404/500, placeholder e CSS base.
-6. Migrations: schema completo (incluindo a tabela `session` do `connect-pg-simple`) e função `seed_family_categories(uuid)`.
-7. Git: `git init -b main`, `.gitattributes` com normalização LF e identidade local configurada.
+4. Governança: `AGENTS.md`, `PLANO.md`, `TAREFAS.md`, `HANDOFF.md` e `CONTEXT.md` por pasta.
+5. M0: Docker Compose, Express + EJS, `helmet`, pool `pg`, runner de migrations, `/health`, 404/500 e CSS base.
+6. M1: modelos de usuário/família, repositórios, services de auth/família, sessão `connect-pg-simple`, CSRF, rate-limit, telas de login/registro/família.
+7. Migrations: schema completo (incluindo `session`) e `seed_family_categories(uuid)`.
+8. Git: `git init -b main`, `.gitattributes` (LF) e identidade local configurada.
 
 ## Decisões tomadas
 
@@ -31,8 +32,14 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 | ------------------ | ------------------------------------------------------------------- |
 | Plataforma         | Web responsivo (PWA)                                                |
 | Stack              | Node.js + Express + EJS + Postgres + Docker, SQL puro               |
-| Autenticação       | E-mail + senha com bcrypt e sessão em cookie (`express-session` + `connect-pg-simple`) |
-| Família            | Uma por usuário, entrada por código de convite                      |
+| Camada `models`    | Entidades JS puras com validação e constantes (sem SQL)             |
+| Hash de senha      | `bcryptjs` (JS puro, sem compilação no Alpine)                      |
+| Sessão             | `express-session` + `connect-pg-simple`; cookie `sid`, `httpOnly`, `sameSite=lax`, 30 dias, `rolling`; regeneração no login |
+| CSRF               | Token por sessão, `timingSafeEqual`, 403 sem token                  |
+| Rate-limit         | Em memória: 5 logins falhos/15 min por IP+e-mail; 10 registros/h por IP |
+| Família            | Uma por usuário, criada automaticamente no registro                 |
+| Convite            | Código de 8 caracteres (sem `I`, `O`, `0`, `1`), rotação manual     |
+| Troca de família   | Só quando o usuário é o único membro; com itens, exige confirmação  |
 | Compra             | Entidade própria, um mercado por compra                             |
 | Item não comprado  | Continua `pending` e entra na próxima compra                        |
 | Item comprado      | Vai para histórico, mantém o mesmo `id` e o histórico de preço      |
@@ -40,10 +47,22 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 | Categorias         | 11 padrão por família, editáveis (`seed_family_categories`)         |
 | Permissões         | Todos os membros editam tudo                                        |
 | Preço              | Opcional, por item, com loja herdada da compra                      |
-| Camada `models`    | Entidades JS puras com validação e constantes (sem SQL)             |
-| Layout EJS         | Composição por `partials/head` + `partials/footer`, sem biblioteca  |
+| Layout EJS         | Composição por `partials/head` + `nav` + `footer`, sem biblioteca   |
 | Portas do host     | App `3001` (3000 ocupada), Postgres `5434` (5433 ocupada)           |
 | Migrations no boot | Sim em dev (`RUN_MIGRATIONS=true`), configurável                    |
+
+## Validações do M1
+
+Testado via HTTP e SQL (dados de teste removidos ao final):
+
+- registro cria usuário + família + 11 categorias; e-mail duplicado não deixa registro parcial;
+- login correto redireciona para `/familia`; senha errada devolve 401 genérico;
+- 6ª tentativa de login falha devolve 429; POST sem CSRF devolve 403;
+- logout destrói a sessão; `/familia` deslogado redireciona para `/login`;
+- segundo usuário entra por código e aparece na lista de membros;
+- troca de família bloqueada com mais de um membro (403);
+- troca com itens exige confirmação e apaga a família antiga em cascata;
+- sessão sobrevive a `docker compose restart app`.
 
 ## Pendências / dúvidas abertas
 
@@ -51,18 +70,17 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 
 ## Próximo passo
 
-Executar **M1** (contas e família):
+Executar **M2** (lista de itens):
 
-1. `models/user.model.js` + `models/family.model.js` e `models/errors.js`.
-2. `repositories/users.repo.js` e `repositories/families.repo.js`.
-3. `services/auth.service.js` e `services/family.service.js`.
-4. Middlewares `session` (connect-pg-simple), `locals`, `flash`, `csrf`, `auth` e `rate-limit`.
-5. Rotas de registro/login/logout e família (criar, convite, entrar por código).
-6. Views `auth/login`, `auth/registro`, `family/index`, `partials/nav`, `partials/flash`.
-7. Chamar `seed_family_categories($1)` ao criar família.
-8. Atualizar `CONTEXT.md`, `TAREFAS.md` e este `HANDOFF.md`.
+1. `models/category.model.js` e `models/item.model.js` + constantes (`PRIORITY`, `UNIT`).
+2. `repositories/categories.repo.js` e `items.repo.js`.
+3. `services/category.service.js` e `item.service.js`.
+4. CRUD de categorias e itens, com escopo por `family_id`.
+5. Lista agrupada por categoria e ordenada por prioridade; filtros.
+6. Views `items/index`, `items/form`, `partials/item-card`, `categories/index`.
+7. Atualizar `CONTEXT.md`, `TAREFAS.md` e este `HANDOFF.md`; commit da fase.
 
-Antes de começar, apresentar o plano detalhado do M1 e aguardar aprovação (regra 1.2 do `AGENTS.md`).
+Antes de começar, apresentar o plano detalhado do M2 e aguardar aprovação (regra 1.2 do `AGENTS.md`).
 
 ## Como rodar
 
@@ -75,6 +93,7 @@ curl http://localhost:3001/health
 - Banco no host: `localhost:5434` (`app` / `app`, banco `mercado`)
 - Logs: `docker compose logs -f app`
 - Migrations manualmente: `docker compose exec app npm run db:migrate`
+- Após mudar dependências: `docker compose up --build -d -V` (renova o volume anônimo de `node_modules`)
 
 ## Arquivos-chave
 
@@ -83,4 +102,5 @@ curl http://localhost:3001/health
 - `TAREFAS.md` — divisão de tarefas e status.
 - `CONTEXT.md` — mapa do repositório e das camadas.
 - `src/db/migrations/001_init.sql` — schema completo.
-- `src/app.js` / `src/server.js` — entrada da aplicação.
+- `src/app.js` — ordem dos middlewares e rotas.
+- `src/services/auth.service.js` e `src/services/family.service.js` — regras de conta/família.

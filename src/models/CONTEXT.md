@@ -2,52 +2,37 @@
 
 ## Objetivo
 
-Camada de **domínio**: entidades do app em JavaScript puro, com validação, normalização e constantes. Não conhece banco de dados, SQL, `req` ou `res`. É a camada que faltava no desenho inicial.
+Camada de **domínio**: entidades em JavaScript puro, com validação, normalização e erros de aplicação. Não conhece banco, SQL, `req` ou `res`.
 
-## O que cada arquivo vai fazer
+## O que cada arquivo faz
 
-| Arquivo (a criar) | Responsabilidade |
-| ----------------- | ---------------- |
-| `constants.js` | `PRIORITIES` (1 alta, 2 média, 3 baixa), `UNITS` (un, kg, g, L, ml, pct), `ITEM_STATUS` (pending, bought), `PURCHASE_STATUS` (open, finished) |
-| `item.model.js` | `createItem(input)`, `updateItem(item, patch)`, `fromRow(row)`, `toRow(item)`, `validateItem(item)`. Normaliza nome, unidade e prioridade |
-| `category.model.js` | `createCategory`, `validateCategory`, `fromRow`, `toRow`. Normaliza nome (trim, colapsa espaços) |
-| `purchase.model.js` | `createPurchase`, `finishPurchase`, `validatePurchase`, `fromRow`, `toRow` |
-| `purchase-item.model.js` | `createPurchaseItem`, `markBought`, `markNotBought`, `setPrice`, `validatePurchaseItem` |
-| `user.model.js` | `createUser`, `validateUser` (e-mail, nome, senha), `fromRow`, `toPublic` (nunca expõe `password_hash`) |
-| `family.model.js` | `createFamily`, `normalizeInviteCode`, `validateFamily` |
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `errors.js` | `AppError` + `ValidationError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `TooManyRequestsError` (429). Carregam `status`, `code` e `fieldErrors` |
+| `user.model.js` | `normalizeName`, `normalizeEmail`, `validateRegistration`, `validateLogin`, `fromRow`, `toPublic`. `fromRow(row, { withSecret: true })` inclui `passwordHash` só para o login |
+| `family.model.js` | `normalizeFamilyName`, `normalizeInviteCode`, `isValidInviteCode`, `validateFamilyName`, `defaultFamilyName`, `fromRow` |
 
-## Contrato comum
+## Contrato
 
-Cada model exporta funções puras no formato:
-
-```js
-function createX(input) {
-  // valida, normaliza e devolve o objeto pronto
-}
-function fromRow(row) {
-  // converte snake_case do banco para camelCase do domínio
-}
-function toRow(entity) {
-  // converte camelCase do domínio para snake_case do banco
-}
-```
-
-Erros de validação são lançados como `ValidationError` (definido em `src/models/errors.js`, a criar) com `field` e `message`.
+- `validateX(input)` lança `ValidationError({ campo: 'mensagem' })` ou devolve dados normalizados.
+- `fromRow(row)` converte `snake_case` do banco para `camelCase` do domínio.
+- Nenhuma função acessa banco ou sessão.
 
 ## Regras
 
-- **Nenhum** `require('pg')` ou SQL nesta pasta.
+- **Nunca** `require('pg')` ou SQL nesta pasta.
 - Não receber `req`/`res`.
-- Dinheiro/quantidade chegam como string ou número e são normalizados; nunca usar `float` para dinheiro.
-- Prioridade e unidade são validadas contra as constantes.
-- `user.model.js` nunca devolve `password_hash` em `toPublic`.
+- `password_hash` nunca sai em `toPublic`; só `fromRow` com `withSecret`.
+- Validação é a fonte da verdade, mesmo que o HTML também valide.
+- Código de convite: 8 caracteres, alfabeto sem `I`, `O`, `0`, `1`.
+- Senha: 8 a 72 caracteres (limite do bcrypt).
 
 ## Depende de / é usado por
 
-- Depende de: nada além de JS puro (e `errors.js`).
-- Usado por: `services/` (validação) e `repositories/` (`fromRow`/`toRow`).
+- Depende de: `errors.js` apenas.
+- Usado por: `services/`, `repositories/` e middlewares.
 
 ## Armadilhas
 
-- Não colocar regra de negócio que precise de banco aqui (ex.: "só um admin pode...").
-- Não duplicar validação no HTML e considerar suficiente: o model é a fonte da verdade.
+- Não colocar regra que dependa de banco aqui (ex.: "e-mail já existe").
+- `defaultFamilyName` corta o primeiro nome em 45 caracteres para respeitar o limite de 60 do nome da família.

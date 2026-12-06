@@ -8,7 +8,7 @@ App de lista de compras compartilhada por família (MVP web/PWA). Este arquivo �
 
 | Arquivo | Papel |
 | --- | --- |
-| `AGENTS.md` | Regras obrigatórias: plano antes de mudar, contexto, tarefas, handoff |
+| `AGENTS.md` | Regras obrigatórias: plano antes de mudar, contexto, tarefas, handoff, commit por fase |
 | `PLANO.md` | Produto, escopo, modelo de dados, rotas e fases |
 | `TAREFAS.md` | Divisão de tarefas, descrição e status |
 | `HANDOFF.md` | Estado atual, decisões, pendências e próximo passo |
@@ -27,16 +27,16 @@ App de lista de compras compartilhada por família (MVP web/PWA). Este arquivo �
 ├── package.json          # scripts start/dev/db:migrate
 ├── package-lock.json
 └── src/
-    ├── app.js            # monta o Express
-    ├── server.js         # bootstrap
-    ├── config/           # env
+    ├── app.js            # monta o Express e a ordem dos middlewares
+    ├── server.js         # bootstrap (ping, migrations, listen, shutdown)
+    ├── config/           # env.js
     ├── db/               # pool + migrations + seed
-    ├── models/           # (a criar) entidades + validação
-    ├── repositories/     # (a criar) SQL puro
-    ├── services/         # (a criar) regras de negócio
-    ├── routes/           # health (hoje)
-    ├── middleware/       # error (hoje)
-    ├── views/            # partials, em-breve, erros
+    ├── models/           # entidades, validação e erros
+    ├── repositories/     # SQL puro (users, families)
+    ├── services/         # regras (auth, family)
+    ├── routes/           # health, auth, family
+    ├── middleware/       # session, auth, flash, locals, csrf, rate-limit, error
+    ├── views/            # partials, auth, family, errors
     └── public/           # css
 ```
 
@@ -54,14 +54,15 @@ route (HTTP) → service (regra) → model (entidade + validação) → reposito
 | `repositories/` | SQL parametrizado | regra de negócio |
 | `views/` | formatação de exibição | consultas, regra de negócio |
 
-## Fluxo de uma requisição
+## Fluxo de uma requisição autenticada
 
 1. `server.js` valida o banco, roda migrations e escuta a porta.
-2. `app.js` registra middlewares globais e as rotas.
-3. A rota valida a entrada e chama um `service`.
-4. O `service` aplica a regra, usa `model` para validar e `repository` para persistir.
-5. O `repository` executa SQL parametrizado no pool.
-6. A rota renderiza uma view EJS ou redireciona com flash.
+2. `app.js` aplica `helmet`, parser, estáticos e `/health` (fora da sessão).
+3. `sessionMiddleware` carrega a sessão do Postgres; `loadUser` resolve `req.user`.
+4. `flash`, `locals` e `csrf` preparam dados e protegem POSTs.
+5. A rota chama um `service`.
+6. O `service` aplica a regra, usa `model` para validar e `repository` para persistir.
+7. A rota renderiza EJS ou redireciona com flash.
 
 ## Ambiente local
 
@@ -78,6 +79,7 @@ route (HTTP) → service (regra) → model (entidade + validação) → reposito
 - SQL só em `repositories/`, sempre parametrizado.
 - Interface e documentação em PT-BR; moeda BRL.
 - Toda alteração de pasta exige atualizar o `CONTEXT.md` dela.
+- Ao concluir cada fase, um commit (regra 9 do `AGENTS.md`).
 
 ## Depende de / é usado por
 

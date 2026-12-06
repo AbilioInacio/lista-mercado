@@ -1,0 +1,51 @@
+<%- include('../partials/head', { title: 'Entrar' }) %>
+<%- include('../partials/nav') %>
+
+<main class="container">
+  <%- include('../partials/flash') %>
+
+  <section class="card auth-card">
+    <p class="eyebrow">Sua conta</p>
+    <h1>Entrar</h1>
+    <p class="muted">Acesse a lista de compras da sua família.</p>
+
+    <% if (locals.errors && errors.form) { %>
+    <p class="alert alert-error"><%= errors.form %></p>
+    <% } %>
+
+    <form method="post" action="/login" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <label for="email">E-mail</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        value="<%= (locals.values && values.email) || '' %>"
+      />
+      <% if (locals.errors && errors.email) { %>
+      <p class="field-error"><%= errors.email %></p>
+      <% } %>
+
+      <label for="password">Senha</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      />
+      <% if (locals.errors && errors.password) { %>
+      <p class="field-error"><%= errors.password %></p>
+      <% } %>
+
+      <button class="button" type="submit">Entrar</button>
+    </form>
+
+    <p class="muted">Ainda não tem conta? <a href="/registro">Criar conta</a></p>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

@@ -12,7 +12,7 @@
 | ⛔      | Bloqueado    |
 
 > Regra: toda tarefa só vai para ✅ quando cumprir a Definição de Pronto do `AGENTS.md`
-> (código + `CONTEXT.md` + `TAREFAS.md` + `HANDOFF.md`).
+> (código + `CONTEXT.md` + `TAREFAS.md` + `HANDOFF.md`). Ao concluir cada fase, fazer um commit.
 
 ## Visão por fase
 
@@ -20,7 +20,7 @@
 | ---- | -------------------------------------------- | ------ |
 | DOC  | Governança e documentação viva               | ✅     |
 | M0   | Base técnica (Docker, Express, migrations)   | ✅     |
-| M1   | Contas e família                             | ⬜     |
+| M1   | Contas e família                             | ✅     |
 | M2   | Lista de itens                               | ⬜     |
 | M3   | Ida ao mercado (compra)                      | ⬜     |
 | M4   | Histórico e preços                           | ⬜     |
@@ -38,11 +38,11 @@
 | M0-4  | M0    | Pool Postgres (`query`, `withTransaction`, `ping`) + runner de migrations | Agente      | ✅     | 2026-12-06    |
 | M0-5  | M0    | Migration `001_init.sql` (7 tabelas, índices, view `item_prices`)         | Agente      | ✅     | 2026-12-06    |
 | M0-6  | M0    | `seed_family_categories(uuid)` com 11 categorias padrão (idempotente)    | Agente      | ✅     | 2026-12-06    |
-| M1-1  | M1    | Registro de usuário (validação + bcrypt)                                  | Agente      | ⬜     | —             |
-| M1-2  | M1    | Login/logout, sessão em cookie (connect-pg-simple) e `requireAuth`        | Agente      | ⬜     | —             |
-| M1-3  | M1    | Criar família, gerar código de convite e chamar o seed de categorias      | Agente      | ⬜     | —             |
-| M1-4  | M1    | Entrar em família existente por código                                    | Agente      | ⬜     | —             |
-| M1-5  | M1    | Tela da família com membros e código                                      | Agente      | ⬜     | —             |
+| M1-1  | M1    | Registro de usuário (validação + `bcryptjs`)                              | Agente      | ✅     | 2026-12-06    |
+| M1-2  | M1    | Login/logout, sessão em cookie (`connect-pg-simple`) e `requireAuth`      | Agente      | ✅     | 2026-12-06    |
+| M1-3  | M1    | Criar família, gerar código de convite e chamar o seed de categorias      | Agente      | ✅     | 2026-12-06    |
+| M1-4  | M1    | Entrar em família existente por código (bloqueio e confirmação)           | Agente      | ✅     | 2026-12-06    |
+| M1-5  | M1    | Tela da família com membros, código e renomeação                          | Agente      | ✅     | 2026-12-06    |
 | M2-1  | M2    | Models `Item` e `Category` (validação e constantes)                       | Agente      | ⬜     | —             |
 | M2-2  | M2    | CRUD de categorias                                                        | Agente      | ⬜     | —             |
 | M2-3  | M2    | CRUD de itens                                                             | Agente      | ⬜     | —             |
@@ -72,3 +72,4 @@
 | 2026-12-06 | Criação da estrutura de governança e detalhamento de M0–M5      |
 | 2026-12-06 | M0 concluído e validado (Docker, Express/EJS, migrations, seed) |
 | 2026-12-06 | Repositório git inicializado, convenções e 2 commits iniciais   |
+| 2026-12-06 | M1 concluído e validado (contas, sessão, família e convite)     |

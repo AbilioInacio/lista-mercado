@@ -2,46 +2,43 @@
 
 ## Objetivo
 
-Único lugar do projeto com SQL. Cada repositório encapsula as consultas de uma entidade e devolve objetos de domínio (via models), nunca linhas cruas para as rotas.
+Único lugar do projeto com SQL. Cada repositório encapsula as consultas de uma entidade e devolve objetos de domínio, nunca linhas cruas.
 
-## O que cada arquivo vai fazer
+## O que cada arquivo faz
 
-| Arquivo (a criar) | Responsabilidade |
-| ----------------- | ---------------- |
-| `users.repo.js` | `findByEmail`, `findById`, `create`, `setFamily`, `listByFamily` |
-| `families.repo.js` | `create`, `findById`, `findByInviteCode`, `rotateInviteCode` |
-| `categories.repo.js` | `listByFamily`, `create`, `rename`, `remove`, `seedDefaults` |
-| `items.repo.js` | `listPending`, `listBought`, `findById`, `create`, `update`, `remove`, `setStatus`, `countByFamily` |
-| `purchases.repo.js` | `findOpen`, `start`, `finish`, `listFinished`, `findByIdWithItems` |
-| `purchase-items.repo.js` | `upsertMany`, `setBought`, `setPrice`, `listByPurchase`, `syncPendingItems` |
-| `reports.repo.js` | Totais por compra, gasto por categoria, histórico de preço por item (view `item_prices`) |
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `users.repo.js` | `findById`, `findByEmail` (com hash), `create`, `setFamily`, `listByFamily`, `countByFamily` |
+| `families.repo.js` | `create`, `findById`, `findByInviteCode`, `updateName`, `updateInviteCode`, `setCreatedBy`, `seedCategories`, `countItems`, `remove` |
+
+Planejados para as próximas fases: `categories.repo.js`, `items.repo.js`, `purchases.repo.js`, `purchase-items.repo.js`, `reports.repo.js`.
 
 ## Contrato
 
 ```js
-async function listPending(familyId) { ... }   // familyId sempre primeiro
-async function create(familyId, data, client) { ... }
+async function findById(id, client = db) { ... }
+async function create(data, client = db) { ... }
 ```
 
-- Toda função de dados de família recebe `familyId` e filtra por ele.
-- SQL sempre parametrizado (`$1`, `$2`); nunca template string com entrada.
-- Aceitar um `client` opcional para participar de transação (`src/db/pool.js`).
-- Converter com `fromRow`/`toRow` do model correspondente.
+- Todo método aceita um `client` opcional como **último** parâmetro para participar de transação; o default é o pool (`db`).
+- Funções de dados de família recebem `familyId` e filtram por ele.
+- SQL sempre parametrizado (`$1`, `$2`); nunca interpolar entrada.
+- Colunas listadas explicitamente (sem `SELECT *`).
 
 ## Regras
 
-- Sem regra de negócio (nada de "se status for X, então...").
+- Sem regra de negócio (nada de "se status for X...").
 - Sem `req`/`res`.
-- Sem `SELECT *`: listar colunas explicitamente.
-- Ordenação padrão: prioridade `ASC`, depois `created_at ASC`.
+- Retornar sempre model (`fromRow`), nunca `row` cru.
 
 ## Depende de / é usado por
 
-- Depende de: `db/pool.js`, `models/`.
+- Depende de: `db/pool.js` e `models/`.
 - Usado por: `services/`.
 
 ## Armadilhas
 
 - Esquecer o `family_id` numa query é a falha de segurança mais provável do app.
-- `purchase_items` tem `UNIQUE (purchase_id, item_id)`: usar `ON CONFLICT` no `upsertMany`.
-- A compra aberta é única por família (índice parcial); tratar violação como "já existe compra em andamento".
+- Em transação, usar o `client` recebido; nunca `pool.query` no meio dela.
+- `seedCategories` chama a função SQL `seed_family_categories($1)`, criada na migration 002.
+- `remove` apaga a família em cascata (categorias, itens, compras). Só usar no fluxo de troca de família, quando ela ficou sem membros.

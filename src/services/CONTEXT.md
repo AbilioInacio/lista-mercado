@@ -2,46 +2,43 @@
 
 ## Objetivo
 
-Regras de negócio do app. Orquestram models e repositories, sem conhecer HTTP (`req`/`res`). Recebem dados simples e devolvem dados simples ou lançam erros de domínio.
+Regras de negócio. Orquestram models e repositories, sem conhecer HTTP (`req`/`res`). Recebem dados simples e devolvem dados simples ou lançam erros de domínio.
 
-## O que cada arquivo vai fazer
+## O que cada arquivo faz
 
-| Arquivo (a criar) | Responsabilidade |
-| ----------------- | ---------------- |
-| `auth.service.js` | Registrar (hash bcrypt), autenticar, validar sessão |
-| `family.service.js` | Criar família, gerar/validar código de convite, entrar por código, listar membros |
-| `category.service.js` | Garantir seed padrão, criar/renomear/remover categoria, impedir duplicata |
-| `item.service.js` | Criar/editar/remover item, reativar comprado, validar prioridade/unidade |
-| `purchase.service.js` | Iniciar compra (uma aberta por família), sincronizar pendentes, marcar item, finalizar |
-| `price.service.js` | Registrar preço pago/visto, calcular preço unitário, série histórica para gráfico |
-| `stats.service.js` | Total gasto por compra, gasto por categoria, contagem de pendentes |
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `auth.service.js` | `register` (valida, gera hash, cria família + usuário + seed em uma transação) e `login` (comparação com bcryptjs e mensagem genérica) |
+| `family.service.js` | `generateInviteCode`, `createFamily`, `getOverview`, `renameFamily`, `rotateInviteCode`, `getJoinContext`, `joinByCode` |
 
-## Regras de domínio centrais
+Planejados: `category.service.js`, `item.service.js`, `purchase.service.js`, `price.service.js`, `stats.service.js`.
 
-- **Uma compra aberta por família.** Se já existir, retornar a existente em vez de criar outra.
-- **Iniciar compra** copia todos os itens `pending` para `purchase_items` com `bought = NULL`.
-- **Finalizar compra**: itens com `bought = true` → `items.status = 'bought'` e `bought_at = now()`; os demais continuam `pending`.
-- **Reativar item**: `status = 'pending'`, limpa `bought_at`, mantém o histórico de preços.
-- **Preço** é opcional. `unit_price = price / quantity` quando `quantity > 0`.
-- **Acesso**: toda operação valida que o item/compra pertence ao `family_id` do usuário.
+## Regras de domínio implementadas
+
+- **Registro** cria usuário e família na mesma transação; se qualquer passo falhar, nada é gravado.
+- Família nova recebe nome padrão `Família de {primeiro nome}` e as 11 categorias via `seed_family_categories`.
+- **Uma família por usuário.** Trocar é permitido apenas quando ele é o **único membro** da família atual.
+- Se a família atual tiver itens, a troca exige `confirm` explícito; a família antiga é apagada em cascata.
+- Login inválido sempre devolve a mesma mensagem ("E-mail ou senha inválidos") e usa um hash fictício quando o e-mail não existe (reduz diferença de tempo).
+- Código de convite: 8 caracteres, gerado com `crypto.randomBytes`, sem reutilizar código existente.
 
 ## Contrato
 
 ```js
-async function startPurchase(user, { storeName }) { ... }
+async function joinByCode(user, { code, confirm }) { ... }
 ```
 
 - Nunca receber `req`/`res`.
-- Erros esperados: `ValidationError`, `NotFoundError`, `ForbiddenError`, `ConflictError` (`src/services/errors.js`, a criar).
+- Erros esperados vêm de `models/errors.js`.
 - Serviços que abrem transação usam `db.withTransaction`.
 
 ## Depende de / é usado por
 
-- Depende de: `models/`, `repositories/`, `db/`.
+- Depende de: `models/`, `repositories/`, `db/` e `config/env.js` (auth).
 - Usado por: `routes/`.
 
 ## Armadilhas
 
 - Não duplicar validação do model; usar o model e complementar só o que exige banco.
-- Cuidado com dupla finalização de compra: verificar `status = 'open'` dentro da transação.
-- Totais devem ser calculados no SQL (`SUM`) quando possível, não em JS.
+- `joinByCode` valida o contexto antes de abrir a transação; o `DELETE` da família antiga só pode ocorrer depois de mover o usuário.
+- `bcrypt.hashSync` no topo do `auth.service` gera o hash fictício uma vez, no boot (custa ~300 ms).

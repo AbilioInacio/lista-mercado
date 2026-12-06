@@ -1,0 +1,65 @@
+<%- include('../partials/head', { title: 'Entrar em outra família' }) %>
+<%- include('../partials/nav') %>
+
+<main class="container">
+  <%- include('../partials/flash') %>
+
+  <section class="card">
+    <p class="eyebrow">Convite</p>
+    <h1>Entrar em outra família</h1>
+
+    <% if (locals.errors && errors.form) { %>
+    <p class="alert alert-error"><%= errors.form %></p>
+    <% } %>
+
+    <% if (locals.canSwitch === false) { %>
+    <p class="alert alert-error">
+      Sua família atual tem outros membros. Só é possível trocar quando você for o único
+      membro.
+    </p>
+    <% } else { %>
+
+      <% if (locals.hasItems) { %>
+      <p class="alert alert-warning">
+        Sua família atual tem <%= itemCount %> item(ns). Ao entrar em outra família, a atual e
+        seus itens serão apagados.
+      </p>
+      <% } %>
+
+      <form method="post" action="/familia/entrar" class="form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+        <label for="code">Código de convite</label>
+        <input
+          id="code"
+          name="code"
+          maxlength="8"
+          required
+          autocomplete="off"
+          placeholder="Ex.: K7M2P9QX"
+          value="<%= (locals.values && values.code) || '' %>"
+        />
+        <% if (locals.errors && errors.code) { %>
+        <p class="field-error"><%= errors.code %></p>
+        <% } %>
+
+        <% if (locals.hasItems) { %>
+        <label class="checkbox">
+          <input type="checkbox" name="confirm" value="1" />
+          Entendo que minha família atual e seus itens serão apagados.
+        </label>
+        <% if (locals.errors && errors.confirm) { %>
+        <p class="field-error"><%= errors.confirm %></p>
+        <% } %>
+        <% } %>
+
+        <button class="button" type="submit">Entrar</button>
+      </form>
+
+    <% } %>
+
+    <p><a href="/familia">Voltar</a></p>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

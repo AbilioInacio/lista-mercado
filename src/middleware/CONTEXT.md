@@ -2,40 +2,44 @@
 
 ## Objetivo
 
-Middlewares Express transversais: autenticação, dados para as views, proteção CSRF, rate-limit e tratamento central de erros.
+Middlewares Express transversais: sessão, autenticação, dados para as views, flash, CSRF, rate-limit e tratamento central de erros.
 
 ## O que cada arquivo faz
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `error.js` | `notFound` (renderiza 404) e `errorHandler` (500, com log e mensagem oculta em produção) |
-| `auth.js` (M1) | `requireAuth`, `requireFamily`, `redirectIfAuth` |
-| `locals.js` (M1) | Expõe `res.locals.user`, `family`, `flash`, `path` |
-| `flash.js` (M1) | Flash em sessão: `req.flash(type, msg)` |
-| `csrf.js` (M1) | Gera e valida token CSRF por sessão; expõe `res.locals.csrfToken` |
-| `rate-limit.js` (M1) | Limite de tentativas em `/login` e `/registro` |
+| `session.js` | Configura `express-session` + `connect-pg-simple` (tabela `session`), cookie `sid` de 30 dias com `rolling`, e `regenerateSession(req)` anti-fixation |
+| `auth.js` | `loadUser` (carrega `req.user` sem senha), `requireAuth`, `requireFamily`, `redirectIfAuth` |
+| `flash.js` | `req.flash(type, message)` e `res.locals.flash`; mensagens são lidas e removidas na requisição seguinte |
+| `locals.js` | Expõe `currentUser` e `currentPath` para todas as views |
+| `csrf.js` | Token por sessão; valida `_csrf` (ou header `x-csrf-token`) em métodos não seguros e responde 403 |
+| `rate-limit.js` | Limite em memória por chave (IP + sufixo): `buildKey`, `isBlocked`, `registerHit`, `clear` |
+| `error.js` | `notFound` (404) e `errorHandler` (403/404/429/500), com log apenas de 5xx |
 
 ## Ordem de registro em `app.js`
 
 ```
-helmet → express.urlencoded → express.static → sessão → locals → csrf → rotas → notFound → errorHandler
+helmet → urlencoded → static → health
+  → session → loadUser → flash → locals → csrf → rotas → notFound → errorHandler
 ```
 
-`errorHandler` é sempre o último.
+`errorHandler` é sempre o último. O `/health` fica **antes** da sessão para não criar cookie/registro a cada probe.
 
 ## Regras
 
 - Nenhum middleware contém regra de negócio de item/compra.
-- `auth.js` carrega o usuário da sessão uma vez por requisição.
-- Não expor `password_hash` em `res.locals.user`.
+- `loadUser` faz uma query por requisição autenticada (aceitável no MVP).
+- `password_hash` nunca vai para `res.locals`.
+- Rate-limit é em memória: zera ao reiniciar e não compartilha entre réplicas.
 
 ## Depende de / é usado por
 
-- Depende de `models/` (formatar usuário) e, pontualmente, `services/`.
-- Usado por `app.js` (globais) e `routes/` (por rota).
+- Depende de `models/`, `repositories/` e `config/env.js`.
+- Usado por `app.js` (globais) e `routes/` (`requireAuth`).
 
 ## Armadilhas
 
-- A ordem importa: sessão precisa vir antes de `locals` e `csrf`; `errorHandler` depois de tudo.
-- Em produção, `secure: true` no cookie exige HTTPS.
+- A ordem importa: sessão antes de `locals`/`csrf`; `errorHandler` depois de tudo.
+- Em produção, `secure: true` exige HTTPS e `trust proxy` (já configurado em `app.js`).
 - `notFound` precisa vir depois de todas as rotas e antes do `errorHandler`.
+- O flash é consumido no início da requisição seguinte; por isso o handler do POST deve redirecionar.

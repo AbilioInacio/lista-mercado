@@ -11,7 +11,7 @@ Evitar esquecer itens do mercado e permitir que uma família monte uma lista com
 **Entra:**
 
 - Cadastro/login com e-mail + senha (sessão em cookie).
-- Família única por usuário: criada no cadastro ou entrada por código de convite.
+- Família única por usuário: criada automaticamente no registro ("Família de {nome}"), com código de convite para entrada.
 - Lista colaborativa de itens: nome, categoria, prioridade (alta/média/baixa), quantidade + unidade e autor.
 - "Ida ao mercado" (compra): checklist com comprado / não comprado e preço.
 - Item não comprado continua pendente para a próxima compra.
@@ -169,7 +169,7 @@ Mobile-first: cards, botões grandes, prioridade por cor, feedback via flash.
 
 ## 7. Segurança mínima
 
-- `bcrypt` para senha (custo 12).
+- `bcryptjs` para senha (custo 12).
 - `express-session` + `connect-pg-simple`.
 - Cookie `httpOnly`, `sameSite=lax`, `secure` em produção.
 - `helmet` e rate-limit no login.

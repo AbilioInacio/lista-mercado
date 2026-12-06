@@ -35,7 +35,7 @@
 - Toda consulta de dados da família filtra por `family_id` do usuário logado.
 - Dinheiro: `numeric(10,2)` no banco; tratar como string/centavos na aplicação. **Nunca** `float`.
 - Quantidade: `numeric(10,3)`.
-- Senhas: `bcrypt` (custo 12).
+- Senhas: `bcryptjs` (custo 12).
 - Sessão em cookie `httpOnly`, `sameSite=lax`, `secure` em produção.
 - Datas: `timestamptz` no banco; exibição em `America/Sao_Paulo`.
 - Nomes de arquivo: `kebab-case`. Tabelas/colunas: `snake_case`. JavaScript: `camelCase`.
