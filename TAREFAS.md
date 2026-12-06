@@ -116,4 +116,5 @@
 | 2026-12-06 | M6-6 concluído; M6 e o MVP publicados no GitHub |
 | 2026-12-06 | M6-7 concluído (CSS/JS na LAN por IP) |
 | 2026-12-06 | M7 concluído (menu hambúrguer, tema no menu, novo bloco de item e filtros) |
+| 2026-12-06 | M7 publicado no GitHub |
 | 2026-12-06 | M6-7 concluído (acesso por IP na LAN com CSS/JS; CSP de produção preservada) |

@@ -30,7 +30,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Validação (M6-4):** alvos ≥44 px (marca, Sair, ações e “Ver preços”), teclado validado em details/radios/nav, 22 pares de contraste e Lighthouse 100 em acessibilidade.
 - **Fechamento (M6-5):** fluxo completo 29/29, screenshots em `docs/m6/` e commit local do redesign.
 - **Ajustes M7:** menu hambúrguer no mobile (links, tema e Sair), nav inline e tema no rodapé no desktop; tile novo de “Adicionar item”; filtros com selects próprios e cabeçalho.
-- **Git:** `main` sincronizada com `origin/main` no GitHub (`AbilioInacio/lista-mercado`); push final do M6 feito. O M7 tem commit local, sem push.
+- **Git:** `main` sincronizada com `origin/main` no GitHub (`AbilioInacio/lista-mercado`); push do M7 feito.
 - **Acesso na LAN (M6-7):** o app abre por IP na rede com CSS e JS. A CSP do Helmet mantém `upgrade-insecure-requests` **só em produção**; em dev ele é removido para o navegador não tentar `https://` nos estáticos.
 
 ## O que foi feito
