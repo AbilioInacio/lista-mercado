@@ -6,6 +6,7 @@ const assert = require('node:assert/strict')
 const purchaseModel = require('../src/models/purchase.model')
 const itemModel = require('../src/models/item.model')
 const priceModel = require('../src/models/price.model')
+const comparisonModel = require('../src/models/comparison.model')
 const { buildSparkline } = require('../src/services/price.service')
 const db = require('../src/db/pool')
 
@@ -193,6 +194,106 @@ test('buildSparkline com vários pontos desenha do mais antigo ao mais recente',
   assert.equal(sparkline.polyline, '4,20 50,34 96,6')
   assert.match(sparkline.label, /3 registro/)
   assert.match(sparkline.label, /R\$ 5,00 a R\$ 10,00/)
+})
+
+test('comparação normaliza massa, volume e contagem', () => {
+  const mass = comparisonModel.buildComparison([
+    { name: 'Pacote 1 kg', quantity: '1', unit: 'kg', price: '10,00' },
+    { name: 'Pacote 500 g', quantity: '500', unit: 'g', price: '4,00' }
+  ])
+  assert.equal(mass.baseLabel, 'kg')
+  assert.equal(mass.best.name, 'Pacote 500 g')
+  assert.equal(mass.best.normalizedText, 'R$ 8,00/kg')
+  assert.equal(mass.offers[1].normalizedText, 'R$ 10,00/kg')
+  assert.equal(mass.offers[1].differenceText, '+25%')
+
+  const volume = comparisonModel.buildComparison([
+    { name: 'Galão 1 L', quantity: '1', unit: 'L', price: '5,00' },
+    { name: 'Frasco 500 ml', quantity: '500', unit: 'ml', price: '9,90' }
+  ])
+  assert.equal(volume.baseLabel, 'L')
+  assert.equal(volume.best.normalizedText, 'R$ 5,00/L')
+
+  const count = comparisonModel.buildComparison([
+    { name: 'Pacote 2 un', quantity: '2', unit: 'un', price: '10,00' },
+    { name: 'Unidade', quantity: '1', unit: 'un', price: '6,00' }
+  ])
+  assert.equal(count.baseLabel, 'un')
+  assert.equal(count.best.normalizedText, 'R$ 5,00/un')
+})
+
+test('comparação por rendimento usa o custo de uso', () => {
+  const result = comparisonModel.buildComparison([
+    {
+      name: 'Diluído',
+      quantity: '500',
+      unit: 'ml',
+      price: '9,90',
+      yieldQuantity: '5',
+      yieldUnit: 'L'
+    },
+    { name: 'Pronto', quantity: '1', unit: 'L', price: '5,00' }
+  ])
+
+  assert.equal(result.best.name, 'Diluído')
+  assert.equal(result.best.normalizedText, 'R$ 19,80/L')
+  assert.equal(result.best.useCostText, 'R$ 1,98/L')
+  assert.equal(result.best.yieldText, '5 L')
+  assert.equal(result.mixedYield, true)
+})
+
+test('comparação rejeita menos de duas ofertas e unidades incompatíveis', () => {
+  assert.throws(
+    () => comparisonModel.buildComparison([{ quantity: '1', unit: 'kg', price: '10,00' }]),
+    (err) => {
+      assert.ok(err.fieldErrors.form)
+      return true
+    }
+  )
+
+  assert.throws(
+    () =>
+      comparisonModel.buildComparison([
+        { quantity: '1', unit: 'kg', price: '10,00' },
+        { quantity: '1', unit: 'L', price: '5,00' }
+      ]),
+    (err) => {
+      assert.match(err.fieldErrors.form, /mesma base/)
+      return true
+    }
+  )
+
+  assert.throws(
+    () =>
+      comparisonModel.buildComparison([
+        { quantity: '1', unit: 'kg', price: '10,00' },
+        { quantity: '500', unit: 'ml', price: '4,00' }
+      ]),
+    (err) => {
+      assert.match(err.fieldErrors.form, /mesma base/)
+      return true
+    }
+  )
+})
+
+test('rowsFromBody preserva quatro linhas e limita a seis', () => {
+  const empty = comparisonModel.rowsFromBody({})
+  assert.equal(empty.length, 4)
+  assert.equal(empty[0].unit, 'un')
+
+  const rows = comparisonModel.rowsFromBody({
+    name: ['A', 'B', 'C', 'D', 'E', 'F'],
+    quantity: ['1', '2', '3', '4', '5', '6'],
+    unit: ['kg', 'kg', 'kg', 'kg', 'kg', 'kg'],
+    price: ['1', '2', '3', '4', '5', '6']
+  })
+  assert.equal(rows.length, 6)
+  assert.equal(rows[5].name, 'F')
+
+  const tooMany = comparisonModel.rowsFromBody({
+    name: ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+  })
+  assert.equal(tooMany.length, 6)
 })
 
 test('buildSparkline ignora registro sem preço unitário', () => {

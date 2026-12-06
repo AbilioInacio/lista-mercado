@@ -9,6 +9,7 @@ const itemService = require('../src/services/item.service')
 const purchaseService = require('../src/services/purchase.service')
 const historyService = require('../src/services/history.service')
 const priceService = require('../src/services/price.service')
+const comparisonService = require('../src/services/comparison.service')
 const reportsRepo = require('../src/repositories/reports.repo')
 const usersRepo = require('../src/repositories/users.repo')
 const familiesRepo = require('../src/repositories/families.repo')
@@ -309,6 +310,71 @@ test('fluxos críticos de auth, itens, compra, histórico e preços', async (t) 
       await purchaseService.cancelCart(ana, secondCart.id)
       assert.equal((await itemService.getItem(ana, itemB.id)).status, 'pending')
       assert.equal((await purchaseService.getCart(ana, {})).purchase, null)
+    })
+
+    await t.test('comparação avulsa, histórico por loja e escopo', async () => {
+      const local = comparisonService.compare({
+        name: ['Pacote 1 kg', 'Pacote 500 g'],
+        quantity: ['1', '500'],
+        unit: ['kg', 'g'],
+        price: ['10,00', '4,00']
+      })
+
+      assert.equal(local.result.baseLabel, 'kg')
+      assert.equal(local.result.best.name, 'Pacote 500 g')
+      assert.equal(local.result.best.normalizedText, 'R$ 8,00/kg')
+      assert.equal(local.result.offers[1].differenceText, '+25%')
+
+      await assert.rejects(
+        () =>
+          Promise.resolve().then(() =>
+            comparisonService.compare({
+              name: ['Massa', 'Volume'],
+              quantity: ['1', '1'],
+              unit: ['kg', 'L'],
+              price: ['10,00', '5,00']
+            })
+          ),
+        (err) => {
+          assert.ok(err instanceof ValidationError)
+          assert.match(err.fieldErrors.form, /mesma base/)
+          return true
+        }
+      )
+
+      const context = await comparisonService.getComparisonContext(ana, {
+        item: itemA.id
+      })
+      assert.equal(context.item.id, itemA.id)
+      assert.match(context.rows[0].name, /Arroz Teste/)
+      assert.equal(context.rows[0].price, '10,00')
+      assert.equal(context.summary.lastPaidText, '5,00')
+      assert.ok(context.storePrices.length >= 2)
+      assert.equal(context.storePrices[0].unitPriceText, '5,00')
+
+      const cartContext = await comparisonService.getComparisonContext(ana, {
+        item: itemA.id,
+        name: 'Arroz Teste',
+        quantity: '2',
+        unit: 'kg',
+        price: '10,00'
+      })
+      assert.equal(cartContext.rows[0].name, 'Arroz Teste')
+      assert.equal(cartContext.rows[0].price, '10,00')
+      assert.match(cartContext.rows[1].name, /Último pago/)
+
+      const prices = await priceService.getItemPrices(ana, itemA.id)
+      assert.equal(prices.summary.bestStoreName, context.storePrices[0].storeName)
+      assert.equal(prices.summary.storeCount, prices.storePrices.length)
+
+      await assert.rejects(
+        () => comparisonService.getComparisonContext(carlos, { item: itemA.id }),
+        NotFoundError
+      )
+      await assert.rejects(
+        () => comparisonService.getComparisonContext(ana, { item: 'nao-e-uuid' }),
+        NotFoundError
+      )
     })
   } finally {
     for (const familyId of createdFamilyIds) {

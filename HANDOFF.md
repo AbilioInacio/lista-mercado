@@ -4,12 +4,12 @@
 
 ## Resumo
 
-App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens), M3 (ida ao mercado), M4 (histórico e preços), M5 (polimento e PWA), **M6 (redesign mobile-first)**, M7 (navegação) e **M8 (Meu carrinho)** estão prontos, validados e publicados. O planejamento das novas fases fica em `.devSpecs/`.
+App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens), M3 (ida ao mercado), M4 (histórico e preços), M5 (polimento e PWA), **M6 (redesign mobile-first)**, M7 (navegação), **M8 (Meu carrinho)** e **M9 (comparação)** estão prontos e validados. O planejamento das fases fica em `.devSpecs/`.
 
 ## Estado atual
 
-- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7 e M8.
-- **Fase atual:** M9 (Comparação de produtos) planejada e aguardando início; o detalhe está em `.devSpecs/tasks/M9-comparacao.md`.
+- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7, M8 e M9.
+- **Fase atual:** nenhuma; a fila planejada em `.devSpecs/` está concluída.
 - **Planejamento (DOC-2):** `.devSpecs/` com `status.md`, `history.md` e `tasks/`; `TAREFAS.md` virou índice das novas fases.
 - **Regras de planejamento (DOC-3):** todo novo planejamento de fase/feature vira um arquivo em `.devSpecs/tasks/` antes da implementação, com `status.md` e `history.md`; formalizado no `AGENTS.md` (seção 10).
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`.
@@ -35,6 +35,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Git:** `main` sincronizada com `origin/main` no GitHub (`AbilioInacio/lista-mercado`); push do M7 feito.
 - **Acesso na LAN (M6-7):** o app abre por IP na rede com CSS e JS. A CSP do Helmet mantém `upgrade-insecure-requests` **só em produção**; em dev ele é removido para o navegador não tentar `https://` nos estáticos.
 - **Carrinho (M8):** `/carrinho` é o modo mercado da compra aberta, com lista compacta em `<details>`, filtros (busca, categoria, prioridade, autor e situação), último preço, preço unitário, total da linha e total previsto. Loja padrão “Mercado”, salvamento em lote, finalizar/cancelar e JS progressivo para totais ao vivo. `/compras/nova` e `/compras/:id` redirecionam para `/carrinho`; o histórico mostra total e unitário.
+- **Comparação (M9):** `/comparar` compara de 2 a 6 ofertas por R$/kg, R$/L ou R$/un, com rendimento/custo de uso, melhor oferta e diferença percentual. Pré-preenche por `?item=<id>` ou pelo link do carrinho (que também sugere último e menor pago); o histórico mostra último pago, menor pago e melhor loja, e a página de preços ganhou “Comparar mercados” e “Comparar embalagens”. Nada é persistido.
 
 ## O que foi feito
 
@@ -53,6 +54,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 13. DOC-2: criada a pasta `.devSpecs/` com status, histórico e especificações M8/M9; governança atualizada.
 14. DOC-3: estratégia de arquivos formalizada no `AGENTS.md`; todo planejamento futuro vira arquivo em `.devSpecs/tasks/` antes da implementação.
 15. M8: migration `003_cart.sql` (loja padrão, `unit_price`, backfill e view), modelo do carrinho, repositórios com último preço e lote, service/rotas `/carrinho`, views compactas, CSS/JS de totais e histórico com unitário.
+16. M9: modelo de comparação, serviço, melhor preço por loja, rota/view `/comparar`, integração no carrinho e na página de preços, CSS/JS de linhas e testes.
 
 ## Validações do DOC-2 (2026-12-06)
 
@@ -284,15 +286,25 @@ M8 validado (2026-12-06):
 - sem JS, os POSTs funcionam (fluxo HTTP); com JS, o total da linha, o total previsto e o selo atualizam ao digitar;
 - limitação: sem navegador redimensionável no ambiente, a validação de 320 px/teclado foi estática (CSS, alvos de 44 px e `padding-bottom` do rodapé fixo).
 
+M9 validado (2026-12-06):
+
+- `npm test` **25/25** (modelos + integração), duas execuções limpas;
+- comparação por massa (`1 kg` R$ 10 vs `500 g` R$ 4 → melhor R$ 8,00/kg, +25%), volume e contagem;
+- rendimento: `500 ml` R$ 9,90 rendendo `5 L` → R$ 1,98/L de uso, com aviso de base mista;
+- menos de duas ofertas e mistura de massa/volume retornam 400 com valores preservados;
+- fluxo HTTP do comparador **20/20**: deslogado → login, formulário com 6 linhas (2 ocultas), resultado, erros, pré-preenchimento por item, melhor loja, links no carrinho e nos preços, item inválido 404 e CSRF 403;
+- melhores lojas do item vêm de preços pagos em compras finalizadas; a demo abriu `/comparar?item=...` já preenchido;
+- limitação: sem navegador redimensionável, 320 px/teclado foram validados por CSS/estrutura (tabela com overflow horizontal e linhas com alvos de 44 px).
+
 ## Pendências / dúvidas abertas
 
 - Nenhuma bloqueante.
 - M5 concluído; M6 concluído e publicado; M6-7 corrigiu o acesso por IP na LAN.
-- M8 concluído e commitado localmente; M9 planejada.
+- M8 e M9 concluídos e commitados localmente; a fila planejada está vazia.
 
 ## Próximo passo
 
-**M9 — Comparação de produtos.** Começar por M9-1 (modelo de comparação), seguindo `.devSpecs/tasks/M9-comparacao.md`. O progresso ao vivo fica em `.devSpecs/status.md`.
+Nenhuma tarefa em andamento. O próximo planejamento deve virar um arquivo em `.devSpecs/tasks/` antes de codar (regra 10 do `AGENTS.md`).
 
 - Para evoluir: atualizar a tarefa em `.devSpecs/tasks/`, o `status.md` e o `history.md` a cada entrega.
 - A documentação viva (`CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`, `.devSpecs/`) deve ser atualizada a cada entrega.
@@ -308,6 +320,7 @@ M8 validado (2026-12-06):
 6. ~~DOC-2 — `.devSpecs/` com status, histórico e tarefas; governança atualizada.~~ ✅
 7. ~~DOC-3 — estratégia de arquivos formalizada no `AGENTS.md`.~~ ✅
 8. ~~M8 — carrinho em lote, preço unitário, total previsto, filtros e rodapé fixo.~~ ✅
+9. ~~M9 — comparador de embalagens, rendimento, melhor loja e integração no carrinho.~~ ✅
 
 ## Como rodar
 
@@ -340,7 +353,9 @@ curl http://localhost:3001/health
 - `src/app.js` — ordem dos middlewares e rotas.
 - `src/services/auth.service.js` e `src/services/family.service.js` — regras de conta/família.
 - `src/services/item.service.js` e `src/services/category.service.js` — regras da lista.
-- `src/services/purchase.service.js` — regras da compra.
+- `src/services/purchase.service.js` — regras da compra/carrinho.
+- `src/services/comparison.service.js` e `src/models/comparison.model.js` — comparador de ofertas e custo de uso.
+- `src/routes/comparison.routes.js` e `src/views/comparison/index.ejs` — rota e tela `/comparar`.
 - `src/views/items/index.ejs` — lista, formulário inline e filtros.
 - `src/views/purchases/cart.ejs` e `src/views/partials/cart-item.ejs` — carrinho compacto, filtros e total previsto.
 - `src/views/purchases/show.ejs` — checklist antigo (M3), mantido como referência.

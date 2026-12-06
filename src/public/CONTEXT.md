@@ -8,8 +8,8 @@ Arquivos estáticos servidos pelo Express em `/`: CSS, JavaScript de interface e
 
 | Caminho | Papel |
 | --- | --- |
-| `css/app.css` | Design system mobile-first: paleta base + tokens semânticos, temas claro/escuro, topbar com menu hambúrguer, cards, botões, formulários, tile de adicionar item, filtros com selects próprios, listas, carrinho compacto com rodapé fixo, compra, histórico, preços, acessibilidade e responsivo (320–1280) |
-| `js/app.js` | Confirmação de ações destrutivas, fechamento do menu mobile (fora/Esc), totais ao vivo do carrinho (linha, total previsto e selo de situação) e registro do service worker (funciona sem JS) |
+| `css/app.css` | Design system mobile-first: paleta base + tokens semânticos, temas claro/escuro, topbar com menu hambúrguer, cards, botões, formulários, tile de adicionar item, filtros com selects próprios, listas, carrinho compacto com rodapé fixo, comparador (formulário, tabela e melhor loja), compra, histórico, preços, acessibilidade e responsivo (320–1280) |
+| `js/app.js` | Confirmação de ações destrutivas, fechamento do menu mobile (fora/Esc), totais ao vivo do carrinho (linha, total previsto e selo de situação), adicionar/remover ofertas do comparador e registro do service worker (funciona sem JS) |
 | `manifest.webmanifest` | Nome, idioma, tema `#1f6b4a`, fundo `#fbf8f1`, `display: standalone` e ícones 192/512 (qualquer e maskable) |
 | `img/icon.svg` | Fonte vetorial do ícone (sacola de compras) na cor da marca |
 | `img/icon-192.png` | Ícone 192×192 para o manifest e apple-touch-icon |
@@ -27,6 +27,7 @@ Arquivos estáticos servidos pelo Express em `/`: CSS, JavaScript de interface e
 - CSS com variáveis em `:root`; classes em `kebab-case`; breakpoints 480/640/900/1024.
 - JS progressivo: os formulários, o seletor de tema e o carrinho funcionam sem JavaScript; com JS, o carrinho atualiza total da linha, total previsto e selo de situação ao digitar.
 - No carrinho, os totais são calculados em centavos inteiros no JS (sem float) e formatados com `Intl.NumberFormat('pt-BR')`.
+- No comparador, o JS só revela/esconde linhas (até seis) e limpa os campos da linha removida; o cálculo e o resultado são sempre do servidor.
 - Cache: em desenvolvimento `express.static` responde com `maxAge: 0`; em produção, 1h. O CSS/JS usam `?v=` na URL para invalidar cache após mudanças.
 
 ## Responsabilidades

@@ -91,6 +91,7 @@ route (HTTP) → service (regra) → model (entidade + validação) → reposito
 - Lista principal em `/`, agrupada por categoria e prioridade; categorias em `/categorias`.
 - Carrinho em `/carrinho` (uma compra aberta por família); `/compras/nova` e `/compras/:id` redirecionam para ele.
 - No carrinho o preço é unitário e o total da linha é calculado; finalizar dá baixa só nos itens “No carrinho”.
+- Comparador em `/comparar` (e pré-preenchido por item/carrinho): temporário, sem persistência, com base massa/volume/contagem e custo de uso.
 - Skills de apoio ficam em `skills/` (locais do projeto), nunca em configuração global.
 - Todo planejamento aprovado vira um arquivo em `.devSpecs/tasks/` antes da implementação; `TAREFAS.md` apenas indexa.
 - A tarefa em andamento e o progresso ficam em `.devSpecs/status.md`; o detalhe, em `.devSpecs/tasks/`.

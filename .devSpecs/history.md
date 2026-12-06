@@ -21,6 +21,24 @@
 
 ---
 
+## 2026-12-06 — M9 — Comparação de embalagens e mercados
+
+- **Tipo:** feat
+- **O que mudou:**
+  - `comparison.model.js` com grupos massa/volume/contagem, normalização para R$/kg, R$/L e R$/un, rendimento/custo de uso, melhor oferta, posição e diferença percentual;
+  - `comparison.service.js` para montar ofertas e pré-preencher por item/histórico ou pelos parâmetros do carrinho;
+  - `reports.repo.listBestPricesByStore` e extensão do `price.service` com melhor loja e lista de mercados;
+  - rotas `GET/POST /comparar` e `views/comparison/index.ejs` com até seis linhas, resultado em tabela acessível e erros preservando valores;
+  - integração no carrinho (link “Comparar” com nome/quantidade/preço atual e sugestão de último/menor pago) e na página de preços (“Comparar mercados” e “Comparar embalagens”);
+  - CSS do comparador e JS progressivo para revelar/remover linhas.
+- **Por quê:** ajudar a família a escolher entre embalagens, marcas e mercados pelo custo normalizado e pelo rendimento, sem persistir ofertas.
+- **Arquivos principais:** `src/models/comparison.model.js`, `src/services/comparison.service.js`, `src/services/price.service.js`, `src/repositories/reports.repo.js`, `src/routes/comparison.routes.js`, `src/views/comparison/index.ejs`, `src/views/items/prices.ejs`, `src/views/partials/cart-item.ejs`, `src/public/css/app.css`, `src/public/js/app.js`, `tests/`.
+- **Validação:** `npm test` **25/25**; fluxo HTTP do comparador **20/20**; comparação kg/g, L/ml e un; rendimento 500 ml → 5 L = R$ 1,98/L; erros de base/mínimo; melhor loja na demo; CSRF 403 e item inválido 404; contadores e `@teste.local` limpos.
+- **Problemas e solução:** o formulário precisava das seis linhas no DOM para o JS revelar as extras; o contexto passou a renderizar seis linhas e o JS só alterna `hidden`. O histórico do item já tinha os dados necessários, então a melhor loja foi calculada no SQL com `DISTINCT ON`.
+- **Commit:** `feat: comparação de embalagens e mercados (M9)`
+
+---
+
 ## 2026-12-06 — M8 — Meu carrinho com preço unitário
 
 - **Tipo:** feat

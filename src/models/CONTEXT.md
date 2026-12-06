@@ -16,7 +16,8 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 | `item.model.js` | `normalizeName`, `normalizeNotes`, `parseQuantity`, `parsePriority`, `canonicalQuantity`, `formatQuantity`, `validateItem`, `fromRow` |
 | `purchase.model.js` | `validateStart` (loja opcional com padrão “Mercado” + observação), `validateChecklistItem` (checklist antiga), `validateCartEntry` (situação, quantidade, preço unitário e observação), `parsePrice`/`formatPrice`, `moneyToCents`, `centsToDecimal`, `quantityToMilli`, `lineTotalCents`, `parseBought`, leitura de lote (`entriesFromCartBody`, `cartValuesFromBody`), conversores de compra, item (inclui último preço) e resumo (total previsto), formatadores de data e helpers de formulário |
 | `report.model.js` | `fromHistoryRow` (nº de itens, contagens por situação e total gasto para a lista do histórico) |
-| `price.model.js` | `toCents` (dinheiro em string → centavos inteiros só para cálculo) e `fromPriceRow` (linha da view `item_prices`: pago/visto, total, quantidade e unitário em texto) |
+| `price.model.js` | `toCents` (dinheiro em string → centavos inteiros só para cálculo), `fromPriceRow` (linha da view `item_prices`: pago/visto, total, quantidade e unitário em texto) e `fromStorePriceRow` (melhor unitário por loja) |
+| `comparison.model.js` | Comparador temporário: grupos massa/volume/contagem, normalização para R$/kg, R$/L e R$/un, rendimento/custo de uso, melhor oferta, classificação e diferença percentual; leitura das até seis linhas do formulário |
 
 ## Contrato
 
@@ -40,6 +41,9 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 - No checklist antigo (M3), o formulário ainda envia o **total da linha**; o repositório deriva o unitário para manter a compatibilidade.
 - Situação no carrinho: `true` = “No carrinho”, `false` = “Não peguei”, vazio = “A decidir”; valor desconhecido é erro.
 - O lote do carrinho é todo-ou-nada: se qualquer item falhar, o service devolve erros por `itemId` e nada é gravado.
+- **Comparação**: as ofertas precisam usar a mesma base (massa kg/g, volume L/ml ou contagem un/pct); misturar bases é erro claro.
+- Preço normalizado e custo de uso são calculados em centavos inteiros por kg, L ou un. Com rendimento, o custo de uso usa a quantidade de uso; sem rendimento, usa a própria embalagem.
+- O comparador não persiste nada e exige pelo menos duas ofertas preenchidas; até seis linhas são aceitas.
 
 ## Depende de / é usado por
 

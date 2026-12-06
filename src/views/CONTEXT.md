@@ -38,7 +38,8 @@ Não há biblioteca de layout. Cada página segue:
 | `family/entrar.ejs` | Entrar em outra família por código, com aviso e confirmação de descarte |
 | `items/index.ejs` | Lista pendente agrupada por categoria, bloco “Adicionar item” em tile, filtros estilizados e estado vazio |
 | `items/form.ejs` | Edição de item |
-| `items/prices.ejs` | Histórico de preço do item: resumo pago/visto, sparkline, registros e uma ação primária (reativar) + link de volta |
+| `items/prices.ejs` | Histórico de preço do item: resumo pago/visto, melhor loja, “Comparar mercados”, sparkline, registros e ações (reativar/comparar) |
+| `comparison/index.ejs` | Comparador de 2 a 6 ofertas com descrição, quantidade/unidade, preço, rendimento e resultado em tabela acessível; contexto do item e melhor loja opcionais |
 | `categories/index.ejs` | Categorias com criação inline (aberta quando não há categorias), renomear e remover |
 | `purchases/start.ejs` | Início do carrinho (“Meu carrinho”): loja opcional com padrão “Mercado”; sem itens pendentes mostra aviso e ação para adicionar |
 | `purchases/cart.ejs` | Modo mercado: loja editável, filtros (busca/categoria/prioridade/autor/situação), lista compacta, salvar/finalizar em lote, cancelar e rodapé fixo com total previsto |
@@ -70,6 +71,8 @@ Não há biblioteca de layout. Cada página segue:
 - `purchases/cart.ejs` recebe `groups`, `summary`, `filters`, `filterQuery`, `itemErrors`, `itemOverrides` e `storeErrors`; a view não agrupa nem calcula total.
 - `cart-item.ejs` usa nomes de campo com o `itemId` no final (`bought_<id>`, `quantity_<id>`, `unitPrice_<id>`, `note_<id>`), permitindo salvar o lote inteiro mesmo com `<details>` fechados.
 - O rodapé do carrinho é fixo no mobile (com `padding-bottom` no container) e estático no desktop.
+- `comparison/index.ejs` recebe `rows`, `offerErrors`, `formError`, `result`, `item`, `summary`, `storePrices` e `units`; as linhas 5 e 6 começam com `hidden` e o JS as revela.
+- O resultado da comparação é uma `<table>` com `<caption>` e `scope` de coluna/linha; a melhor oferta recebe `comparison-best` e o wrapper rola horizontalmente no mobile.
 
 ## Depende de / é usado por
 

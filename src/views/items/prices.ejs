@@ -29,6 +29,9 @@
         <button class="button" type="submit">Reativar na lista</button>
       </form>
       <% } %>
+      <a class="button button-secondary" href="/comparar?item=<%= item.id %>">
+        Comparar embalagens
+      </a>
       <a class="link-muted" href="/">Voltar para a lista</a>
     </div>
   </section>
@@ -62,6 +65,44 @@
       <% if (summary.lastSeenText) { %>
       Último visto: R$ <%= summary.lastSeenText %>.
       <% } %>
+      <% if (summary.bestStoreName) { %>
+      Melhor loja: <strong><%= summary.bestStoreName %></strong>
+      (R$ <%= summary.bestStoreUnitText %>/<%= item.unit %> em <%= summary.bestStoreAtText %>).
+      <% } %>
+    </p>
+  </section>
+
+  <section class="card comparison-stores" aria-label="Comparar mercados">
+    <div class="group-head">
+      <h2>Comparar mercados</h2>
+      <span class="count-badge"><%= summary.storeCount %></span>
+    </div>
+
+    <% if (storePrices.length === 0) { %>
+    <p class="muted small">
+      Ainda não há preços pagos em compras finalizadas. O comparador também aceita
+      ofertas digitadas manualmente.
+    </p>
+    <% } else { %>
+    <ul class="compare-store-list">
+      <% storePrices.forEach((store, index) => { %>
+      <li class="compare-store-row <%= index === 0 ? 'compare-store-best' : '' %>">
+        <span>
+          <% if (index === 0) { %><span class="best-badge">Melhor</span><% } %>
+          <%= store.storeName %>
+        </span>
+        <span class="muted small">
+          R$ <%= store.unitPriceText %>/<%= item.unit %> · <%= store.finishedAtText %>
+        </span>
+      </li>
+      <% }) %>
+    </ul>
+    <% } %>
+
+    <p>
+      <a class="button button-secondary" href="/comparar?item=<%= item.id %>">
+        Comparar embalagens
+      </a>
     </p>
   </section>
 

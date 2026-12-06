@@ -43,4 +43,20 @@ function fromPriceRow(row) {
   }
 }
 
-module.exports = { toCents, fromPriceRow }
+function fromStorePriceRow(row) {
+  if (!row) return null
+
+  return {
+    storeName: row.store_name,
+    unitPrice:
+      row.unit_price === null || row.unit_price === undefined
+        ? null
+        : String(row.unit_price),
+    unitPriceText: purchaseModel.formatPrice(row.unit_price),
+    unitCents: toCents(row.unit_price),
+    finishedAt: row.finished_at,
+    finishedAtText: purchaseModel.formatDateTime(row.finished_at)
+  }
+}
+
+module.exports = { toCents, fromPriceRow, fromStorePriceRow }

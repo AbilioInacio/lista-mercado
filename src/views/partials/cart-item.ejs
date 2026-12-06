@@ -160,6 +160,13 @@
         >
           Ver preços
         </a>
+        <a
+          class="link-muted"
+          href="/comparar?item=<%= item.itemId %>&name=<%= encodeURIComponent(item.name) %>&quantity=<%= encodeURIComponent(quantityValue) %>&unit=<%= encodeURIComponent(item.unit) %>&price=<%= encodeURIComponent(item.priceText || '') %>"
+          aria-label="Comparar ofertas de <%= item.name %>"
+        >
+          Comparar
+        </a>
       </div>
     </div>
   </details>

@@ -29,7 +29,7 @@
 | M6   | Redesign mobile-first (skill local)          | ✅     |
 | M7   | Ajustes de navegação e lista                 | ✅     |
 | M8   | Meu carrinho (modo mercado)                  | ✅     |
-| M9   | Comparação de produtos                       | ⬜     |
+| M9   | Comparação de produtos                       | ✅     |
 
 ## Tarefas detalhadas (M8+)
 
@@ -40,7 +40,7 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | ID | Arquivo | Status |
 | -- | ------- | ------ |
 | M8 | [Meu carrinho](.devSpecs/tasks/M8-meu-carrinho.md) | ✅ Concluído |
-| M9 | [Comparação de produtos](.devSpecs/tasks/M9-comparacao.md) | ⬜ Pendente |
+| M9 | [Comparação de produtos](.devSpecs/tasks/M9-comparacao.md) | ✅ Concluído |
 
 ## Detalhamento
 
@@ -96,6 +96,11 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M8-4  | M8    | Service e rotas `/carrinho` (loja, salvar, finalizar, cancelar)          | Agente      | ✅     | 2026-12-06    |
 | M8-5  | M8    | Views compactas, início, navegação e CSS do carrinho                     | Agente      | ✅     | 2026-12-06    |
 | M8-6  | M8    | JS de totais ao vivo, testes, validação, docs e commit                   | Agente      | ✅     | 2026-12-06    |
+| M9-1  | M9    | Modelo de comparação: unidades, rendimento, melhor oferta e diferença    | Agente      | ✅     | 2026-12-06    |
+| M9-2  | M9    | Serviço de comparação, melhor preço por loja e extensão de preços        | Agente      | ✅     | 2026-12-06    |
+| M9-3  | M9    | Rota e view `/comparar` com validação e resultado em tabela              | Agente      | ✅     | 2026-12-06    |
+| M9-4  | M9    | Integração no carrinho e na página de preços, CSS e JS                   | Agente      | ✅     | 2026-12-06    |
+| M9-5  | M9    | Testes, validação, documentação e commit                                 | Agente      | ✅     | 2026-12-06    |
 | GIT-1 | GIT   | `git init`, `.gitattributes`, identidade local e commits iniciais         | Agente      | ✅     | 2026-12-06    |
 | GIT-2 | GIT   | Conectar remote do GitHub e `push -u origin main`                         | Agente      | ✅     | 2026-12-06    |
 
@@ -142,3 +147,4 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | 2026-12-06 | DOC-2: `.devSpecs/` criado com status, histórico e tarefas; TAREFAS vira índice das novas fases |
 | 2026-12-06 | DOC-3: estratégia de arquivos formalizada no `AGENTS.md` (seção 10) |
 | 2026-12-06 | M8 concluído (carrinho em lote, preço unitário, total previsto, filtros e rodapé fixo) |
+| 2026-12-06 | M9 concluído (comparador de embalagens, rendimento, melhor loja e integração no carrinho) |

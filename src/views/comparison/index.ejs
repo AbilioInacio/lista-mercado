@@ -1,0 +1,253 @@
+<%- include('../partials/head', { title: 'Comparar ofertas' }) %>
+<%- include('../partials/nav') %>
+
+<%
+  const rowIsEmpty = (row) =>
+    !String(row.name || '').trim() &&
+    !String(row.quantity || '').trim() &&
+    !String(row.price || '').trim() &&
+    !String(row.yieldQuantity || '').trim()
+  const formAction = item ? `/comparar?item=${item.id}` : '/comparar'
+%>
+
+<main class="container" id="conteudo">
+  <%- include('../partials/flash') %>
+
+  <section class="list-head">
+    <div>
+      <p class="eyebrow">Comparador</p>
+      <h1>Comparar ofertas</h1>
+      <p class="muted small">
+        Compare embalagens, rendimento e custo de uso. As ofertas são temporárias:
+        nada é salvo.
+      </p>
+    </div>
+    <div class="list-head-actions">
+      <% if (item) { %>
+      <a class="button button-secondary" href="/itens/<%= item.id %>/precos">
+        Ver preços de <%= item.name %>
+      </a>
+      <% } else { %>
+      <a class="button button-secondary" href="/">Voltar para a lista</a>
+      <% } %>
+    </div>
+  </section>
+
+  <% if (item && summary) { %>
+  <section class="card comparison-history" aria-label="Histórico do item">
+    <div class="group-head">
+      <h2>Histórico de <%= item.name %></h2>
+      <span class="count-badge"><%= summary.storeCount %> loja(s)</span>
+    </div>
+
+    <dl class="summary-grid">
+      <div class="summary-stat">
+        <dt>Último pago</dt>
+        <dd><%= summary.lastPaidText ? 'R$ ' + summary.lastPaidText : '—' %></dd>
+      </div>
+      <div class="summary-stat">
+        <dt>Menor pago</dt>
+        <dd><%= summary.lowestPaidText ? 'R$ ' + summary.lowestPaidText : '—' %></dd>
+      </div>
+      <div class="summary-stat summary-total">
+        <dt>Melhor loja</dt>
+        <dd><%= summary.bestStoreName || '—' %></dd>
+      </div>
+    </dl>
+
+    <% if (storePrices.length > 0) { %>
+    <ul class="compare-store-list">
+      <% storePrices.forEach((store) => { %>
+      <li class="compare-store-row">
+        <span><%= store.storeName %></span>
+        <span class="muted small">
+          R$ <%= store.unitPriceText %>/<%= item.unit %> · <%= store.finishedAtText %>
+        </span>
+      </li>
+      <% }) %>
+    </ul>
+    <% } else { %>
+    <p class="muted small">Ainda não há preços pagos em compras finalizadas para este item.</p>
+    <% } %>
+  </section>
+  <% } %>
+
+  <% if (formError) { %>
+  <p class="alert alert-error"><%= formError %></p>
+  <% } %>
+
+  <form method="post" action="<%= formAction %>" class="form comparison-form" data-comparison-form>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+    <% rows.forEach((row, index) => { const rowErrors = (offerErrors && offerErrors[index]) || {}; const extra = index >= 4; const hidden = extra && rowIsEmpty(row); %>
+    <fieldset class="comparison-row" data-comparison-row <%= hidden ? 'hidden' : '' %>>
+      <legend>
+        Oferta <%= index + 1 %>
+        <% if (extra) { %>
+        <button type="button" class="link-button link-danger comparison-remove" data-remove-offer>
+          Remover
+        </button>
+        <% } %>
+      </legend>
+
+      <div class="comparison-grid">
+        <div class="field comparison-name">
+          <label for="compare-name-<%= index %>">Descrição ou marca</label>
+          <input
+            id="compare-name-<%= index %>"
+            name="name"
+            type="text"
+            maxlength="80"
+            placeholder="Ex.: Arroz tipo 1"
+            value="<%= row.name %>"
+          />
+          <% if (rowErrors.name) { %><p class="field-error"><%= rowErrors.name %></p><% } %>
+        </div>
+
+        <div class="field">
+          <label for="compare-quantity-<%= index %>">Quantidade da embalagem</label>
+          <input
+            id="compare-quantity-<%= index %>"
+            name="quantity"
+            type="text"
+            inputmode="decimal"
+            maxlength="9"
+            placeholder="Ex.: 1"
+            value="<%= row.quantity %>"
+          />
+          <% if (rowErrors.quantity) { %><p class="field-error"><%= rowErrors.quantity %></p><% } %>
+        </div>
+
+        <div class="field">
+          <label for="compare-unit-<%= index %>">Unidade</label>
+          <div class="select-wrap">
+            <select id="compare-unit-<%= index %>" name="unit">
+              <% units.forEach((unit) => { %>
+              <option value="<%= unit.value %>" <%= row.unit === unit.value ? 'selected' : '' %>>
+                <%= unit.label %>
+              </option>
+              <% }) %>
+            </select>
+          </div>
+          <% if (rowErrors.unit) { %><p class="field-error"><%= rowErrors.unit %></p><% } %>
+        </div>
+
+        <div class="field">
+          <label for="compare-price-<%= index %>">Preço da embalagem (R$)</label>
+          <input
+            id="compare-price-<%= index %>"
+            name="price"
+            type="text"
+            inputmode="decimal"
+            maxlength="9"
+            placeholder="0,00"
+            value="<%= row.price %>"
+          />
+          <% if (rowErrors.price) { %><p class="field-error"><%= rowErrors.price %></p><% } %>
+        </div>
+
+        <div class="field">
+          <label for="compare-yield-quantity-<%= index %>">Rendimento (opcional)</label>
+          <input
+            id="compare-yield-quantity-<%= index %>"
+            name="yieldQuantity"
+            type="text"
+            inputmode="decimal"
+            maxlength="9"
+            placeholder="Ex.: 5"
+            value="<%= row.yieldQuantity %>"
+          />
+        </div>
+
+        <div class="field">
+          <label for="compare-yield-unit-<%= index %>">Unidade do rendimento</label>
+          <div class="select-wrap">
+            <select id="compare-yield-unit-<%= index %>" name="yieldUnit">
+              <option value="">Sem rendimento</option>
+              <% units.forEach((unit) => { %>
+              <option value="<%= unit.value %>" <%= row.yieldUnit === unit.value ? 'selected' : '' %>>
+                <%= unit.label %>
+              </option>
+              <% }) %>
+            </select>
+          </div>
+          <% if (rowErrors.yield) { %><p class="field-error"><%= rowErrors.yield %></p><% } %>
+        </div>
+      </div>
+    </fieldset>
+    <% }) %>
+
+    <div class="comparison-actions">
+      <button class="button" type="submit">Comparar ofertas</button>
+      <button class="button button-secondary" type="button" data-add-offer hidden>
+        Adicionar oferta
+      </button>
+      <a class="link-muted" href="/comparar">Limpar</a>
+    </div>
+
+    <p class="muted small">
+      Use a mesma base nas ofertas: massa (kg/g), volume (L/ml) ou contagem (un/pct).
+      O rendimento é opcional e representa quanto a embalagem rende no uso.
+    </p>
+  </form>
+
+  <% if (result) { %>
+  <section class="card comparison-result" aria-label="Resultado da comparação">
+    <div class="group-head">
+      <h2>Resultado</h2>
+      <span class="count-badge"><%= result.offerCount %> oferta(s)</span>
+    </div>
+
+    <% if (result.mixedYield) { %>
+    <p class="alert alert-warning">
+      Algumas ofertas usam rendimento e outras a própria embalagem. A comparação é
+      pelo custo por <%= result.baseLabel %> de uso.
+    </p>
+    <% } %>
+
+    <p class="comparison-best-line">
+      <span class="best-badge">Melhor</span>
+      <strong><%= result.best.name %></strong> — <%= result.best.useCostText %>
+    </p>
+
+    <div class="comparison-table-wrap">
+      <table class="comparison-table">
+        <caption>
+          Comparação por <%= result.baseLabel %>. A melhor oferta é a de menor custo de uso.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Oferta</th>
+            <th scope="col">Embalagem</th>
+            <th scope="col">Preço</th>
+            <th scope="col">Normalizado</th>
+            <th scope="col">Custo de uso</th>
+            <th scope="col">Posição</th>
+            <th scope="col">Diferença</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% result.offers.forEach((offer) => { %>
+          <tr class="<%= offer.isBest ? 'comparison-best' : '' %>">
+            <th scope="row"><%= offer.name %></th>
+            <td>
+              <%= offer.quantityText %>
+              <% if (offer.yieldText) { %>
+              <span class="comparison-yield">Rende <%= offer.yieldText %></span>
+              <% } %>
+            </td>
+            <td>R$ <%= offer.priceText %></td>
+            <td><%= offer.normalizedText %></td>
+            <td><strong><%= offer.useCostText %></strong></td>
+            <td><%= offer.rank %>º</td>
+            <td><%= offer.differenceText %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>

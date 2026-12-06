@@ -70,4 +70,31 @@ async function listPricesByItem(itemId, familyId, client = db) {
   return rows.map((row) => priceModel.fromPriceRow(row))
 }
 
-module.exports = { listFinished, findFinishedById, listPricesByItem }
+/**
+ * Melhor preço unitário por loja para um item, considerando só preços pagos
+ * em compras finalizadas. O resultado vem do menor para o maior.
+ */
+async function listBestPricesByStore(itemId, familyId, client = db) {
+  const { rows } = await client.query(
+    `SELECT best.store_name, best.unit_price::text AS unit_price, best.finished_at
+     FROM (
+       SELECT DISTINCT ON (ip.store_name)
+              ip.store_name, ip.unit_price, ip.finished_at
+       FROM item_prices ip
+       WHERE ip.item_id = $1
+         AND ip.family_id = $2
+         AND ip.bought IS TRUE
+       ORDER BY ip.store_name, ip.unit_price ASC, ip.finished_at DESC
+     ) best
+     ORDER BY best.unit_price ASC, lower(best.store_name)`,
+    [itemId, familyId]
+  )
+  return rows.map((row) => priceModel.fromStorePriceRow(row))
+}
+
+module.exports = {
+  listFinished,
+  findFinishedById,
+  listPricesByItem,
+  listBestPricesByStore
+}

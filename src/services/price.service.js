@@ -79,7 +79,7 @@ function buildSparkline(prices) {
   }
 }
 
-function buildSummary(paidPrices, seenPrices) {
+function buildSummary(paidPrices, seenPrices, storePrices = []) {
   const paidWithUnit = paidPrices.filter((price) => price.unitCents !== null)
   const lastPaid = paidWithUnit[0] || null
   const lastSeen = seenPrices.find((price) => price.unitCents !== null) || null
@@ -87,13 +87,18 @@ function buildSummary(paidPrices, seenPrices) {
     (acc, price) => (price.unitCents < acc.unitCents ? price : acc),
     paidWithUnit[0] || null
   )
+  const bestStore = storePrices[0] || null
 
   return {
     paidCount: paidPrices.length,
     seenCount: seenPrices.length,
     lastPaidText: lastPaid ? lastPaid.unitPriceText : null,
     lastSeenText: lastSeen ? lastSeen.unitPriceText : null,
-    lowestPaidText: lowestPaid ? lowestPaid.unitPriceText : null
+    lowestPaidText: lowestPaid ? lowestPaid.unitPriceText : null,
+    bestStoreName: bestStore ? bestStore.storeName : null,
+    bestStoreUnitText: bestStore ? bestStore.unitPriceText : null,
+    bestStoreAtText: bestStore ? bestStore.finishedAtText : null,
+    storeCount: storePrices.length
   }
 }
 
@@ -110,7 +115,10 @@ async function getItemPrices(user, id) {
   const item = await itemsRepo.findById(id, familyId)
   if (!item) throw new NotFoundError('Item não encontrado.')
 
-  const prices = await reportsRepo.listPricesByItem(id, familyId)
+  const [prices, storePrices] = await Promise.all([
+    reportsRepo.listPricesByItem(id, familyId),
+    reportsRepo.listBestPricesByStore(id, familyId)
+  ])
   const paidPrices = prices.filter((price) => price.bought)
   const seenPrices = prices.filter((price) => !price.bought)
 
@@ -119,7 +127,8 @@ async function getItemPrices(user, id) {
     prices,
     paidPrices,
     seenPrices,
-    summary: buildSummary(paidPrices, seenPrices),
+    storePrices,
+    summary: buildSummary(paidPrices, seenPrices, storePrices),
     sparkline: buildSparkline(prices)
   }
 }

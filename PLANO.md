@@ -95,7 +95,7 @@ CREATE INDEX items_family_status ON items (family_id, status);
 CREATE TABLE purchases (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   family_id   uuid NOT NULL REFERENCES families(id) ON DELETE CASCADE,
-  store_name  text NOT NULL,
+  store_name  text NOT NULL DEFAULT 'Mercado',
   status      text NOT NULL DEFAULT 'open' CHECK (status IN ('open','finished')),
   started_by  uuid REFERENCES users(id) ON DELETE SET NULL,
   started_at  timestamptz NOT NULL DEFAULT now(),
@@ -111,6 +111,7 @@ CREATE TABLE purchase_items (
   bought      boolean,
   quantity    numeric(10,3) NOT NULL,
   price       numeric(10,2),
+  unit_price  numeric(10,2),
   note        text,
   updated_by  uuid REFERENCES users(id) ON DELETE SET NULL,
   updated_at  timestamptz NOT NULL DEFAULT now(),
@@ -118,9 +119,9 @@ CREATE TABLE purchase_items (
 );
 
 CREATE VIEW item_prices AS
-SELECT pi.item_id, p.id AS purchase_id, p.store_name, p.finished_at,
+SELECT pi.item_id, p.id AS purchase_id, p.family_id, p.store_name, p.finished_at,
        pi.price, pi.bought, pi.quantity,
-       round(pi.price / NULLIF(pi.quantity, 0), 2) AS unit_price
+       coalesce(pi.unit_price, round(pi.price / NULLIF(pi.quantity, 0), 2)) AS unit_price
 FROM purchase_items pi
 JOIN purchases p ON p.id = pi.purchase_id
 WHERE pi.price IS NOT NULL AND p.status = 'finished';
@@ -137,10 +138,11 @@ WHERE pi.price IS NOT NULL AND p.status = 'finished';
 | `GET/POST /familia`, `GET/POST /familia/entrar`                              | criar família, membros e código de convite        |
 | `GET /`                                                                      | lista ativa agrupada por categoria e prioridade   |
 | `GET /itens/:id/editar`, `POST /itens`, `POST /itens/:id/editar`, `POST /itens/:id/remover`, `POST /itens/:id/reativar` | CRUD de item |
-| `GET /compras/nova` → `POST /compras`                                        | iniciar ida ao mercado                            |
-| `GET /compras/:id`, `POST /compras/:id/itens/:itemId`, `POST /compras/:id/finalizar`, `POST /compras/:id/cancelar` | checklist da compra |
+| `GET/POST /carrinho`, `POST /carrinho/:id/loja`, `POST /carrinho/:id/salvar`, `POST /carrinho/:id/finalizar`, `POST /carrinho/:id/cancelar` | carrinho/modo mercado |
+| `GET /compras/nova`, `GET /compras/:id`                                      | redirecionam para `/carrinho`                     |
 | `GET /historico`, `GET /historico/:id`                                       | compras finalizadas + total                       |
 | `GET /itens/:id/precos`                                                      | histórico de preço (tabela + sparkline em SVG)    |
+| `GET/POST /comparar`                                                         | comparador de embalagens, rendimento e mercados   |
 | `GET /categorias`, `POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` | categorias |
 
 Mobile-first: cards, botões grandes, prioridade por cor, feedback via flash.

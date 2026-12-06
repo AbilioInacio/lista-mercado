@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Fase | M9 |
-| Status | 🔄 Em andamento |
+| Status | ✅ Concluído |
 | Responsável | Agente |
 | Atualizado em | 2026-12-06 |
 | Painel | [status.md](../status.md) |
@@ -27,6 +27,11 @@ Ajudar a família a escolher entre embalagens, marcas e mercados, comparando o c
 - A comparação por **concentração** usa rendimento/diluição: ex.: 500 ml a R$ 9,90 rendendo 5 L → R$ 1,98/L de uso.
 - O histórico lê a view `item_prices` (somente compras finalizadas com preço).
 - Sem novas tabelas e sem dependências novas.
+- No formulário, o **preço** informado é o da embalagem; o preço normalizado e o custo de uso são calculados pelo servidor.
+- O resultado é ordenado pelo custo de uso; a melhor oferta é a primeira e a diferença é calculada contra ela.
+- A página renderiza seis linhas no DOM; sem JS ficam quatro visíveis e as duas extras ocultas. O JS revela/remove até seis.
+- O link “Comparar” do carrinho passa o nome, a quantidade, a unidade e o total atual da linha para pré-preencher a primeira oferta; com preço atual, também sugere o último pago e o menor pago como ofertas.
+- A melhor loja considera apenas preços pagos (`bought = true`) de compras finalizadas.
 
 ## Cálculos
 
@@ -84,32 +89,32 @@ Para cada oferta:
 
 ## Subtarefas
 
-- [ ] **M9-1 — Modelo de comparação**
+- [x] **M9-1 — Modelo de comparação**
   - normalização de massa, volume e contagem;
   - cálculo do preço normalizado e do custo de uso;
   - validação de rendimento e de grupos incompatíveis;
   - melhor oferta, classificação e diferença percentual;
   - testes unitários.
 
-- [ ] **M9-2 — Serviço e consultas de histórico**
+- [x] **M9-2 — Serviço e consultas de histórico**
   - `comparison.service.js` para montar ofertas e resultado;
   - consulta de melhor preço por loja em `reports.repo.js`;
   - extensão de `price.service.js` com último pago, menor pago e melhor loja;
   - escopo por família e tratamento de item inexistente.
 
-- [ ] **M9-3 — Rota e view `/comparar`**
+- [x] **M9-3 — Rota e view `/comparar`**
   - `comparison.routes.js` e registro em `src/app.js`;
   - `views/comparison/index.ejs` com quatro linhas e resultado;
   - validação e re-renderização preservando os valores;
   - acessibilidade e estados vazios.
 
-- [ ] **M9-4 — Integração no carrinho e na página de preços**
+- [x] **M9-4 — Integração no carrinho e na página de preços**
   - link “Comparar” no item do carrinho com nome e preço atual;
   - seção “Comparar mercados” em `items/prices.ejs`;
   - botão “Comparar embalagens” pré-preenchido;
   - CSS e JS progressivo.
 
-- [ ] **M9-5 — Testes, validação, documentação e commit**
+- [x] **M9-5 — Testes, validação, documentação e commit**
   - testes unitários e de integração;
   - validação manual em 320 px, teclado, contraste, sem JS e com JS;
   - atualizar `CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`, `status.md` e `history.md`;
@@ -133,16 +138,16 @@ Para cada oferta:
 
 ## Critérios de aceite
 
-- [ ] Comparar embalagens diferentes do mesmo produto por preço normalizado.
-- [ ] Comparar por rendimento/diluição quando informado.
-- [ ] Destacar a melhor oferta e mostrar a diferença percentual.
-- [ ] Mostrar quantidade por embalagem de cada oferta.
-- [ ] Mostrar último pago, menor pago e melhor loja no histórico do item.
-- [ ] Comparar o preço atual do carrinho com o histórico.
-- [ ] Erro compreensível ao misturar unidades incompatíveis.
-- [ ] Funcionar sem JS e com JS.
-- [ ] Não persistir ofertas e não criar tabelas.
-- [ ] Escopo por família e item inexistente com 404.
+- [x] Comparar embalagens diferentes do mesmo produto por preço normalizado.
+- [x] Comparar por rendimento/diluição quando informado.
+- [x] Destacar a melhor oferta e mostrar a diferença percentual.
+- [x] Mostrar quantidade por embalagem de cada oferta.
+- [x] Mostrar último pago, menor pago e melhor loja no histórico do item.
+- [x] Comparar o preço atual do carrinho com o histórico.
+- [x] Erro compreensível ao misturar unidades incompatíveis.
+- [x] Funcionar sem JS e com JS.
+- [x] Não persistir ofertas e não criar tabelas.
+- [x] Escopo por família e item inexistente com 404.
 
 ## Testes
 
@@ -184,7 +189,11 @@ Para cada oferta:
 | Data | Subtarefa | O que foi feito | Validação |
 | --- | --- | --- | --- |
 | 2026-12-06 | — | Especificação criada | — |
-| 2026-12-06 | M9-1 | Plano aprovado e início do modelo de comparação | — |
+| 2026-12-06 | M9-1 | Plano aprovado; modelo com grupos, normalização, rendimento, melhor oferta e linhas do formulário | Testes de modelo 16/16 |
+| 2026-12-06 | M9-2 | Serviço de comparação, melhor preço por loja no `reports.repo` e extensão do `price.service` | Integração 25/25 (`npm test`) |
+| 2026-12-06 | M9-3 | Rota e view `/comparar`, com seis linhas, resultado em tabela e validação preservando valores | Fluxo HTTP 20/20 |
+| 2026-12-06 | M9-4 | Integração no carrinho e na página de preços, CSS e JS de adicionar/remover ofertas | HTML validado na demo |
+| 2026-12-06 | M9-5 | Testes, validação, documentação e commit | `npm test` 25/25; contadores limpos |
 
 ## Commit previsto
 
