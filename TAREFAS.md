@@ -63,7 +63,7 @@
 | M5-3  | M5    | Acessibilidade: foco, contraste, navegação por teclado                    | Agente      | ⬜     | —             |
 | M5-4  | M5    | Seed de demonstração (família fake com itens e compras)                   | Agente      | ⬜     | —             |
 | M5-5  | M5    | Testes dos services e repositórios críticos                               | Agente      | ⬜     | —             |
-| M5-6  | M5    | Fechar o M5: atualizar docs e **commitar** (o push fica para o final)       | Agente      | ⬜     | —             |
+| M5-6  | M5    | Fechar o M5: atualizar docs, commitar e **fazer push** para o `origin`    | Agente      | ⬜     | —             |
 | M6-1  | M6    | Pesquisar skill de frontend/design mobile-first **e paleta de cores adequada ao contexto** (mercado/família), com fonte e licença | Agente | ⬜ | — |
 | M6-2  | M6    | Auditar telas, fluxos e checklist mobile-first/acessibilidade             | Agente      | ⬜     | —             |
 | M6-3  | M6    | Refatorar CSS puro e views EJS com design tokens; **paleta centralizada em variáveis `:root` de fácil troca** | Agente | ⬜ | — |
@@ -75,7 +75,7 @@
 
 > Ordem acordada: M4 → M5 → GIT-2 (push com tudo funcionando) → **M6** (redesign). O M6 será executado em **chat novo**, com contexto limpo, e usará apenas a skill local em `skills/` (sem skill global e sem dependência de runtime).
 >
-> Ao fechar o **M4** e o **M5**: atualizar docs e **commitar localmente**. O **push é único e final**, depois do **M6** e de qualquer tarefa extra que surgir no caminho.
+> Ao fechar o **M4**: docs + **commit local**. Ao fechar o **M5**: docs + commit + **push**. O **push final** acontece depois do **M6** e de qualquer tarefa extra que surgir no caminho.
 
 ## Histórico de atualizações
 
@@ -92,3 +92,4 @@
 | 2026-12-06 | M6 ajustado: paleta contextual e variáveis CSS de fácil troca |
 | 2026-12-06 | Fechamento do M4 e do M5 exige commit + push |
 | 2026-12-06 | Push final movido para depois do M6 (e de tarefas extras) |
+| 2026-12-06 | Push do M5 mantido; push final após o M6 |
