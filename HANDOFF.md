@@ -4,12 +4,12 @@
 
 ## Resumo
 
-App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens), M3 (ida ao mercado), M4 (histórico e preços) e **M5 (polimento e PWA)** estão prontos e validados; a próxima fase é o M6 (redesign mobile-first).
+App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens), M3 (ida ao mercado), M4 (histórico e preços), M5 (polimento e PWA) e **M6 (redesign mobile-first)** estão prontos, validados e publicados.
 
 ## Estado atual
 
-- **Fases concluídas:** DOC, M0, M1, M2, M3, M4 e M5.
-- **Fase atual:** M6 (redesign mobile-first) — M6-1 a M6-5 concluídas; falta só o **push final (M6-6)**.
+- **Fases concluídas:** DOC, M0, M1, M2, M3, M4, M5 e M6.
+- **Fase atual:** nenhuma. MVP concluído e publicado.
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001, banco em `localhost:5434`.
 - **Banco:** 2 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
@@ -28,8 +28,8 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Auditoria M6-2:** achados priorizados em `skills/frontend-mobile-first/references/audit.md`; principais: overflow em `/categorias`, topbar de 114 px, radios de 21 px e selects de 13 px.
 - **Redesign (M6-3):** tokens “Mercado da Família” em `:root`, tema claro/escuro/auto na sessão, nav inferior no mobile, checklist com segmented control, categorias sem overflow e PWA na cor `#1f6b4a`.
 - **Validação (M6-4):** alvos ≥44 px (marca, Sair, ações e “Ver preços”), teclado validado em details/radios/nav, 22 pares de contraste e Lighthouse 100 em acessibilidade.
-- **Fechamento (M6-5):** fluxo completo 29/29, screenshots em `docs/m6/` e commit local do redesign; falta o push final.
-- **Git:** `main` com remote `origin` no GitHub (`AbilioInacio/lista-mercado`); push do M5 feito. O **push final** acontece depois do M6 e de qualquer tarefa extra.
+- **Fechamento (M6-5):** fluxo completo 29/29, screenshots em `docs/m6/` e commit local do redesign.
+- **Git:** `main` sincronizada com `origin/main` no GitHub (`AbilioInacio/lista-mercado`); push final do M6 feito.
 
 ## O que foi feito
 
@@ -232,34 +232,33 @@ M6-5 validado e commitado:
 - `npm test` 16/16, contraste 22/22, tema 14/14; `/health`, manifest e service worker em 200;
 - screenshots de lista (claro/escuro), compra (escuro) e preços (claro) salvos em `docs/m6/`;
 - `docs/m6/README.md` registra paleta, tema, navegação, screenshots e limitações;
-- commit local `feat: redesign mobile-first (M6)`; push fica para a M6-6.
+- commit local `feat: redesign mobile-first (M6)`; push final feito na M6-6.
+
+M6-6 concluído:
+
+- última rodada: `npm test` 16/16; `/health`, manifest e `/sw.js` em 200; `git diff --check` limpo;
+- docs de fechamento commitadas (`docs: conclui o redesign (M6)`) e `git push` para `origin/main`;
+- `main` sincronizada com o remoto (sem ahead); MVP encerrado.
 
 ## Pendências / dúvidas abertas
 
 - Nenhuma bloqueante.
-- M5 concluído; M6 é a próxima fase (chat novo).
+- M5 concluído; M6 concluído e publicado.
 
 ## Próximo passo
 
-Continuar o **M6**:
+**MVP concluído e publicado.** Não há fase pendente.
 
-1. ~~M6-1: skill local + paleta contextual~~ ✅
-2. ~~M6-2: auditoria mobile-first + plano do redesign~~ ✅
-3. ~~M6-3: tokens, paleta e tema claro/escuro~~ ✅
-4. ~~M6-4: responsividade final, teclado, contraste AA e alvos de toque~~ ✅
-5. ~~M6-5: validar fluxos, screenshots, documentar e commitar~~ ✅
-6. **M6-6:** **push final** para o `origin`.
+- Para evoluir: abrir uma nova fase em `TAREFAS.md`, apresentar o plano e aguardar aprovação.
+- A documentação viva (`CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`) deve ser atualizada a cada entrega.
+- A skill de redesign fica em `skills/frontend-mobile-first/`; a paleta em `references/palette.md`.
 
-A skill está em `skills/frontend-mobile-first/`; a paleta em `references/palette.md`.
-
-## Sequência acordada
+## Sequência concluída
 
 1. ~~M4 — histórico e preços; docs + commit local.~~ ✅
 2. ~~M5 — polimento e PWA; docs + commit + push.~~ ✅
-3. **M6** — redesign mobile-first, usando a skill local em `skills/frontend-mobile-first/`. Inclui a **paleta contextual** (mercado/família) e variáveis CSS `:root` de fácil troca, com contraste WCAG AA.
-4. **Push final** — depois do M6 e de qualquer tarefa extra que surgir no caminho.
-
-O **push final** acontece depois do M6 e de qualquer tarefa extra.
+3. ~~M6 — redesign mobile-first com a skill local, paleta contextual e tema claro/escuro.~~ ✅
+4. ~~Push final do M6.~~ ✅
 
 ## Como rodar
 
