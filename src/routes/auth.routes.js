@@ -33,8 +33,10 @@ router.post('/registro', redirectIfAuth, async (req, res, next) => {
   try {
     const { user } = await authService.register(req.body)
 
+    const theme = req.session.theme
     await regenerateSession(req)
     req.session.userId = user.id
+    if (theme) req.session.theme = theme
     req.flash('success', `Conta criada. Bem-vindo(a), ${user.name.split(' ')[0]}!`)
 
     return res.redirect('/familia')
@@ -66,8 +68,10 @@ router.post('/login', redirectIfAuth, async (req, res, next) => {
     const user = await authService.login(req.body)
 
     rateLimit.clear(key)
+    const theme = req.session.theme
     await regenerateSession(req)
     req.session.userId = user.id
+    if (theme) req.session.theme = theme
     req.flash('success', `Bem-vindo(a) de volta, ${user.name.split(' ')[0]}!`)
 
     return res.redirect('/familia')

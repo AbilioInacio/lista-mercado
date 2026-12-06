@@ -85,22 +85,27 @@
       </div>
     </div>
 
-    <label for="purchase-note-<%= item.itemId %>">Observação (opcional)</label>
-    <input
-      id="purchase-note-<%= item.itemId %>"
-      name="note"
-      type="text"
-      maxlength="500"
-      value="<%= noteValue %>"
-    />
-    <% if (errors.note) { %>
-    <p class="field-error"><%= errors.note %></p>
-    <% } %>
+    <details class="purchase-note" <%= noteValue || (errors.note) ? 'open' : '' %>>
+      <summary>Observação<%= noteValue ? ': ' + noteValue : ' (opcional)' %></summary>
+      <div class="field">
+        <label for="purchase-note-<%= item.itemId %>">Observação (opcional)</label>
+        <input
+          id="purchase-note-<%= item.itemId %>"
+          name="note"
+          type="text"
+          maxlength="500"
+          value="<%= noteValue %>"
+        />
+        <% if (errors.note) { %>
+        <p class="field-error"><%= errors.note %></p>
+        <% } %>
+      </div>
+    </details>
 
     <button
       class="button button-secondary"
       type="submit"
-      aria-label="Salvar <%= item.name %>"
+      aria-label="Salvar item <%= item.name %>"
     >
       Salvar item
     </button>

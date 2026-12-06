@@ -19,7 +19,7 @@ App de lista de compras compartilhada por família (MVP web/PWA). Este arquivo �
 ```
 /
 ├── AGENTS.md · PLANO.md · TAREFAS.md · HANDOFF.md · CONTEXT.md
-├── docs/                 # decisões e ADRs
+├── docs/                 # decisões, ADRs e registro visual do M6
 ├── docker-compose.yml    # app + Postgres 16 (host: app 3001, db 5434)
 ├── Dockerfile            # node:22-alpine, non-root
 ├── .env.example          # variáveis de ambiente documentadas

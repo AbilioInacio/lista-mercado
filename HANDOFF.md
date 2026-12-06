@@ -9,7 +9,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 ## Estado atual
 
 - **Fases concluídas:** DOC, M0, M1, M2, M3, M4 e M5.
-- **Fase atual:** nenhuma em andamento. Próxima: M6 (redesign mobile-first, em chat novo).
+- **Fase atual:** M6 (redesign mobile-first) — M6-1 a M6-5 concluídas; falta só o **push final (M6-6)**.
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001, banco em `localhost:5434`.
 - **Banco:** 2 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
@@ -24,6 +24,11 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Acessibilidade (M5-3):** skip link para `#conteudo`, `:focus-visible`, `aria-current` no nav, alvos de toque de 44px, `aria-label` nos botões repetidos e contraste WCAG AA verificado.
 - **Seed demo (M5-4):** `npm run db:seed:demo` cria `demo@lista.local` / `demo1234` com 11 itens, 2 compras finalizadas e 1 aberta; idempotente e com `--reset`.
 - **Testes (M5-5):** `npm test` com `node:test`: 16 testes cobrindo modelos e os fluxos críticos (auth, item, compra, histórico, preços e reativação), com limpeza garantida.
+- **Skill M6 (M6-1):** `skills/frontend-mobile-first/` com guia mobile-first, checklist adaptado das Web Interface Guidelines (MIT) e paleta **Mercado da Família** validada em WCAG AA.
+- **Auditoria M6-2:** achados priorizados em `skills/frontend-mobile-first/references/audit.md`; principais: overflow em `/categorias`, topbar de 114 px, radios de 21 px e selects de 13 px.
+- **Redesign (M6-3):** tokens “Mercado da Família” em `:root`, tema claro/escuro/auto na sessão, nav inferior no mobile, checklist com segmented control, categorias sem overflow e PWA na cor `#1f6b4a`.
+- **Validação (M6-4):** alvos ≥44 px (marca, Sair, ações e “Ver preços”), teclado validado em details/radios/nav, 22 pares de contraste e Lighthouse 100 em acessibilidade.
+- **Fechamento (M6-5):** fluxo completo 29/29, screenshots em `docs/m6/` e commit local do redesign; falta o push final.
 - **Git:** `main` com remote `origin` no GitHub (`AbilioInacio/lista-mercado`); push do M5 feito. O **push final** acontece depois do M6 e de qualquer tarefa extra.
 
 ## O que foi feito
@@ -183,6 +188,52 @@ M5-5 testado no container (16 testes, duas execuções seguidas):
 - nenhuma conta `@teste.local` sobra e os contadores de usuários/famílias/itens/compras voltam ao estado inicial;
 - `Família Demo` e a conta real permanecem intactas.
 
+M6-1 registrado e validado:
+
+- skill local `skills/frontend-mobile-first/` com `SKILL.md`, checklist adaptado, `NOTICE.md` e `LICENSE` MIT (Vercel Labs);
+- três paletas candidatas avaliadas; escolhida **Mercado da Família** (folha + terracota + areia);
+- 11 pares de contraste validados pelo script local, todos ≥ 4.5:1;
+- nenhuma cor aplicada ainda: o redesign começa na M6-2/M6-3.
+
+M6-2 auditado no navegador real (305–320 px) + análise estática:
+
+- login, registro, família, histórico, preços e 404 sem overflow;
+- `/categorias` com overflow de 27 px (largura mínima 332 px);
+- topbar com 114 px (marca e nav em 2 linhas); selects dos filtros com 13,3 px;
+- radios do checklist com 21 px e `<summary>` com 24 px;
+- plano detalhado (tokens, componentes, arquivos, riscos e aceite) registrado em `references/audit.md`;
+- nenhum CSS/view do app alterado nesta tarefa.
+
+M6-3 implementado e validado:
+
+- 8 páginas medidas sem overflow horizontal (lista, categorias, família, histórico, detalhe, compra, preços e 404);
+- topbar de 55 px e nav inferior fixa no mobile; 5 alvos de 52 px;
+- categorias corrigidas com grid `minmax(0,1fr) auto`;
+- checklist com situação em botões de 44 px, campos em 2 colunas e observação recolhida;
+- tema auto/claro/escuro com `data-theme`, `theme-color` por tema, persistência na sessão e troca sem JS (14 verificações);
+- tema preservado ao entrar/criar conta; logout volta para auto;
+- contraste dos 22 pares (claro + escuro) ≥ 4.5:1;
+- Lighthouse 100 em acessibilidade para lista, compra e preços;
+- `npm test` 16/16 e PWA (`manifest`, `/sw.js`, ícones) respondendo 200.
+
+M6-4 validado:
+
+- nenhum alvo interativo abaixo de 44 px nas páginas auditadas (marca 148×44, Sair 52 px, ações e “Ver preços” 44 px);
+- nenhum campo com fonte < 16 px; `summary` com 52/44 px;
+- teclado: skip link, topbar, nav inferior, `<details>` (Enter) e radios (setas) funcionando; foco visível de 3 px;
+- tema claro aplicado em 8 páginas, sem overflow e sem erros de console (404 registra o próprio 404);
+- 320 px verificado por largura forçada do `body`: nenhum elemento passa de 321 px;
+- contraste 22/22, `npm test` 16/16, tema 14/14, Lighthouse 100 (a11y/boas práticas/SEO) em lista e compra;
+- limitação: o navegador embutido não redimensiona para 360/768/1280; validação por `min-content`, CSS e teste de largura forçada.
+
+M6-5 validado e commitado:
+
+- fluxo HTTP completo 29/29 (registro, item, edição, compra, preços, finalizar, histórico, detalhe, reativar e tema), com contadores globais restaurados ao final;
+- `npm test` 16/16, contraste 22/22, tema 14/14; `/health`, manifest e service worker em 200;
+- screenshots de lista (claro/escuro), compra (escuro) e preços (claro) salvos em `docs/m6/`;
+- `docs/m6/README.md` registra paleta, tema, navegação, screenshots e limitações;
+- commit local `feat: redesign mobile-first (M6)`; push fica para a M6-6.
+
 ## Pendências / dúvidas abertas
 
 - Nenhuma bloqueante.
@@ -190,25 +241,25 @@ M5-5 testado no container (16 testes, duas execuções seguidas):
 
 ## Próximo passo
 
-O **M5 está concluído** e publicado. O próximo passo é o **M6 (redesign mobile-first)**, a ser executado em **chat novo**, com contexto limpo:
+Continuar o **M6**:
 
-1. M6-1: pesquisar e registrar skill local + paleta contextual.
-2. M6-2: auditar telas e fluxos mobile-first/acessibilidade.
-3. M6-3: refatorar CSS/EJS com design tokens e paleta em `:root`.
-4. M6-4: responsividade 320–1280, teclado, contraste AA e alvos de toque.
-5. M6-5: validar, documentar e commitar.
-6. M6-6: **push final**.
+1. ~~M6-1: skill local + paleta contextual~~ ✅
+2. ~~M6-2: auditoria mobile-first + plano do redesign~~ ✅
+3. ~~M6-3: tokens, paleta e tema claro/escuro~~ ✅
+4. ~~M6-4: responsividade final, teclado, contraste AA e alvos de toque~~ ✅
+5. ~~M6-5: validar fluxos, screenshots, documentar e commitar~~ ✅
+6. **M6-6:** **push final** para o `origin`.
 
-Usar a skill local em `skills/frontend-mobile-first/`. Não iniciar o M6 nesta sessão.
+A skill está em `skills/frontend-mobile-first/`; a paleta em `references/palette.md`.
 
 ## Sequência acordada
 
 1. ~~M4 — histórico e preços; docs + commit local.~~ ✅
 2. ~~M5 — polimento e PWA; docs + commit + push.~~ ✅
-3. **M6** — redesign mobile-first, em **chat novo** (contexto limpo), usando a skill local em `skills/frontend-mobile-first/`. Inclui pesquisa de uma **paleta contextual** (mercado/família) e variáveis CSS `:root` de fácil troca, com contraste WCAG AA.
+3. **M6** — redesign mobile-first, usando a skill local em `skills/frontend-mobile-first/`. Inclui a **paleta contextual** (mercado/família) e variáveis CSS `:root` de fácil troca, com contraste WCAG AA.
 4. **Push final** — depois do M6 e de qualquer tarefa extra que surgir no caminho.
 
-O M6 começa agora em **chat novo**; o **push final** acontece depois do M6 e de qualquer tarefa extra.
+O **push final** acontece depois do M6 e de qualquer tarefa extra.
 
 ## Como rodar
 

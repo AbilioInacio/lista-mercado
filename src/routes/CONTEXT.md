@@ -14,7 +14,8 @@ Camada HTTP: define rotas, lê entrada, valida o mínimo, chama um service e res
 | `items.routes.js` | `GET /` (lista), `POST /itens`, `GET /itens/:id/precos`, `GET/POST /itens/:id/editar`, `POST /itens/:id/reativar`, `POST /itens/:id/remover` |
 | `categories.routes.js` | `GET /categorias`, `POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` |
 | `purchases.routes.js` | `GET /compras/nova`, `POST /compras`, `GET /compras/:id`, `POST /compras/:id/itens/:itemId`, `POST /compras/:id/finalizar`, `POST /compras/:id/cancelar` |
-| `history.routes.js` | `GET /historico` (compras finalizadas) e `GET /historico/:id` (detalhe; aberta/inexistente/de outra família → 404); preços previstos no M4-3 |
+| `history.routes.js` | `GET /historico` (compras finalizadas) e `GET /historico/:id` (detalhe; aberta/inexistente/de outra família → 404) |
+| `theme.routes.js` | `POST /tema` — grava `auto|light|dark` na sessão e redireciona para um caminho interno seguro (rejeita `//` e `\`) |
 
 > `GET /` era um redirect em `app.js`; desde o M2 é a lista principal, em `items.routes.js`, protegida por `requireFamily`.
 

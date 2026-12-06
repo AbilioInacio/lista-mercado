@@ -22,21 +22,21 @@ Não há biblioteca de layout. Cada página segue:
 
 | Caminho | Papel |
 | --- | --- |
-| `partials/head.ejs` | `<!doctype>`, meta viewport, manifest, favicon, apple-touch-icon, tema, título, CSS, abertura do `<body>` e skip link |
-| `partials/nav.ejs` | Topbar com marca, links Lista/Histórico/Categorias/Família (com `aria-current` na seção atual) e botão Sair (quando logado) |
+| `partials/head.ejs` | `<!doctype>`, `data-theme`, meta description/viewport, theme-color por tema, manifest, favicon, apple-touch-icon, título, CSS, `<body>` com `has-nav` e skip link |
+| `partials/nav.ejs` | Topbar com marca e links Lista/Histórico/Categorias/Família + Sair; no mobile a nav vira barra inferior fixa (44px) |
 | `partials/flash.ejs` | Mensagens de sucesso/erro da sessão |
-| `partials/footer.ejs` | Rodapé, script `/js/app.js` e fechamento de `<body>`/`<html>` |
+| `partials/footer.ejs` | Rodapé, seletor de tema (Auto/Claro/Escuro) e script `/js/app.js` |
 | `partials/item-fields.ejs` | Campos reutilizáveis de item: nome, categoria, prioridade, quantidade + unidade e observação |
 | `partials/item-card.ejs` | Item na lista: nome, prioridade, quantidade, autor, observação, preços, editar e remover |
 | `partials/price-sparkline.ejs` | Sparkline SVG do preço unitário (sem JavaScript): linha, pontos pagos/vistos, `role="img"` e legenda |
-| `partials/purchase-item.ejs` | Item do checklist: situação, quantidade, preço total, observação e formulário de salvar |
+| `partials/purchase-item.ejs` | Item do checklist: situação em segmented control, quantidade, preço, observação em `<details>` e salvar |
 | `auth/login.ejs` | Formulário de login (e-mail + senha) |
 | `auth/registro.ejs` | Formulário de registro (nome, e-mail, senha, confirmação) |
 | `family/index.ejs` | Nome editável, código de convite, rotação e lista de membros |
 | `family/entrar.ejs` | Entrar em outra família por código, com aviso e confirmação de descarte |
 | `items/index.ejs` | Lista pendente agrupada por categoria, formulário inline (aberto quando a lista está vazia), filtros e estado vazio |
 | `items/form.ejs` | Edição de item |
-| `items/prices.ejs` | Histórico de preço do item: resumo pago/visto, sparkline, registros com loja, data, total e unitário e botão de reativar quando comprado |
+| `items/prices.ejs` | Histórico de preço do item: resumo pago/visto, sparkline, registros e uma ação primária (reativar) + link de volta |
 | `categories/index.ejs` | Categorias com criação inline (aberta quando não há categorias), renomear e remover |
 | `purchases/start.ejs` | Início da compra; sem itens pendentes mostra aviso e ação para adicionar |
 | `purchases/show.ejs` | Checklist agrupado, resumo (comprados/não comprados/sem marcação, total) e finalizar/cancelar |
@@ -59,6 +59,7 @@ Planejados (M4+): nenhum arquivo novo previsto.
 - O CSP do `helmet` permite `'self'` para scripts; não usar script inline.
 - O formulário inline de item usa `<details>`; em erro de validação a rota reabre com `openForm`, e sem itens ele já abre por padrão.
 - Toda página usa `<main class="container" id="conteudo">` para o skip link funcionar.
+- O seletor de tema no rodapé envia `POST /tema` com `_csrf` e `themeReturnTo`; a preferência é de sessão e `auto` segue o sistema.
 - Em erro de validação, o primeiro campo inválido recebe `autofocus` (formulários de item, categoria, compra, login e registro).
 - Botões repetidos (Editar/Remover/Preços/Salvar) levam `aria-label` com o nome do item ou categoria.
 - `item-fields.ejs` recebe `values`, `categories`, `units`, `priorities` e `errors`; não busca dados sozinho.

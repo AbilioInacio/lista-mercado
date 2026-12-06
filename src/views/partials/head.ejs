@@ -1,15 +1,28 @@
-<!doctype html>
-<html lang="pt-BR">
+<%
+  const themeValue = typeof theme !== 'undefined' ? theme : 'auto'
+%><!doctype html>
+<html lang="pt-BR" data-theme="<%= themeValue %>">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Lista de compras compartilhada por família. Organize itens, faça compras e acompanhe preços."
+    />
     <title><%= typeof title !== 'undefined' && title ? title + ' · ' : '' %>Lista de Mercado</title>
-    <meta name="theme-color" content="#0f766e" />
+    <% if (themeValue === 'dark') { %>
+    <meta name="theme-color" content="#0E1712" />
+    <% } else if (themeValue === 'light') { %>
+    <meta name="theme-color" content="#FBF8F1" />
+    <% } else { %>
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FBF8F1" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1712" />
+    <% } %>
     <meta name="apple-mobile-web-app-title" content="Lista de Mercado" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/img/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/img/icon-192.png" />
     <link rel="stylesheet" href="/css/app.css" />
   </head>
-  <body>
+  <body class="<%= locals.currentUser ? 'has-nav' : '' %>">
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>

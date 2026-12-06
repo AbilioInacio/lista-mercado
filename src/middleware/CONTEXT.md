@@ -11,7 +11,7 @@ Middlewares Express transversais: sessão, autenticação, dados para as views, 
 | `session.js` | Configura `express-session` + `connect-pg-simple` (tabela `session`), cookie `sid` de 30 dias com `rolling`, e `regenerateSession(req)` anti-fixation |
 | `auth.js` | `loadUser` (carrega `req.user` sem senha), `requireAuth`, `requireFamily`, `redirectIfAuth` |
 | `flash.js` | `req.flash(type, message)` e `res.locals.flash`; mensagens são lidas e removidas na requisição seguinte |
-| `locals.js` | Expõe `currentUser` e `currentPath` para todas as views |
+| `locals.js` | Expõe `currentUser`, `currentPath`, `theme` (auto/light/dark) e `themeReturnTo` para todas as views |
 | `csrf.js` | Token por sessão; define `res.locals.csrfToken` **antes** da validação e responde 403 sem token em métodos não seguros, com mensagem explicativa |
 | `rate-limit.js` | Limite em memória por chave (IP + sufixo): `buildKey`, `isBlocked`, `registerHit`, `clear` |
 | `error.js` | `notFound` (404 com caminho) e `errorHandler` (403/404/409/429/500) com `path` e `message` (mensagem omitida em 5xx de produção), log apenas de 5xx |

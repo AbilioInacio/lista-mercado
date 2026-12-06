@@ -8,10 +8,10 @@ Arquivos estáticos servidos pelo Express em `/`: CSS, JavaScript de interface e
 
 | Caminho | Papel |
 | --- | --- |
-| `css/app.css` | Estilos mobile-first: tokens, reset, container, cards, botões, tipografia, lista/grupos de item, filtros, categorias, compra (checklist, resumo, situação), histórico, preços e acessibilidade (skip link, foco visível, alvos de 44px e item atual do nav) |
+| `css/app.css` | Design system mobile-first: paleta base + tokens semânticos, temas claro/escuro, reset, topbar e nav inferior, cards, botões, formulários, listas, compra, histórico, preços, acessibilidade e responsivo (320–1280) |
 | `js/app.js` | Confirmação leve de ações destrutivas via `data-confirm` e registro do service worker (funciona sem JS) |
-| `manifest.webmanifest` | Nome, idioma, tema, `display: standalone` e ícones 192/512 (qualquer e maskable) |
-| `img/icon.svg` | Fonte vetorial do ícone (sacola de compras) |
+| `manifest.webmanifest` | Nome, idioma, tema `#1f6b4a`, fundo `#fbf8f1`, `display: standalone` e ícones 192/512 (qualquer e maskable) |
+| `img/icon.svg` | Fonte vetorial do ícone (sacola de compras) na cor da marca |
 | `img/icon-192.png` | Ícone 192×192 para o manifest e apple-touch-icon |
 | `img/icon-512.png` | Ícone 512×512 para o manifest |
 | `img/icon-maskable-512.png` | Ícone 512×512 maskable, com sacola em 80% (safe zone) |
@@ -20,11 +20,12 @@ Arquivos estáticos servidos pelo Express em `/`: CSS, JavaScript de interface e
 ## Convenções
 
 - Sem framework CSS/JS no MVP.
-- Cores de prioridade: `.priority-1` vermelho, `.priority-2` âmbar, `.priority-3` verde.
-- Contraste dos pares de tokens verificado em WCAG AA (>= 4.5:1 para texto normal); manter ao trocar cores.
-- Foco visível usa `:focus-visible` com contorno `--ink`; não remover sem substituir.
-- CSS com variáveis em `:root`; classes em `kebab-case`.
-- JS progressivo: os formulários funcionam sem JavaScript.
+- Paleta **Mercado da Família**: base (leaf/clay/sand) → tokens semânticos (`--color-*`) → componentes. Nenhum hex fora de `:root`.
+- Temas **auto/light/dark** via `data-theme` no `<html>`; o escuro só redefine tokens semânticos. Preferência na sessão (`POST /tema`).
+- Contraste dos 22 pares (claro + escuro) verificado em WCAG AA; revalidar com `skills/frontend-mobile-first/references/contrast-check.mjs`.
+- Foco visível usa `:focus-visible` com `--color-focus`; não remover sem substituir.
+- CSS com variáveis em `:root`; classes em `kebab-case`; breakpoints 480/640/900/1024.
+- JS progressivo: os formulários e o seletor de tema funcionam sem JavaScript.
 - Cache de 1h definido em `app.js`; ao alterar o CSS em produção, versionar a URL em vez de confiar no cache.
 
 ## Responsabilidades

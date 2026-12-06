@@ -9,8 +9,9 @@ Guardar documentação de apoio que não é regra nem código: decisões arquite
 | Arquivo | Papel |
 | ------- | ----- |
 | `CONTEXT.md` | Este arquivo |
+| `m6/` | Registro do redesign mobile-first: README com paleta, tema, decisões e screenshots |
 
-Ainda não há outros arquivos. Planejado:
+Planejado:
 
 | Arquivo (a criar) | Papel |
 | ----------------- | ----- |
