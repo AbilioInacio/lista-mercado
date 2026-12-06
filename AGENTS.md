@@ -92,6 +92,7 @@ Portas: app em **3001** no host (3000 já ocupada), Postgres em **5434** no host
 - Identidade local do repositório: `Abílio Inácio <181597487+AbilioInacio@users.noreply.github.com>`.
 - Conventional Commits em PT-BR, imperativo: `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`.
 - Um commit por entrega validada, sempre **depois** de atualizar `CONTEXT.md`, `TAREFAS.md` e `HANDOFF.md`.
+- **Ao concluir cada bloco de tarefas (M0, M1, M2...), fazer um commit** com a mensagem `feat:`/`chore:` correspondente à fase.
 - Nunca commitar `.env`, `node_modules/` ou dumps de banco.
 - Antes de commitar: `git status` e `git diff --staged`.
 - Push só quando o usuário pedir; **nunca** `force-push` na `main`.
