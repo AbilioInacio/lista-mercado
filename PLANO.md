@@ -150,6 +150,7 @@ Mobile-first: cards, botões grandes, prioridade por cor, feedback via flash.
 ```
 /
 ├── AGENTS.md · PLANO.md · TAREFAS.md · HANDOFF.md · CONTEXT.md
+├── .devSpecs/            # status, histórico e tarefas por fase
 ├── docs/
 ├── docker-compose.yml
 ├── Dockerfile
@@ -186,6 +187,10 @@ Mobile-first: cards, botões grandes, prioridade por cor, feedback via flash.
 | M3   | Compra: iniciar, checklist, preços, finalizar, baixa nos comprados      |
 | M4   | Histórico de compras, totais, histórico de preço, reativar item         |
 | M5   | PWA, estados vazios, acessibilidade, seed de demonstração, testes       |
+| M6   | Redesign mobile-first, tema claro/escuro e correção de CSS/JS na LAN     |
+| M7   | Menu hambúrguer, tema no menu, novo bloco de item e filtros             |
+| M8   | Meu carrinho: lista compacta, filtros, preço unitário e total previsto   |
+| M9   | Comparação de embalagens, rendimento, histórico e mercados              |
 
 ## 9. Premissas
 

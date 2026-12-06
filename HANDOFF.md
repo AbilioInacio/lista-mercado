@@ -4,12 +4,13 @@
 
 ## Resumo
 
-App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens), M3 (ida ao mercado), M4 (histórico e preços), M5 (polimento e PWA) e **M6 (redesign mobile-first)** estão prontos, validados e publicados.
+App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens), M3 (ida ao mercado), M4 (histórico e preços), M5 (polimento e PWA) e **M6 (redesign mobile-first)** estão prontos, validados e publicados. O planejamento das novas fases fica em `.devSpecs/`.
 
 ## Estado atual
 
-- **Fases concluídas:** DOC, M0, M1, M2, M3, M4, M5, M6 e M7.
-- **Fase atual:** nenhuma. MVP concluído, com ajustes de navegação/lista do M7.
+- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6 e M7.
+- **Fase atual:** M8 (Meu carrinho) planejada e aguardando início; o detalhe está em `.devSpecs/tasks/M8-meu-carrinho.md`.
+- **Planejamento (DOC-2):** `.devSpecs/` com `status.md`, `history.md` e `tasks/`; `TAREFAS.md` virou índice das novas fases.
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`.
 - **Banco:** 2 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
@@ -47,6 +48,15 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 10. M5: PWA (manifest, ícones e service worker), estados vazios e erros, acessibilidade (foco, contraste, teclado), seed de demonstração e testes com `node:test`.
 11. Migrations: schema completo (incluindo `session`) e `seed_family_categories(uuid)`.
 12. Git: `git init -b main`, `.gitattributes` (LF) e identidade local configurada.
+13. DOC-2: criada a pasta `.devSpecs/` com status, histórico e especificações M8/M9; governança atualizada.
+
+## Validações do DOC-2 (2026-12-06)
+
+- `.devSpecs/` criado com `status.md`, `history.md` e `tasks/M8-meu-carrinho.md`/`tasks/M9-comparacao.md`;
+- `TAREFAS.md` aponta para as novas especificações e marca M8/M9 como pendentes;
+- `AGENTS.md` inclui o fluxo de leitura e atualização de `.devSpecs/status.md` e `.devSpecs/history.md`;
+- `CONTEXT.md`, `HANDOFF.md` e `PLANO.md` atualizados com a nova estrutura;
+- links relativos e Markdown revisados; nenhum código de aplicação alterado.
 
 ## Decisões tomadas
 
@@ -265,13 +275,14 @@ M6-7 validado (acesso por IP na LAN):
 
 - Nenhuma bloqueante.
 - M5 concluído; M6 concluído e publicado; M6-7 corrigiu o acesso por IP na LAN.
+- M8 e M9 planejadas; aguardando início da M8.
 
 ## Próximo passo
 
-**MVP concluído e publicado.** Não há fase pendente.
+**M8 — Meu carrinho.** Começar por M8-1 (migration `003_cart.sql`), seguindo `.devSpecs/tasks/M8-meu-carrinho.md`. O progresso ao vivo fica em `.devSpecs/status.md`.
 
-- Para evoluir: abrir uma nova fase em `TAREFAS.md`, apresentar o plano e aguardar aprovação.
-- A documentação viva (`CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`) deve ser atualizada a cada entrega.
+- Para evoluir: atualizar a tarefa em `.devSpecs/tasks/`, o `status.md` e o `history.md` a cada entrega.
+- A documentação viva (`CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`, `.devSpecs/`) deve ser atualizada a cada entrega.
 - A skill de redesign fica em `skills/frontend-mobile-first/`; a paleta em `references/palette.md`.
 
 ## Sequência concluída
@@ -280,6 +291,8 @@ M6-7 validado (acesso por IP na LAN):
 2. ~~M5 — polimento e PWA; docs + commit + push.~~ ✅
 3. ~~M6 — redesign mobile-first com a skill local, paleta contextual e tema claro/escuro.~~ ✅
 4. ~~Push final do M6.~~ ✅
+5. ~~M7 — menu hambúrguer, tema no menu, novo bloco de item e filtros.~~ ✅
+6. ~~DOC-2 — `.devSpecs/` com status, histórico e tarefas; governança atualizada.~~ ✅
 
 ## Como rodar
 
@@ -303,8 +316,11 @@ curl http://localhost:3001/health
 
 - `AGENTS.md` — regras obrigatórias de trabalho.
 - `PLANO.md` — produto, escopo, schema e rotas.
-- `TAREFAS.md` — divisão de tarefas e status.
+- `TAREFAS.md` — índice de fases e status.
 - `CONTEXT.md` — mapa do repositório e das camadas.
+- `.devSpecs/status.md` — tarefa em andamento e progresso.
+- `.devSpecs/history.md` — histórico append-only de alterações.
+- `.devSpecs/tasks/M8-meu-carrinho.md` e `.devSpecs/tasks/M9-comparacao.md` — especificações das próximas fases.
 - `src/db/migrations/001_init.sql` — schema completo.
 - `src/app.js` — ordem dos middlewares e rotas.
 - `src/services/auth.service.js` e `src/services/family.service.js` — regras de conta/família.

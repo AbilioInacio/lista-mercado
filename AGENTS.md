@@ -8,11 +8,12 @@
 - **Produto:** lista de compras compartilhada por família.
 - **Stack:** Node.js + Express + EJS + PostgreSQL + Docker. SQL puro, sem ORM. Renderização no servidor (SSR), instalável como PWA.
 - **Documentação viva:** `PLANO.md`, `TAREFAS.md`, `HANDOFF.md` e um `CONTEXT.md` em cada pasta.
+- **Planejamento e progresso:** `.devSpecs/` com `status.md` (tarefa em andamento), `history.md` (histórico append-only) e `tasks/` (detalhe por fase).
 - **Idioma:** interface e documentação em PT-BR. Moeda BRL.
 
 ## 1. Antes de alterar (obrigatório)
 
-1.1 Ler, nesta ordem: `AGENTS.md` → `HANDOFF.md` → `TAREFAS.md` → `CONTEXT.md` da raiz → `CONTEXT.md` da(s) pasta(s) afetada(s).
+1.1 Ler, nesta ordem: `AGENTS.md` → `HANDOFF.md` → `.devSpecs/status.md` → arquivo da tarefa em andamento em `.devSpecs/tasks/` → `TAREFAS.md` → `CONTEXT.md` da raiz → `CONTEXT.md` da(s) pasta(s) afetada(s).
 1.2 Apresentar o plano da mudança (arquivos, o que muda, riscos) e **aguardar aprovação**.
 1.3 Em qualquer dúvida sobre requisito, nome, regra ou escopo: **perguntar**. Nunca assumir.
 
@@ -26,8 +27,11 @@
 
 3.1 Atualizar o `CONTEXT.md` de **toda** pasta alterada (arquivos, funções, dependências).
 3.2 Se a estrutura de pastas mudar, atualizar também o `CONTEXT.md` da raiz.
-3.3 Atualizar `TAREFAS.md`: descrição da etapa e status.
-3.4 Atualizar `HANDOFF.md`: o que foi feito, decisões, pendências e próximo passo.
+3.3 Atualizar o arquivo da tarefa em `.devSpecs/tasks/`: checklist, log de progresso e status.
+3.4 Atualizar `.devSpecs/status.md`: tarefa atual, progresso, bloqueios e próximo passo.
+3.5 Atualizar `.devSpecs/history.md`: nova entrada append-only com o que mudou, por quê, validação e problemas/solução.
+3.6 Atualizar `TAREFAS.md`: descrição da etapa e status.
+3.7 Atualizar `HANDOFF.md`: o que foi feito, decisões, pendências e próximo passo.
 
 ## 4. Padrões de código
 
@@ -48,6 +52,8 @@ Uma tarefa só pode ir para `✅ Concluído` quando:
 
 - [ ] o código funciona no fluxo real (não só no caminho feliz);
 - [ ] o `CONTEXT.md` das pastas afetadas foi atualizado;
+- [ ] o arquivo da tarefa em `.devSpecs/tasks/` e o `.devSpecs/status.md` foram atualizados;
+- [ ] o `.devSpecs/history.md` recebeu uma entrada;
 - [ ] o `TAREFAS.md` foi atualizado;
 - [ ] o `HANDOFF.md` foi atualizado;
 - [ ] não há segredos commitados e o `.env.example` está atualizado se houver variável nova.
@@ -91,8 +97,16 @@ Portas: app em **3001** no host (3000 já ocupada), Postgres em **5434** no host
 - Branch principal: `main`. No MVP, trabalhar direto nela; features maiores podem usar branch curta.
 - Identidade local do repositório: `Abílio Inácio <181597487+AbilioInacio@users.noreply.github.com>`.
 - Conventional Commits em PT-BR, imperativo: `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`.
-- Um commit por entrega validada, sempre **depois** de atualizar `CONTEXT.md`, `TAREFAS.md` e `HANDOFF.md`.
+- Um commit por entrega validada, sempre **depois** de atualizar `CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`, o arquivo da tarefa, `.devSpecs/status.md` e `.devSpecs/history.md`.
 - **Ao concluir cada bloco de tarefas (M0, M1, M2...), fazer um commit** com a mensagem `feat:`/`chore:` correspondente à fase.
 - Nunca commitar `.env`, `node_modules/` ou dumps de banco.
 - Antes de commitar: `git status` e `git diff --staged`.
 - Push só quando o usuário pedir; **nunca** `force-push` na `main`.
+
+## 10. Tarefas, progresso e histórico
+
+- `TAREFAS.md` é o índice de fases e status.
+- `.devSpecs/tasks/` guarda o detalhe de cada tarefa (uma por fase).
+- `.devSpecs/status.md` aponta para a tarefa em andamento e mostra o progresso.
+- `.devSpecs/history.md` é o log append-only de alterações, com problemas e soluções.
+- Só existe **uma** tarefa em andamento por vez; ao concluir, atualize o `status.md` para a próxima.

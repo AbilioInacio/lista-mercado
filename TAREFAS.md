@@ -1,4 +1,4 @@
-# TAREFAS — divisão de trabalho e status
+# TAREFAS — índice de fases e status
 
 Última atualização: 2026-12-06
 
@@ -12,7 +12,7 @@
 | ⛔      | Bloqueado    |
 
 > Regra: toda tarefa só vai para ✅ quando cumprir a Definição de Pronto do `AGENTS.md`
-> (código + `CONTEXT.md` + `TAREFAS.md` + `HANDOFF.md`). Ao concluir cada fase, fazer um commit.
+> (código + `CONTEXT.md` + tarefa em `.devSpecs/tasks/` + `.devSpecs/status.md` + `.devSpecs/history.md` + `TAREFAS.md` + `HANDOFF.md`). Ao concluir cada fase, fazer um commit.
 
 ## Visão por fase
 
@@ -28,8 +28,21 @@
 | GIT  | Repositório e commits                        | ✅     |
 | M6   | Redesign mobile-first (skill local)          | ✅     |
 | M7   | Ajustes de navegação e lista                 | ✅     |
+| M8   | Meu carrinho (modo mercado)                  | ⬜     |
+| M9   | Comparação de produtos                       | ⬜     |
+
+## Tarefas detalhadas (M8+)
+
+O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.devSpecs/status.md`.
+
+| ID | Arquivo | Status |
+| -- | ------- | ------ |
+| M8 | [Meu carrinho](.devSpecs/tasks/M8-meu-carrinho.md) | ⬜ Pendente |
+| M9 | [Comparação de produtos](.devSpecs/tasks/M9-comparacao.md) | ⬜ Pendente |
 
 ## Detalhamento
+
+> As fases M0–M7 mantêm o detalhamento histórico abaixo. As novas fases usam os arquivos em `.devSpecs/tasks/`.
 
 | ID    | Etapa | Descrição                                                                 | Responsável | Status | Atualizado em |
 | ----- | ----- | ------------------------------------------------------------------------- | ----------- | ------ | ------------- |
@@ -118,3 +131,4 @@
 | 2026-12-06 | M7 concluído (menu hambúrguer, tema no menu, novo bloco de item e filtros) |
 | 2026-12-06 | M7 publicado no GitHub |
 | 2026-12-06 | M6-7 concluído (acesso por IP na LAN com CSS/JS; CSP de produção preservada) |
+| 2026-12-06 | DOC-2: `.devSpecs/` criado com status, histórico e tarefas; TAREFAS vira índice das novas fases |
