@@ -21,6 +21,25 @@
 
 ---
 
+## 2026-12-06 — M12 — Preços vistos, mercados, marca e embalagem
+
+- **Tipo:** feat
+- **O que mudou:**
+  - migration `006_prices_stores.sql`: `stores` por família (único por caixa/espaço), `purchases.store_id`, `items.product_name/brand/is_package/package_quantity/package_unit`, snapshot da embalagem em `purchase_items`, `price_observations` e view `item_price_history`;
+  - modelos de produto/marca/embalagem, mercado e observação de preço; normalização por conteúdo em `price.model` com `UNIT_GROUPS`;
+  - repositórios de mercados (`findOrCreate`), observações, itens com os campos novos, compra com `store_id`, snapshot no lote/novo item, histórico unificado e sugestões por `product_name`;
+  - services/rotas: item com preço visto atômico, `price.registerObservation`, mercado reutilizado em compras, `GET /itens/sugestoes`, `POST /itens/:id/precos` e re-render de erros;
+  - views: produto com `<datalist>`, marca, embalagem (`2 × 800 g`), bloco de preço visto, formulário de registro, origem/embalagem no histórico, marca/embalagem na lista/carrinho/histórico e normalizado por kg/L/m/un;
+  - JS progressivo: autocomplete com debounce, preenchimento de marca/embalagem/último preço e revelação de embalagem/mercado; datalist como fallback;
+  - `/comparar` aceita `count` e o link do carrinho usa conteúdo + quantidade de embalagens.
+- **Por quê:** registrar preço sem abrir compra, reutilizar mercados e separar produto, marca e embalagem para comparar o custo real por kg/L/m/un.
+- **Arquivos principais:** `src/db/migrations/006_prices_stores.sql`, `src/models/{item,store,price-observation,price}.model.js`, `src/models/constants.js`, `src/repositories/{items,purchases,purchase-items,reports,stores,price-observations}.repo.js`, `src/services/{item,purchase,price}.service.js`, `src/routes/{items,purchases,comparison}.routes.js`, `src/views/{items,partials,purchases,history,comparison}`, `src/public/{css/app.css,js/app.js}`, `tests/`.
+- **Validação:** `npm test` **41/41**; migration com 5 mercados/13 itens/15 linhas de histórico; HTTP: item “Leite integral”/Italac/2×800 g, preço visto R$4,99 e pago R$5,49 no mesmo mercado, normalizado R$8,11/kg, sugestões JSON, link de comparação com `quantity=800&unit=g&count=2`; preço sem mercado → 400 sem criar item; preço inválido → 400 sem observação; item de outra família → 404; contadores restaurados (13 itens, 5 mercados, 0 observações, 5 compras, 21 linhas). Sem navegador redimensionável, 320 px/teclado/destaque visual foram validados por CSS/estrutura.
+- **Problemas e solução:** o plano pedia mercado sem duplicar “caixa/acento”, mas o índice sem `unaccent` só resolve caixa/espaço; decisão registrada: acentos permanecem distintos, sem extensão nova. O campo `items.name` passou a ser o próprio produto (nome-base); marca e embalagem ficam em campos separados, conforme alinhamento. `product_name` ficou nullable na 006 para não quebrar inserts antigos; o backfill e os services preenchem.
+- **Commit:** `feat: preços vistos, mercados, marca e embalagem (M12)`
+
+---
+
 ## 2026-12-06 — M11 — Calculadora simples de comparação (A × B)
 
 - **Tipo:** feat

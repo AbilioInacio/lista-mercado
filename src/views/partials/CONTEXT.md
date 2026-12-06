@@ -14,11 +14,11 @@ Pedaços de EJS reutilizados por todas as páginas: layout, navegação, mensage
 | `flash.ejs` | Mensagens de sucesso/erro da sessão |
 | `theme-switcher.ejs` | Formulário Auto/Claro/Escuro reutilizado no menu (mobile) e no rodapé (desktop) |
 | `footer.ejs` | Rodapé, seletor de tema no desktop e script `/js/app.js` com `defer` |
-| `item-fields.ejs` | Campos de item: nome, categoria, prioridade, quantidade + unidade e observação |
-| `item-card.ejs` | Item na lista: nome, prioridade, quantidade, autor, observação, preços, editar e remover |
+| `item-fields.ejs` | Campos de item/produto: produto com `<datalist>`, marca, “é embalagem” + conteúdo, categoria, prioridade, quantidade + unidade, observação e bloco opcional de preço visto/mercado |
+| `item-card.ejs` | Item na lista: produto, marca, embalagem (`2 × 800 g`), prioridade, autor, observação, preços, editar e remover |
 | `price-sparkline.ejs` | Sparkline SVG do preço unitário (sem JS): linha, pontos pagos/vistos, `role="img"` e legenda |
 | `purchase-item.ejs` | Item do checklist antigo: situação, quantidade, preço, observação e salvar |
-| `cart-item.ejs` | Item compacto do carrinho: `<details>/<summary>`, selo, chips, ✓, setinhas, unidade, preço, total e links |
+| `cart-item.ejs` | Item compacto do carrinho: `<details>/<summary>`, marca/embalagem, selo, chips, ✓, setinhas, unidade, preço, total e links |
 
 ## Convenções
 
@@ -26,7 +26,11 @@ Pedaços de EJS reutilizados por todas as páginas: layout, navegação, mensage
 - Todo POST inclui `_csrf`.
 - Dados opcionais via `locals.x` para não quebrar o render.
 - `head.ejs` e `footer.ejs` carregam CSS/JS com `?v=` para invalidar cache.
-- `item-fields.ejs` recebe `values`, `categories`, `units`, `priorities` e `errors`; não busca dados.
+- `item-fields.ejs` recebe `values`, `categories`, `units`, `priorities`, `errors`, `stores`, `productSuggestions` e `showPrice`; não busca dados.
+- O campo principal é `productName`; `name` continua aceito pelo model por compatibilidade.
+- O bloco de preço do `item-fields` só aparece com `showPrice: true` (lista); o carrinho usa o preço próprio do lote.
+- Contratos do autocomplete/revelação: `data-product-input`, `data-product-suggestions`, `data-brand-input`, `data-is-package`, `data-package-fields`, `data-price-input` e `data-price-market`.
+- O link “Comparar” do `cart-item` usa o conteúdo da embalagem como medida e a quantidade como multiplicador (`quantity=800&unit=g&count=2`); sem embalagem, usa a quantidade/unidade da compra.
 - `cart-item.ejs` usa nomes de campo com o `itemId` no final (`bought_<id>`, `quantity_<id>`, etc.).
 - O JS deve encontrar contratos estáveis (`data-*`, IDs como `#cart-leave-dialog`).
 

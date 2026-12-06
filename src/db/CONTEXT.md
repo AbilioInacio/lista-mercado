@@ -15,6 +15,7 @@ Infraestrutura de banco: pool de conexões, runner de migrations e a função de
 | `migrations/003_cart.sql` | Loja padrão “Mercado”, coluna `purchase_items.unit_price` com backfill (`price ÷ quantity`) e recriação da view `item_prices` usando o unitário novo |
 | `migrations/004_cart_units.sql` | Coluna `purchase_items.unit` com backfill de `items.unit` e check de unidades válidas: a unidade passa a ser por item da compra (M10) |
 | `migrations/005_length_units.sql` | Recria `purchase_items_unit_check` incluindo `m` e `cm`, liberando comprimento no item da compra (M11) |
+| `migrations/006_prices_stores.sql` | M12: `stores` (mercado por família, único por caixa/espaço), `purchases.store_id`, `items.product_name/brand/is_package/package_quantity/package_unit`, snapshot da embalagem em `purchase_items`, `price_observations` e view `item_price_history` |
 | `seed-demo.js` | Cria a família de demonstração (`demo@lista.local` / `demo1234`) com itens, 2 compras finalizadas e 1 aberta; idempotente e com `--reset` |
 
 ## Comportamento

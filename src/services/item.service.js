@@ -3,6 +3,10 @@
 const itemModel = require('../models/item.model')
 const categoriesRepo = require('../repositories/categories.repo')
 const itemsRepo = require('../repositories/items.repo')
+const reportsRepo = require('../repositories/reports.repo')
+const storesRepo = require('../repositories/stores.repo')
+const priceService = require('./price.service')
+const db = require('../db/pool')
 const { ValidationError, NotFoundError, ConflictError } = require('../models/errors')
 const { PRIORITIES, UNITS, isUuid } = require('../models/constants')
 
@@ -71,18 +75,23 @@ async function getBoard(user, query = {}) {
   const familyId = familyIdOf(user)
   const filters = normalizeFilters(query)
 
-  const [items, categories, authors, pendingCount] = await Promise.all([
-    itemsRepo.listPending(familyId, filters),
-    categoriesRepo.listByFamily(familyId),
-    itemsRepo.listAuthors(familyId),
-    itemsRepo.countPending(familyId)
-  ])
+  const [items, categories, authors, pendingCount, stores, productSuggestions] =
+    await Promise.all([
+      itemsRepo.listPending(familyId, filters),
+      categoriesRepo.listByFamily(familyId),
+      itemsRepo.listAuthors(familyId),
+      itemsRepo.countPending(familyId),
+      storesRepo.listByFamily(familyId),
+      reportsRepo.listProductSuggestions(familyId, '', 8)
+    ])
 
   return {
     groups: groupByCategory(items),
     categories,
     authors,
     pendingCount,
+    stores,
+    productSuggestions,
     visibleCount: items.length,
     filters: {
       ...filters,
@@ -117,21 +126,61 @@ async function getItemForm(user, id) {
   }
 }
 
+function itemCreateData(familyId, userId, data) {
+  return {
+    familyId,
+    name: data.name,
+    productName: data.productName,
+    brand: data.brand,
+    isPackage: data.isPackage,
+    packageQuantity: data.packageQuantity,
+    packageUnit: data.packageUnit,
+    categoryId: data.categoryId,
+    priority: data.priority,
+    quantity: data.quantity,
+    unit: data.unit,
+    notes: data.notes,
+    createdBy: userId
+  }
+}
+
+/**
+ * Cria o item. Se `price` vier preenchido, registra também uma observação
+ * “visto” no mesmo mercado informado — tudo na mesma transação.
+ */
 async function createItem(user, input = {}) {
   const familyId = familyIdOf(user)
   const data = itemModel.validateItem(input)
 
   await ensureCategory(user, data.categoryId)
 
-  return itemsRepo.create({
-    familyId,
-    name: data.name,
-    categoryId: data.categoryId,
-    priority: data.priority,
-    quantity: data.quantity,
-    unit: data.unit,
-    notes: data.notes,
-    createdBy: user.id
+  const hasPrice = String(input.price === undefined ? '' : input.price).trim() !== ''
+
+  if (!hasPrice) {
+    return itemsRepo.create(itemCreateData(familyId, user.id, data))
+  }
+
+  return db.withTransaction(async (client) => {
+    const item = await itemsRepo.create(itemCreateData(familyId, user.id, data), client)
+
+    await priceService.registerObservation(
+      user,
+      item.id,
+      {
+        kind: input.kind || 'seen',
+        storeId: input.storeId,
+        storeName: input.storeName,
+        unitPrice: input.price,
+        quantity: input.quantity || data.quantity,
+        unit: data.unit,
+        packageQuantity: input.packageQuantity || data.packageQuantity,
+        packageUnit: input.packageUnit || data.packageUnit,
+        note: input.priceNote || ''
+      },
+      client
+    )
+
+    return item
   })
 }
 
@@ -185,17 +234,31 @@ async function reactivateItem(user, id) {
 function emptyValues() {
   return {
     name: '',
+    productName: '',
+    brand: '',
+    isPackage: false,
+    packageQuantity: '',
+    packageUnit: 'g',
     categoryId: '',
     priority: '2',
     quantity: '1',
     unit: 'un',
-    notes: ''
+    notes: '',
+    price: '',
+    storeId: '',
+    storeName: '',
+    kind: 'seen'
   }
 }
 
 function valuesFromItem(item) {
   return {
     name: item.name,
+    productName: item.productName || item.name,
+    brand: item.brand || '',
+    isPackage: Boolean(item.isPackage),
+    packageQuantity: item.packageQuantity || '',
+    packageUnit: item.packageUnit || 'g',
     categoryId: item.categoryId || '',
     priority: String(item.priority),
     quantity: item.quantity,
@@ -205,14 +268,29 @@ function valuesFromItem(item) {
 }
 
 function valuesFromBody(body = {}) {
+  const productName = body.productName || body.name || ''
+
   return {
-    name: body.name || '',
+    name: productName,
+    productName,
+    brand: body.brand || '',
+    isPackage: itemModel.parseIsPackage(body.isPackage),
+    packageQuantity: body.packageQuantity || '',
+    packageUnit: body.packageUnit || 'g',
     categoryId: body.categoryId || '',
     priority: String(body.priority || '2'),
     quantity: body.quantity || '1',
     unit: body.unit || 'un',
-    notes: body.notes || ''
+    notes: body.notes || '',
+    price: body.price || '',
+    storeId: body.storeId || '',
+    storeName: body.storeName || '',
+    kind: body.kind || 'seen'
   }
+}
+
+async function searchProductSuggestions(user, query = '') {
+  return reportsRepo.listProductSuggestions(familyIdOf(user), query, 8)
 }
 
 module.exports = {
@@ -226,5 +304,6 @@ module.exports = {
   reactivateItem,
   emptyValues,
   valuesFromItem,
-  valuesFromBody
+  valuesFromBody,
+  searchProductSuggestions
 }

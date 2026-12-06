@@ -3,12 +3,14 @@
 const db = require('../db/pool')
 const itemModel = require('../models/item.model')
 
-const COLUMNS = `i.id, i.family_id, i.name, i.category_id, i.priority,
-  i.quantity::text AS quantity, i.unit, i.status, i.notes, i.created_by,
-  i.created_at, i.updated_at, i.bought_at`
-const RETURNING_COLUMNS = `id, family_id, name, category_id, priority,
-  quantity::text AS quantity, unit, status, notes, created_by,
-  created_at, updated_at, bought_at`
+const COLUMNS = `i.id, i.family_id, i.name, i.product_name, i.brand, i.is_package,
+  i.package_quantity::text AS package_quantity, i.package_unit,
+  i.category_id, i.priority, i.quantity::text AS quantity, i.unit, i.status,
+  i.notes, i.created_by, i.created_at, i.updated_at, i.bought_at`
+const RETURNING_COLUMNS = `id, family_id, name, product_name, brand, is_package,
+  package_quantity::text AS package_quantity, package_unit,
+  category_id, priority, quantity::text AS quantity, unit, status, notes,
+  created_by, created_at, updated_at, bought_at`
 
 /**
  * Itens pendentes da família, já com nome da categoria e do autor.
@@ -70,15 +72,44 @@ async function findById(id, familyId, client = db) {
 }
 
 async function create(
-  { familyId, name, categoryId, priority, quantity, unit, notes, createdBy },
+  {
+    familyId,
+    name,
+    productName,
+    brand,
+    isPackage,
+    packageQuantity,
+    packageUnit,
+    categoryId,
+    priority,
+    quantity,
+    unit,
+    notes,
+    createdBy
+  },
   client = db
 ) {
   const { rows } = await client.query(
     `INSERT INTO items
-       (family_id, name, category_id, priority, quantity, unit, notes, created_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       (family_id, name, product_name, brand, is_package, package_quantity, package_unit,
+        category_id, priority, quantity, unit, notes, created_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
      RETURNING ${RETURNING_COLUMNS}`,
-    [familyId, name, categoryId, priority, quantity, unit, notes, createdBy]
+    [
+      familyId,
+      name,
+      productName || name,
+      brand,
+      Boolean(isPackage),
+      packageQuantity,
+      packageUnit,
+      categoryId,
+      priority,
+      quantity,
+      unit,
+      notes,
+      createdBy
+    ]
   )
   return itemModel.fromRow(rows[0])
 }
@@ -86,21 +117,52 @@ async function create(
 async function update(
   id,
   familyId,
-  { name, categoryId, priority, quantity, unit, notes },
+  {
+    name,
+    productName,
+    brand,
+    isPackage,
+    packageQuantity,
+    packageUnit,
+    categoryId,
+    priority,
+    quantity,
+    unit,
+    notes
+  },
   client = db
 ) {
   const { rows } = await client.query(
     `UPDATE items
      SET name = $3,
-         category_id = $4,
-         priority = $5,
-         quantity = $6,
-         unit = $7,
-         notes = $8,
+         product_name = $4,
+         brand = $5,
+         is_package = $6,
+         package_quantity = $7,
+         package_unit = $8,
+         category_id = $9,
+         priority = $10,
+         quantity = $11,
+         unit = $12,
+         notes = $13,
          updated_at = now()
      WHERE id = $1 AND family_id = $2
      RETURNING ${RETURNING_COLUMNS}`,
-    [id, familyId, name, categoryId, priority, quantity, unit, notes]
+    [
+      id,
+      familyId,
+      name,
+      productName || name,
+      brand,
+      Boolean(isPackage),
+      packageQuantity,
+      packageUnit,
+      categoryId,
+      priority,
+      quantity,
+      unit,
+      notes
+    ]
   )
   return itemModel.fromRow(rows[0])
 }

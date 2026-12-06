@@ -14,6 +14,10 @@
   const unitPriceValue = override ? override.unitPrice : item.unitPriceText || ''
   const noteValue = override ? override.note : item.note || ''
   const unitValue = (override && override.unit) ? override.unit : item.unit
+  const hasPackage = Boolean(item.isPackage && item.packageText)
+  const compareMeasure = hasPackage ? item.packageQuantityText || '' : quantityValue
+  const compareUnit = hasPackage ? item.packageUnit || unitValue : unitValue
+  const compareCount = hasPackage ? quantityValue : '1'
   const situationClass =
     boughtValue === 'true'
       ? 'situation-bought'
@@ -58,6 +62,12 @@
           >
             <span data-line-total>R$ <%= lineTotalText %></span>
           </button>
+          <% if (item.brand) { %>
+          <span class="cart-brand"><%= item.brand %></span>
+          <% } %>
+          <% if (item.isPackage && item.packageText) { %>
+          <span class="cart-package"><%= item.quantityText %> × <%= item.packageText %></span>
+          <% } %>
         </span>
       </span>
       <span class="cart-summary-side">
@@ -172,6 +182,13 @@
         </div>
       </div>
 
+      <% if (item.isPackage && item.packageText) { %>
+      <p class="cart-package-info muted small">
+        Embalagem: <strong><%= item.packageText %></strong>
+        (<%= item.quantityText %> × <%= item.packageText %>).
+      </p>
+      <% } %>
+
       <div class="field">
         <label for="cart-unit-price-<%= item.itemId %>">Preço unitário (R$)</label>
         <input
@@ -228,7 +245,7 @@
         </a>
         <a
           class="link-muted"
-          href="/comparar?item=<%= item.itemId %>&name=<%= encodeURIComponent(item.name) %>&quantity=<%= encodeURIComponent(quantityValue) %>&unit=<%= encodeURIComponent(unitValue) %>&price=<%= encodeURIComponent(item.priceText || '') %>"
+          href="/comparar?item=<%= item.itemId %>&name=<%= encodeURIComponent(item.name) %>&quantity=<%= encodeURIComponent(compareMeasure) %>&unit=<%= encodeURIComponent(compareUnit) %>&count=<%= encodeURIComponent(compareCount) %>&price=<%= encodeURIComponent(item.priceText || '') %>"
           aria-label="Comparar ofertas de <%= item.name %>"
         >
           Comparar

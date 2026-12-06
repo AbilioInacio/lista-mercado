@@ -3,7 +3,14 @@
     <p class="item-name"><%= item.name %></p>
     <p class="item-meta">
       <span class="priority-badge priority-<%= item.priority %>"><%= item.priorityLabel %></span>
+      <% if (item.brand) { %>
+      <span class="brand-text"><%= item.brand %></span>
+      <% } %>
+      <% if (item.isPackage && item.packageText) { %>
+      <span><%= item.quantityText %> × <%= item.packageText %></span>
+      <% } else { %>
       <span><%= item.quantityText %> <%= item.unit %></span>
+      <% } %>
       <% if (item.authorName) { %>
       <span>por <%= item.authorName %></span>
       <% } %>

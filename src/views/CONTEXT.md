@@ -27,25 +27,25 @@ Não há biblioteca de layout. Cada página segue:
 | `partials/flash.ejs` | Mensagens de sucesso/erro da sessão |
 | `partials/theme-switcher.ejs` | Formulário Auto/Claro/Escuro reutilizado no menu (mobile) e no rodapé (desktop) |
 | `partials/footer.ejs` | Rodapé, seletor de tema (desktop) e script `/js/app.js` |
-| `partials/item-fields.ejs` | Campos reutilizáveis de item: nome, categoria, prioridade, quantidade + unidade e observação |
-| `partials/item-card.ejs` | Item na lista: nome, prioridade, quantidade, autor, observação, preços, editar e remover |
+| `partials/item-fields.ejs` | Campos reutilizáveis: produto com `<datalist>`, marca, embalagem, categoria, prioridade, quantidade + unidade, observação e preço visto opcional |
+| `partials/item-card.ejs` | Item na lista: produto, marca, embalagem, prioridade, autor, observação, preços, editar e remover |
 | `partials/price-sparkline.ejs` | Sparkline SVG do preço unitário (sem JavaScript): linha, pontos pagos/vistos, `role="img"` e legenda |
 | `partials/purchase-item.ejs` | Item do checklist antigo: situação em segmented control, quantidade, preço, observação em `<details>` e salvar |
-| `partials/cart-item.ejs` | Item compacto do carrinho: `<details>/<summary>` com nome, selo de situação, chips de quantidade/preço, botão ✓ e chevron; ao abrir, situação, quantidade com setinhas, unidade, preço unitário, total, último preço, observação e links |
+| `partials/cart-item.ejs` | Item compacto do carrinho: `<details>/<summary>` com produto, marca, embalagem, selo de situação, chips de quantidade/preço, botão ✓ e chevron; ao abrir, situação, quantidade com setinhas, unidade, preço unitário, total, último preço, observação e links |
 | `auth/login.ejs` | Formulário de login (e-mail + senha) |
 | `auth/registro.ejs` | Formulário de registro (nome, e-mail, senha, confirmação) |
 | `family/index.ejs` | Nome editável, código de convite, rotação e lista de membros |
 | `family/entrar.ejs` | Entrar em outra família por código, com aviso e confirmação de descarte |
-| `items/index.ejs` | Lista pendente agrupada por categoria, bloco “Adicionar item” em tile, filtros estilizados e estado vazio |
-| `items/form.ejs` | Edição de item |
-| `items/prices.ejs` | Histórico de preço do item: resumo pago/visto, melhor loja, “Comparar mercados”, sparkline, registros e ações (reativar/comparar) |
+| `items/index.ejs` | Lista pendente agrupada por categoria, bloco “Adicionar item” com produto/marca/embalagem e preço opcional, filtros estilizados e estado vazio |
+| `items/form.ejs` | Edição de item/produto, marca e embalagem (sem preço) |
+| `items/prices.ejs` | Histórico unificado: resumo pago/visto, melhor loja, formulário de registro manual, “Comparar mercados”, sparkline, registros e ações (reativar/comparar) |
 | `comparison/index.ejs` | Calculadora A × B: duas fichas com preço, medida por unidade, unidade e quantos; resultado em `aria-live`, selo “Mais barato” e `<noscript>`; contexto do item e melhor loja opcionais |
 | `categories/index.ejs` | Categorias com criação inline (aberta quando não há categorias), renomear e remover |
 | `purchases/start.ejs` | Início do carrinho (“Meu carrinho”): loja opcional com padrão “Mercado”; sem itens pendentes mostra aviso e ação para adicionar |
 | `purchases/cart.ejs` | Modo mercado: loja editável, bloco “Adicionar produto” (mesmo partial da lista), filtros retráteis, lista compacta, salvar/finalizar em lote, cancelar, rodapé fixo com total previsto e diálogo de saída |
 | `purchases/show.ejs` | Checklist antigo (M3), mantido para referência; não é mais renderizado pelas rotas |
 | `history/index.ejs` | Lista de compras finalizadas: loja, data, autor, contagens, total gasto e link para o detalhe |
-| `history/show.ejs` | Detalhe somente leitura: resumo, itens por categoria, situação, quantidade, total da linha, preço unitário, quem marcou e observações |
+| `history/show.ejs` | Detalhe somente leitura: resumo, itens por categoria, marca/embalagem, situação, quantidade, total da linha, preço unitário, quem marcou e observações |
 | `errors/403.ejs` | Acesso negado com mensagem específica (ex.: CSRF) e atalho para novo login |
 | `errors/404.ejs` | Página não encontrada: caminho (rota inexistente) ou mensagem do recurso |
 | `errors/409.ejs` | Conflito com o estado atual, com mensagem do service |
@@ -74,6 +74,7 @@ Não há biblioteca de layout. Cada página segue:
 - O botão ✓ usa `formaction` para `/carrinho/:id/pegar/:itemId`; o form do novo produto reutiliza `partials/item-fields.ejs` com `openForm` em caso de erro.
 - O diálogo `#cart-leave-dialog` é nativo (`<dialog>`), com botões `data-leave-save`, `data-leave-discard` e `data-leave-cancel`; o JS preenche `[data-cart-next]` antes de salvar.
 - O rodapé do carrinho é fixo no mobile (com `padding-bottom` no container) e estático no desktop.
+- `items.name` é o produto (nome-base); `brand` e a embalagem são exibidos como metadados (`Italac · 2 × 800 g`), nunca concatenados no nome.
 - `comparison/index.ejs` recebe `offerA`, `offerB`, `units`, `item`, `summary` e `storePrices`; não há `<form>` nem POST.
 - As duas fichas usam `data-offer="A|B"` e os campos `data-offer-price/measure/unit/count`; `calculator.js` preenche `[data-offer-total]`, `[data-offer-result]` e o bloco `[data-calculator-result]`, além de alternar `.is-cheapest` e o selo textual.
 - O resultado é um bloco `aria-live="polite"` (sem tabela) e o `<noscript>` avisa que o cálculo precisa de JavaScript.

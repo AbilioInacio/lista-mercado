@@ -382,6 +382,104 @@ test('fluxos críticos de auth, itens, compra, histórico e preços', async (t) 
       await purchaseService.cancelCart(ana, cart.id)
     })
 
+    await t.test('preços vistos, mercados e embalagem (M12)', async () => {
+      const cart = await purchaseService.startCart(ana, {
+        storeName: 'Mercado M12',
+        notes: ''
+      })
+
+      const added = await purchaseService.addItemToCart(ana, cart.id, {
+        productName: 'Leite integral Teste M12',
+        brand: 'Italac',
+        isPackage: 'on',
+        packageQuantity: '1',
+        packageUnit: 'L',
+        quantity: '2',
+        unit: 'un',
+        priority: '2',
+        price: '4,99'
+      })
+
+      assert.equal(added.item.name, 'Leite integral Teste M12')
+      assert.equal(added.item.productName, 'Leite integral Teste M12')
+      assert.equal(added.item.brand, 'Italac')
+      assert.equal(added.item.isPackage, true)
+      assert.equal(added.item.packageText, '1 L')
+      assert.equal(added.line.unit, 'un')
+      assert.equal(added.line.priceText, '9,98')
+      assert.equal(added.line.packageText, '1 L')
+
+      const seen = await priceService.registerObservation(ana, added.item.id, {
+        storeName: '  Mercado   M12 Teste ',
+        kind: 'seen',
+        unitPrice: '3,99',
+        quantity: '1',
+        unit: 'un',
+        note: 'teste M12'
+      })
+      assert.equal(seen.observation.storeName, 'Mercado M12 Teste')
+      assert.equal(seen.observation.packageText, '1 L')
+      assert.equal(seen.observation.kind, 'seen')
+
+      const context = await priceService.getItemPrices(ana, added.item.id)
+      assert.equal(context.prices.length, 1)
+      assert.equal(context.summary.seenCount, 1)
+      assert.equal(context.prices[0].normalizedText, 'R$ 3,99/L')
+      assert.equal(
+        context.stores.some((store) => store.name === 'Mercado M12 Teste'),
+        true
+      )
+
+      const store = context.stores.find((item) => item.name === 'Mercado M12 Teste')
+      const paid = await priceService.registerObservation(ana, added.item.id, {
+        storeId: store.id,
+        storeName: '',
+        kind: 'paid',
+        unitPrice: '4,49',
+        quantity: '1',
+        unit: 'un'
+      })
+      assert.equal(paid.observation.storeName, 'Mercado M12 Teste')
+      assert.equal(paid.observation.kind, 'paid')
+
+      const history = await priceService.getItemPrices(ana, added.item.id)
+      assert.equal(history.prices.length, 2)
+      assert.equal(history.summary.seenCount, 1)
+      assert.equal(history.summary.paidCount, 1)
+      assert.equal(history.summary.bestStoreName, 'Mercado M12 Teste')
+      assert.equal(history.storePrices[0].unitPriceText, '4,49')
+      assert.equal(history.sparkline.points.length, 2)
+
+      const suggestions = await reportsRepo.listProductSuggestions(
+        ana.familyId,
+        'Leite integral Teste M12',
+        8
+      )
+      const suggestion = suggestions.find(
+        (item) => item.productName === 'Leite integral Teste M12'
+      )
+      assert.ok(suggestion)
+      assert.equal(suggestion.brand, 'Italac')
+      assert.equal(suggestion.packageQuantityText, '1')
+      assert.equal(suggestion.packageUnit, 'L')
+      assert.equal(suggestion.lastUnitPriceText, '4,49')
+      assert.equal(suggestion.lastStoreName, 'Mercado M12 Teste')
+
+      await assert.rejects(
+        () =>
+          priceService.registerObservation(carlos, added.item.id, {
+            storeName: 'Mercado Carlos',
+            kind: 'seen',
+            unitPrice: '1,00',
+            quantity: '1',
+            unit: 'un'
+          }),
+        NotFoundError
+      )
+
+      await purchaseService.cancelCart(ana, cart.id)
+    })
+
     await t.test('histórico por loja e escopo de preços', async () => {
       const context = await priceService.getItemPrices(ana, itemA.id)
       assert.equal(context.item.id, itemA.id)

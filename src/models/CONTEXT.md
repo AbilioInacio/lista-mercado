@@ -9,14 +9,16 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `errors.js` | `AppError` + `ValidationError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `TooManyRequestsError` (429). Carregam `status`, `code` e `fieldErrors` |
-| `constants.js` | `PRIORITIES` (1 alta, 2 média, 3 baixa), `PRIORITY_LABELS`, `PRIORITY_BY_KEY`, `UNITS` (`un, kg, g, L, ml, m, cm, pct`), limites de item, categoria e compra (`PURCHASE_LIMITS`) e `isUuid` |
+| `constants.js` | `PRIORITIES`, `PRIORITY_LABELS`, `PRIORITY_BY_KEY`, `UNITS` (`un, kg, g, L, ml, m, cm, pct`), `UNIT_GROUPS` (grupo/fator para normalizar por kg/L/m/un), limites de item/categoria/compra/mercado/observação, `PRICE_KINDS`/`PRICE_KIND_VALUES`/`PRICE_KIND_LABELS` e `isUuid` |
 | `user.model.js` | `normalizeName`, `normalizeEmail`, `validateRegistration`, `validateLogin`, `fromRow`, `toPublic`. `fromRow(row, { withSecret: true })` inclui `passwordHash` só para o login |
 | `family.model.js` | `normalizeFamilyName`, `normalizeInviteCode`, `isValidInviteCode`, `validateFamilyName`, `defaultFamilyName`, `fromRow` |
 | `category.model.js` | `normalizeName`, `validateCategoryName` (2–40 caracteres), `fromRow` (inclui `itemCount` quando a query trouxer `item_count`) |
-| `item.model.js` | `normalizeName`, `normalizeNotes`, `parseQuantity`, `parsePriority`, `canonicalQuantity`, `formatQuantity`, `validateItem`, `validateQuickItem` (atalho “só adicionar”: só o nome obrigatório, resto em defaults) e `fromRow` |
-| `purchase.model.js` | `validateStart` (loja opcional com padrão “Mercado” + observação), `validateChecklistItem` (checklist antiga), `validateCartEntry` (situação, quantidade, unidade, preço unitário e observação), `parsePrice`/`formatPrice`, `moneyToCents`, `centsToDecimal`, `quantityToMilli`, `lineTotalCents`, `parseBought`, `safeNextPath` (redirect interno do “Salvar e sair”), leitura de lote (`entriesFromCartBody`, `cartValuesFromBody`), conversores de compra, item (inclui último preço e unidade da compra) e resumo (total previsto), formatadores de data e helpers de formulário |
+| `item.model.js` | `normalizeName`, `normalizeNotes`, `parseQuantity`, `parsePriority`, `parseIsPackage`, `canonicalQuantity`, `formatQuantity`, `validateItem` (inclui produto/nome-base, marca e embalagem), `validateQuickItem` (atalho “só adicionar”: só o nome obrigatório, resto em defaults) e `fromRow` (expõe `productName`, `brand`, `packageText`...) |
+| `purchase.model.js` | `validateStart` (loja opcional com padrão “Mercado” + observação), `validateChecklistItem` (checklist antiga), `validateCartEntry` (situação, quantidade, unidade, preço unitário e observação), `parsePrice`/`formatPrice`, `moneyToCents`, `centsToDecimal`, `quantityToMilli`, `lineTotalCents`, `parseBought`, `safeNextPath` (redirect interno do “Salvar e sair”), leitura de lote (`entriesFromCartBody`, `cartValuesFromBody`), conversores de compra (inclui `storeId`), item (inclui último preço, unidade da compra e snapshot da embalagem) e resumo (total previsto), formatadores de data e helpers de formulário |
 | `report.model.js` | `fromHistoryRow` (nº de itens, contagens por situação e total gasto para a lista do histórico) |
-| `price.model.js` | `toCents` (dinheiro em string → centavos inteiros só para cálculo), `fromPriceRow` (linha da view `item_prices`: pago/visto, total, quantidade e unitário em texto) e `fromStorePriceRow` (melhor unitário por loja) |
+| `price.model.js` | `toCents` (dinheiro em string → centavos inteiros só para cálculo), `normalizedPrice` (preço por kg/L/m/un, incluindo `quantidade × conteúdo` de embalagem), `fromPriceRow` (origem compra/registro, pago/visto, total, quantidade, unitário, snapshot e normalizado) e `fromStorePriceRow` (melhor unitário por loja) |
+| `store.model.js` | `normalizeName` (trim + colapso de espaços), `validateStoreName` (2–80) e `fromRow` |
+| `price-observation.model.js` | `normalizeKind`, `validateObservation` (mercado, visto/pago, preço unitário, quantidade, unidade, conteúdo de embalagem e observação), `fromRow`, `emptyValues` e `valuesFromBody` |
 
 ## Contrato
 
@@ -43,6 +45,11 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 - `safeNextPath` só aceita caminho interno começando com `/` (bloqueia `//`, `\`, quebra de linha e URL absoluta).
 - O lote do carrinho é todo-ou-nada: se qualquer item falhar, o service devolve erros por `itemId` e nada é gravado.
 - `m` e `cm` (comprimento) entraram no M11 e valem também no cadastro de itens e no item da compra; a normalização da calculadora fica no frontend, não nesta camada.
+- **Produto (nome-base)**: `items.name` e `items.product_name` são o mesmo produto (ex.: “Leite integral”); marca e embalagem são atributos separados. O formulário novo envia `productName`; `name` fica por compatibilidade e recebe o mesmo valor.
+- **Embalagem**: quando `isPackage` é verdadeiro, `packageQuantity` (> 0) e `packageUnit` (unidade válida) são obrigatórios; sem o marcador, os dois ficam `null`.
+- **Mercado**: nome normalizado com trim e colapso de espaços; caixa/espaço não duplicam. Acentos continuam distintos (decisão do M12).
+- **Observação de preço**: `kind` é `seen` (visto) ou `paid` (pago); preço é unitário (string com 2 casas), quantidade > 0, unidade válida e embalagem opcional em par quantidade + unidade.
+- **Normalização**: com embalagem, o conteúdo é `quantidade × packageQuantity` na unidade do conteúdo; sem embalagem, usa `quantity` + `unit`. O resultado é exibido por kg/L/m/un (ou por 100 quando fica abaixo de R$ 0,10).
 
 ## Depende de / é usado por
 

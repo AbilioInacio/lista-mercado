@@ -10,12 +10,13 @@ Telas do modo mercado: início do carrinho, carrinho compacto (compra aberta) e 
 | --- | --- |
 | `CONTEXT.md` | Este arquivo |
 | `start.ejs` | “Meu carrinho”: loja opcional com padrão “Mercado”; sem itens pendentes mostra aviso e ação para adicionar |
-| `cart.ejs` | Carrinho compacto: loja editável, “Adicionar produto”, filtros retráteis, lista, salvar/finalizar em lote, cancelar, rodapé fixo e diálogo de saída |
+| `cart.ejs` | Carrinho compacto: loja editável, “Adicionar produto” com produto/marca/embalagem, filtros retráteis, lista, salvar/finalizar em lote, cancelar, rodapé fixo e diálogo de saída |
 | `show.ejs` | Checklist antigo (M3), mantido para referência; não é mais renderizado pelas rotas |
 
 ## Convenções
 
-- Recebe `groups`, `summary`, `filters`, `filterQuery`, `itemErrors`, `itemOverrides`, `storeErrors`, `addItemErrors` e `addItemValues`; a view não agrupa nem calcula total.
+- Recebe `groups`, `summary`, `filters`, `filterQuery`, `itemErrors`, `itemOverrides`, `storeErrors`, `addItemErrors`, `addItemValues` e `productSuggestions`; a view não agrupa nem calcula total.
+- O formulário de produto usa `item-fields.ejs` com `showPrice: false`; o preço unitário do carrinho é campo próprio.
 - Filtros em `<details class="cart-filters">`, abertos só quando há filtro ativo.
 - O bloco “Adicionar produto” fica **fora** do form em lote (não aninhar forms) e reutiliza `item-fields.ejs`.
 - O ✓ usa `formaction` para `/carrinho/:id/pegar/:itemId`.

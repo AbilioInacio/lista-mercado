@@ -10,7 +10,14 @@
       <h1><%= item.name %></h1>
       <p class="item-meta">
         <span class="priority-badge priority-<%= item.priority %>"><%= item.priorityLabel %></span>
+        <% if (item.brand) { %>
+        <span class="brand-text"><%= item.brand %></span>
+        <% } %>
+        <% if (item.isPackage && item.packageText) { %>
+        <span><%= item.quantityText %> × <%= item.packageText %></span>
+        <% } else { %>
         <span><%= item.quantityText %> <%= item.unit %></span>
+        <% } %>
         <% if (item.categoryName) { %>
         <span><%= item.categoryName %></span>
         <% } %>
@@ -72,6 +79,153 @@
     </p>
   </section>
 
+  <%
+    const priceForm = locals.priceValues || {}
+    const priceErrs = locals.priceErrors || {}
+    const priceStores = locals.stores || []
+    const priceUnit = priceForm.unit || item.unit
+  %>
+  <section class="card price-form-card" aria-label="Registrar preço">
+    <div class="group-head">
+      <h2>Registrar preço</h2>
+    </div>
+
+    <% if (priceErrs.form) { %>
+    <p class="alert alert-error"><%= priceErrs.form %></p>
+    <% } %>
+
+    <form method="post" action="/itens/<%= item.id %>/precos" class="form price-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <fieldset class="status-options price-kind">
+        <legend>Tipo</legend>
+        <label>
+          <input type="radio" name="kind" value="seen" <%= priceForm.kind !== 'paid' ? 'checked' : '' %> />
+          Visto
+        </label>
+        <label>
+          <input type="radio" name="kind" value="paid" <%= priceForm.kind === 'paid' ? 'checked' : '' %> />
+          Pago
+        </label>
+      </fieldset>
+      <% if (priceErrs.kind) { %>
+      <p class="field-error"><%= priceErrs.kind %></p>
+      <% } %>
+
+      <div class="field-row price-form-row">
+        <div class="field">
+          <label for="price-store">Mercado</label>
+          <select id="price-store" name="storeId">
+            <option value="">Novo mercado</option>
+            <% priceStores.forEach((store) => { %>
+            <option
+              value="<%= store.id %>"
+              <%= String(priceForm.storeId) === String(store.id) ? 'selected' : '' %>
+            >
+              <%= store.name %>
+            </option>
+            <% }) %>
+          </select>
+          <% if (priceErrs.storeId) { %>
+          <p class="field-error"><%= priceErrs.storeId %></p>
+          <% } %>
+        </div>
+
+        <div class="field">
+          <label for="price-store-name">Ou digite um mercado novo</label>
+          <input
+            id="price-store-name"
+            name="storeName"
+            type="text"
+            maxlength="80"
+            placeholder="Ex.: Mercado Central"
+            value="<%= priceForm.storeName || '' %>"
+          />
+          <% if (priceErrs.storeName) { %>
+          <p class="field-error"><%= priceErrs.storeName %></p>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="field-row price-form-row">
+        <div class="field">
+          <label for="price-unit-price">Preço unitário (R$)</label>
+          <input
+            id="price-unit-price"
+            name="unitPrice"
+            type="text"
+            inputmode="decimal"
+            maxlength="9"
+            placeholder="0,00"
+            value="<%= priceForm.unitPrice || '' %>"
+          />
+          <% if (priceErrs.unitPrice) { %>
+          <p class="field-error"><%= priceErrs.unitPrice %></p>
+          <% } %>
+        </div>
+
+        <div class="field">
+          <label for="price-quantity">Quantidade</label>
+          <input
+            id="price-quantity"
+            name="quantity"
+            type="text"
+            inputmode="decimal"
+            maxlength="9"
+            value="<%= priceForm.quantity || '1' %>"
+          />
+          <% if (priceErrs.quantity) { %>
+          <p class="field-error"><%= priceErrs.quantity %></p>
+          <% } %>
+        </div>
+
+        <div class="field">
+          <label for="price-unit">Unidade</label>
+          <select id="price-unit" name="unit">
+            <% units.forEach((unit) => { %>
+            <option
+              value="<%= unit.value %>"
+              <%= String(unit.value) === String(priceUnit) ? 'selected' : '' %>
+            >
+              <%= unit.label %>
+            </option>
+            <% }) %>
+          </select>
+          <% if (priceErrs.unit) { %>
+          <p class="field-error"><%= priceErrs.unit %></p>
+          <% } %>
+        </div>
+      </div>
+
+      <% if (item.isPackage && item.packageText) { %>
+      <p class="muted small">
+        Embalagem do item: <strong><%= item.packageText %></strong>.
+        O conteúdo entra no custo normalizado.
+      </p>
+      <input type="hidden" name="packageQuantity" value="<%= item.packageQuantity %>" />
+      <input type="hidden" name="packageUnit" value="<%= item.packageUnit %>" />
+      <% } %>
+
+      <div class="field">
+        <label for="price-note">Observação (opcional)</label>
+        <input
+          id="price-note"
+          name="note"
+          type="text"
+          maxlength="500"
+          value="<%= priceForm.note || '' %>"
+        />
+        <% if (priceErrs.note) { %>
+        <p class="field-error"><%= priceErrs.note %></p>
+        <% } %>
+      </div>
+
+      <div class="form-actions">
+        <button class="button" type="submit">Registrar preço</button>
+      </div>
+    </form>
+  </section>
+
   <section class="card comparison-stores" aria-label="Comparar mercados">
     <div class="group-head">
       <h2>Comparar mercados</h2>
@@ -80,8 +234,8 @@
 
     <% if (storePrices.length === 0) { %>
     <p class="muted small">
-      Ainda não há preços pagos em compras finalizadas. O comparador também aceita
-      ofertas digitadas manualmente.
+      Ainda não há preços pagos registrados. O comparador também aceita ofertas
+      digitadas manualmente.
     </p>
     <% } else { %>
     <ul class="compare-store-list">
@@ -110,8 +264,8 @@
   <section class="card empty-state">
     <h2>Nenhum preço registrado ainda</h2>
     <p class="muted">
-      Os preços aparecem aqui quando você informa o valor de um item durante uma
-      ida ao mercado.
+      Os preços aparecem aqui quando você informa o valor durante uma ida ao
+      mercado ou registra um preço visto manualmente no formulário acima.
     </p>
     <p><a class="button" href="/carrinho">Abrir carrinho</a></p>
   </section>
@@ -143,17 +297,27 @@
             <span class="situation-badge situation-<%= price.bought ? 'bought' : 'seen' %>">
               <%= price.situationLabel %>
             </span>
+            <span class="source-badge source-<%= price.source %>"><%= price.sourceLabel %></span>
             <%= price.storeName %>
           </p>
           <p class="item-meta">
             <span><%= price.finishedAtText %></span>
-            <span><%= price.quantityText %> unidade(s)</span>
+            <span><%= price.quantityText %> <%= price.unit || item.unit %></span>
+            <% if (price.packageText) { %>
+            <span>Embalagem: <%= price.packageText %></span>
+            <% } %>
           </p>
+          <% if (price.note) { %>
+          <p class="item-notes"><%= price.note %></p>
+          <% } %>
         </div>
         <div class="price-values">
           <p class="price-total">R$ <%= price.priceText %></p>
           <% if (price.unitPriceText) { %>
-          <p class="price-unit">R$ <%= price.unitPriceText %> / unidade</p>
+          <p class="price-unit">R$ <%= price.unitPriceText %> / <%= price.unit || item.unit %></p>
+          <% } %>
+          <% if (price.normalizedText) { %>
+          <p class="price-normalized">Normalizado: <%= price.normalizedText %></p>
           <% } %>
         </div>
       </li>

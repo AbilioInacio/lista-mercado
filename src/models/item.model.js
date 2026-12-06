@@ -47,6 +47,15 @@ function parsePriority(value) {
   return priority === undefined ? null : priority
 }
 
+/** Checkbox "É embalagem": aceita on/1/true/sim; vazio/0/false/off = não. */
+function parseIsPackage(value) {
+  if (value === undefined || value === null || value === '') return false
+  if (typeof value === 'boolean') return value
+
+  const key = String(value).trim().toLowerCase()
+  return ['1', 'true', 'on', 'sim', 'yes'].includes(key)
+}
+
 function canonicalQuantity(value) {
   const text = String(value === undefined || value === null ? '' : value).replace(',', '.')
 
@@ -66,12 +75,43 @@ function formatQuantity(value) {
 function validateItem(input = {}) {
   const errors = {}
 
-  const name = normalizeName(input.name)
-  if (name.length < ITEM_LIMITS.nameMin) {
-    errors.name = `Informe o nome do item (mínimo ${ITEM_LIMITS.nameMin} caracteres).`
+  // O produto é o nome exibido e a base de agrupamento das variantes (M13).
+  const productName = normalizeName(input.productName) || normalizeName(input.name)
+  const name = productName
+  const nameError =
+    productName.length < ITEM_LIMITS.nameMin
+      ? `Informe o produto (mínimo ${ITEM_LIMITS.nameMin} caracteres).`
+      : productName.length > ITEM_LIMITS.nameMax
+        ? `O produto deve ter no máximo ${ITEM_LIMITS.nameMax} caracteres.`
+        : null
+
+  if (nameError) {
+    // `name` fica por compatibilidade com o formulário antigo; `productName` é o campo novo.
+    errors.name = nameError
+    errors.productName = nameError
   }
-  if (name.length > ITEM_LIMITS.nameMax) {
-    errors.name = `O nome do item deve ter no máximo ${ITEM_LIMITS.nameMax} caracteres.`
+
+  const brand = normalizeName(input.brand)
+  if (brand.length > ITEM_LIMITS.nameMax) {
+    errors.brand = `A marca deve ter no máximo ${ITEM_LIMITS.nameMax} caracteres.`
+  }
+
+  const isPackage = parseIsPackage(input.isPackage)
+  let packageQuantity = null
+  let packageUnit = null
+
+  if (isPackage) {
+    packageQuantity = parseQuantity(input.packageQuantity)
+    if (packageQuantity === null) {
+      errors.packageQuantity = `Informe o conteúdo da embalagem (0,001 a ${ITEM_LIMITS.quantityMax}).`
+    }
+
+    const rawPackageUnit = String(input.packageUnit || '').trim()
+    if (!UNIT_VALUES.includes(rawPackageUnit)) {
+      errors.packageUnit = 'Escolha uma unidade válida para o conteúdo.'
+    } else {
+      packageUnit = rawPackageUnit
+    }
   }
 
   const categoryId = String(input.categoryId || '').trim()
@@ -99,6 +139,11 @@ function validateItem(input = {}) {
 
   return {
     name,
+    productName,
+    brand: brand || null,
+    isPackage,
+    packageQuantity,
+    packageUnit,
     categoryId: categoryId || null,
     priority,
     quantity,
@@ -114,13 +159,13 @@ function validateItem(input = {}) {
  */
 function validateQuickItem(input = {}) {
   const errors = {}
-  const name = normalizeName(input.name)
+  const name = normalizeName(input.productName) || normalizeName(input.name)
 
   if (name.length < ITEM_LIMITS.nameMin) {
-    errors.name = `Informe o nome do item (mínimo ${ITEM_LIMITS.nameMin} caracteres).`
+    errors.name = `Informe o produto (mínimo ${ITEM_LIMITS.nameMin} caracteres).`
   }
   if (name.length > ITEM_LIMITS.nameMax) {
-    errors.name = `O nome do item deve ter no máximo ${ITEM_LIMITS.nameMax} caracteres.`
+    errors.name = `O produto deve ter no máximo ${ITEM_LIMITS.nameMax} caracteres.`
   }
 
   if (Object.keys(errors).length > 0) throw new ValidationError(errors)
@@ -134,6 +179,11 @@ function validateQuickItem(input = {}) {
 
   return {
     name,
+    productName: name,
+    brand: null,
+    isPackage: false,
+    packageQuantity: null,
+    packageUnit: null,
     categoryId: isUuid(categoryId) ? categoryId : null,
     priority: parsePriority(input.priority) || 2,
     quantity: rawQuantity ? parseQuantity(rawQuantity) || '1' : '1',
@@ -145,10 +195,29 @@ function validateQuickItem(input = {}) {
 function fromRow(row) {
   if (!row) return null
 
+  const isPackage = Boolean(row.is_package)
+  const productName = row.product_name || row.name
+  const packageQuantity =
+    row.package_quantity === null || row.package_quantity === undefined
+      ? null
+      : canonicalQuantity(row.package_quantity)
+  const packageUnit = row.package_unit || null
+
   return {
     id: row.id,
     familyId: row.family_id,
-    name: row.name,
+    name: productName,
+    productName,
+    brand: row.brand || null,
+    isPackage,
+    packageQuantity,
+    packageQuantityText:
+      packageQuantity === null ? null : formatQuantity(packageQuantity),
+    packageUnit,
+    packageText:
+      isPackage && packageQuantity !== null && packageUnit
+        ? `${formatQuantity(packageQuantity)} ${packageUnit}`
+        : null,
     categoryId: row.category_id,
     priority: row.priority,
     priorityLabel: PRIORITY_LABELS[row.priority] || String(row.priority),
@@ -173,6 +242,7 @@ module.exports = {
   normalizeNotes,
   parseQuantity,
   parsePriority,
+  parseIsPackage,
   canonicalQuantity,
   formatQuantity,
   validateItem,

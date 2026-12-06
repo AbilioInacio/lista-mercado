@@ -3,6 +3,7 @@
 const express = require('express')
 
 const purchaseService = require('../services/purchase.service')
+const itemService = require('../services/item.service')
 const purchaseModel = require('../models/purchase.model')
 const { requireFamily } = require('../middleware/auth')
 const { ValidationError, ConflictError } = require('../models/errors')
@@ -185,15 +186,7 @@ router.post('/carrinho/:id/salvar', async (req, res, next) => {
 })
 
 router.post('/carrinho/:id/itens', async (req, res, next) => {
-  const values = {
-    name: req.body.name || '',
-    categoryId: req.body.categoryId || '',
-    priority: req.body.priority || '',
-    quantity: req.body.quantity || '1',
-    unit: req.body.unit || 'un',
-    notes: req.body.notes || '',
-    price: req.body.price || ''
-  }
+  const values = itemService.valuesFromBody(req.body)
 
   try {
     const { item } = await purchaseService.addItemToCart(req.user, req.params.id, req.body)

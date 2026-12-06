@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Folha de estilo única do app: design system mobile-first com tokens “Mercado da Família”, temas claro/escuro e componentes (topbar, menu, cards, formulários, listas, carrinho e calculadora de comparação).
+Folha de estilo única do app: design system mobile-first com tokens “Mercado da Família”, temas claro/escuro e componentes (topbar, menu, cards, formulários, listas, produto/marca/embalagem, carrinho, preços e calculadora de comparação).
 
 ## O que cada arquivo faz
 
@@ -30,3 +30,4 @@ Folha de estilo única do app: design system mobile-first com tokens “Mercado 
 - Ao mudar o CSS, atualizar o `?v=` no `head.ejs`; em produção o cache é de 1h.
 - Não remover `:focus-visible` sem substituto equivalente.
 - Testar 320 px: nenhum elemento pode causar overflow horizontal.
+- As classes `check-field`, `package-fields`, `item-price-optional`, `price-form-row`, `product-suggestions`, `brand-text`, `cart-brand/cart-package`, `price-normalized` e `source-badge` pertencem ao M12 (produto, marca, embalagem, autocomplete e preço manual).

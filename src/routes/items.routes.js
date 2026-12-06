@@ -5,7 +5,9 @@ const express = require('express')
 const itemService = require('../services/item.service')
 const purchaseService = require('../services/purchase.service')
 const priceService = require('../services/price.service')
+const observationModel = require('../models/price-observation.model')
 const { requireFamily } = require('../middleware/auth')
+const { UNITS } = require('../models/constants')
 const { ValidationError } = require('../models/errors')
 
 const router = express.Router()
@@ -46,6 +48,18 @@ router.get('/', requireFamily, async (req, res, next) => {
   }
 })
 
+router.get('/itens/sugestoes', requireFamily, async (req, res, next) => {
+  try {
+    const suggestions = await itemService.searchProductSuggestions(
+      req.user,
+      req.query.q
+    )
+    return res.json(suggestions)
+  } catch (err) {
+    return next(err)
+  }
+})
+
 router.post('/itens', requireFamily, async (req, res, next) => {
   const values = itemService.valuesFromBody(req.body)
 
@@ -76,9 +90,36 @@ router.get('/itens/:id/precos', requireFamily, async (req, res, next) => {
 
     return res.render('items/prices', {
       title: `Preços de ${context.item.name}`,
-      ...context
+      ...context,
+      units: UNITS,
+      priceErrors: {},
+      priceValues: observationModel.emptyValues()
     })
   } catch (err) {
+    return next(err)
+  }
+})
+
+router.post('/itens/:id/precos', requireFamily, async (req, res, next) => {
+  try {
+    await priceService.registerObservation(req.user, req.params.id, req.body)
+    req.flash('success', 'Preço registrado no histórico.')
+    return res.redirect(`/itens/${req.params.id}/precos`)
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      try {
+        const context = await priceService.getItemPrices(req.user, req.params.id)
+        return res.status(err.status).render('items/prices', {
+          title: `Preços de ${context.item.name}`,
+          ...context,
+          units: UNITS,
+          priceErrors: err.fieldErrors || { form: err.message },
+          priceValues: observationModel.valuesFromBody(req.body)
+        })
+      } catch (renderErr) {
+        return next(renderErr)
+      }
+    }
     return next(err)
   }
 })

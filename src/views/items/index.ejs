@@ -60,7 +60,16 @@
 
       <form method="post" action="/itens" class="form">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-        <%- include('../partials/item-fields', { values, categories, units, priorities, errors }) %>
+        <%- include('../partials/item-fields', {
+          values,
+          categories,
+          units,
+          priorities,
+          errors,
+          stores,
+          productSuggestions,
+          showPrice: true
+        }) %>
         <button class="button" type="submit">Adicionar à lista</button>
       </form>
     </div>

@@ -8,9 +8,9 @@ Testes automatizados do MVP usando o runner nativo `node:test` (sem framework ou
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `models.test.js` | Unitários sem banco: `parsePrice`/`formatPrice`, `parseBought`, quantidade, `price.toCents`, preço unitário/total da linha em centavos, validação do lote do carrinho e `buildSparkline` (0, 1 e vários pontos) |
+| `models.test.js` | Unitários sem banco: `parsePrice`/`formatPrice`, `parseBought`, quantidade, `price.toCents`, preço unitário/total da linha em centavos, validação do lote do carrinho, produto/marca/embalagem, observação de preço, normalização por conteúdo e `buildSparkline` (0, 1 e vários pontos) |
 | `calculator.test.js` | Unitários da calculadora A × B (sem DOM): normalização por kg/L/m/cm/un, multiplicador vazio, base mista, entrada inválida, economia no mesmo tamanho, empate, contagem/pct e parse pt-BR |
-| `services.test.js` | Integração com banco: registro/login, item, compra até finalizar, histórico (lista e detalhe), preços pagos/vistos, reativação, carrinho em lote, melhor loja e escopo por família |
+| `services.test.js` | Integração com banco: registro/login, item, compra até finalizar, histórico (lista e detalhe), preços pagos/vistos, reativação, carrinho em lote, melhor loja, escopo por família e M12 (produto/marca/embalagem, mercado reutilizado, observação manual e sugestões) |
 
 ## Como rodar
 
@@ -28,6 +28,7 @@ O runner é `node --test "tests/**/*.test.js"` (script `test` do `package.json`)
 - Criam usuários/famílias com e-mails únicos `@teste.local` e removem **somente** esses dados no `finally`.
 - Nenhum teste toca na conta real nem na `Família Demo`.
 - Os contadores de `users`, `families`, `items`, `purchases` e `purchase_items` são comparados antes/depois para detectar vazamento.
+- A cobertura atual é **41 testes**: 9 da calculadora, 21 de modelos e o fluxo de integração com 10 subtarefas.
 - O pool é fechado no final de cada arquivo.
 
 ## Armadilhas

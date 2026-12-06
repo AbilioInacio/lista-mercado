@@ -307,6 +307,173 @@ if (cartForm) {
   })
 }
 
+// ── M12: produto, marca, embalagem e preço no cadastro ────
+const productInputs = [...document.querySelectorAll('[data-product-input]')]
+
+productInputs.forEach((productInput) => {
+  const form = productInput.closest('form')
+  if (!form) return
+
+  const brandInput = form.querySelector('[data-brand-input]')
+  const isPackage = form.querySelector('[data-is-package]')
+  const packageFields = form.querySelector('[data-package-fields]')
+  const packageQuantity = form.querySelector('[name="packageQuantity"]')
+  const packageUnit = form.querySelector('[name="packageUnit"]')
+  const priceInput = form.querySelector('[data-price-input]')
+  const priceMarket = form.querySelector('[data-price-market]')
+  const storeSelect = form.querySelector('[name="storeId"]')
+  const storeNameInput = form.querySelector('[name="storeName"]')
+  const suggestions = form.querySelector('[data-product-suggestions]')
+
+  const normalizeText = (value) => String(value || '').trim().toLowerCase()
+
+  const syncPackage = () => {
+    if (!packageFields || !isPackage) return
+    packageFields.hidden = !isPackage.checked
+  }
+
+  const syncPriceMarket = () => {
+    if (!priceMarket || !priceInput) return
+    priceMarket.hidden = priceInput.value.trim() === ''
+  }
+
+  isPackage?.addEventListener('change', syncPackage)
+  priceInput?.addEventListener('input', syncPriceMarket)
+  syncPackage()
+  syncPriceMarket()
+
+  // O <datalist> do servidor cobre o modo sem JS; com JS, a lista é enriquecida.
+  productInput.removeAttribute('list')
+  if (!suggestions) return
+
+  let timer = null
+  let controller = null
+
+  const hideSuggestions = () => {
+    suggestions.hidden = true
+    suggestions.textContent = ''
+  }
+
+  const renderSuggestions = (items) => {
+    suggestions.textContent = ''
+
+    if (!Array.isArray(items) || items.length === 0) {
+      hideSuggestions()
+      return
+    }
+
+    items.forEach((item) => {
+      const li = document.createElement('li')
+      const button = document.createElement('button')
+      const title = document.createElement('strong')
+      const meta = []
+
+      button.type = 'button'
+      button.className = 'product-suggestion'
+      title.textContent = item.productName
+
+      if (item.brand) meta.push(item.brand)
+      if (item.packageQuantityText) {
+        meta.push(`${item.packageQuantityText} ${item.packageUnit}`)
+      }
+      if (item.lastUnitPriceText) {
+        meta.push(
+          `Último R$ ${item.lastUnitPriceText}${
+            item.lastStoreName ? ` · ${item.lastStoreName}` : ''
+          }`
+        )
+      }
+
+      button.appendChild(title)
+      if (meta.length > 0) {
+        const detail = document.createElement('span')
+        detail.className = 'product-suggestion-meta'
+        detail.textContent = meta.join(' · ')
+        button.appendChild(detail)
+      }
+
+      button.addEventListener('click', () => {
+        productInput.value = item.productName
+        if (brandInput) brandInput.value = item.brand || ''
+        if (isPackage) isPackage.checked = Boolean(item.isPackage)
+        if (packageQuantity) {
+          packageQuantity.value = item.packageQuantityText || item.packageQuantity || ''
+        }
+        if (packageUnit && item.packageUnit) packageUnit.value = item.packageUnit
+
+        if (priceInput && item.lastUnitPriceText) {
+          priceInput.value = item.lastUnitPriceText
+          const details = priceInput.closest('details')
+          if (details) details.open = true
+        }
+
+        if (item.lastStoreName) {
+          const option = storeSelect
+            ? [...storeSelect.options].find(
+                (candidate) =>
+                  normalizeText(candidate.textContent) === normalizeText(item.lastStoreName)
+              )
+            : null
+
+          if (option) storeSelect.value = option.value
+          else if (storeNameInput) storeNameInput.value = item.lastStoreName
+        }
+
+        syncPackage()
+        syncPriceMarket()
+        hideSuggestions()
+        productInput.focus()
+      })
+
+      li.appendChild(button)
+      suggestions.appendChild(li)
+    })
+
+    suggestions.hidden = false
+  }
+
+  const search = async () => {
+    if (controller) controller.abort()
+    controller = new AbortController()
+
+    try {
+      const response = await fetch(
+        `/itens/sugestoes?q=${encodeURIComponent(productInput.value.trim())}`,
+        {
+          headers: { Accept: 'application/json' },
+          signal: controller.signal
+        }
+      )
+
+      if (!response.ok) {
+        hideSuggestions()
+        return
+      }
+
+      renderSuggestions(await response.json())
+    } catch (err) {
+      if (err.name !== 'AbortError') hideSuggestions()
+    }
+  }
+
+  productInput.addEventListener('input', () => {
+    window.clearTimeout(timer)
+    timer = window.setTimeout(search, 250)
+  })
+
+  productInput.addEventListener('focus', () => {
+    if (productInput.value.trim() !== '') search()
+  })
+
+  productInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') hideSuggestions()
+  })
+
+  document.addEventListener('click', (event) => {
+    if (!form.contains(event.target)) hideSuggestions()
+  })
+})
+
 // PWA instalável: registra o service worker mínimo (sem cache offline).
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

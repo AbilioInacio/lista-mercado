@@ -9,8 +9,9 @@ const purchaseModel = require('../models/purchase.model')
  */
 async function syncPending(purchaseId, familyId, client = db) {
   const { rowCount } = await client.query(
-    `INSERT INTO purchase_items (purchase_id, item_id, quantity, unit)
-     SELECT $1, i.id, i.quantity, i.unit
+    `INSERT INTO purchase_items
+       (purchase_id, item_id, quantity, unit, package_quantity, package_unit)
+     SELECT $1, i.id, i.quantity, i.unit, i.package_quantity, i.package_unit
      FROM items i
      WHERE i.family_id = $2 AND i.status = 'pending'
      ON CONFLICT (purchase_id, item_id) DO NOTHING`,
@@ -25,7 +26,10 @@ async function listByPurchase(purchaseId, familyId, filters = {}, client = db) {
             pi.quantity::text AS quantity, pi.price::text AS price,
             pi.unit_price::text AS unit_price, pi.unit AS purchase_unit, pi.note,
             pi.updated_by, pi.updated_at,
-            i.name, i.priority, i.unit, i.category_id, i.notes AS item_notes,
+            i.name, i.product_name, i.brand, i.is_package, i.priority, i.unit,
+            i.category_id, i.notes AS item_notes,
+            coalesce(pi.package_quantity, i.package_quantity)::text AS package_quantity,
+            coalesce(pi.package_unit, i.package_unit) AS package_unit,
             c.name AS category_name, c.position AS category_position,
             u.name AS updated_by_name,
             last_price.unit_price::text AS last_unit_price,
@@ -38,11 +42,11 @@ async function listByPurchase(purchaseId, familyId, filters = {}, client = db) {
      LEFT JOIN categories c ON c.id = i.category_id
      LEFT JOIN users u ON u.id = pi.updated_by
      LEFT JOIN LATERAL (
-       SELECT ip.unit_price, ip.store_name, ip.finished_at, ip.bought
-       FROM item_prices ip
-       WHERE ip.item_id = i.id
-         AND ip.family_id = i.family_id
-       ORDER BY ip.finished_at DESC, ip.purchase_id DESC
+       SELECT h.unit_price, h.store_name, h.finished_at, h.bought
+       FROM item_price_history h
+       WHERE h.item_id = i.id
+         AND h.family_id = i.family_id
+       ORDER BY h.finished_at DESC, h.source
        LIMIT 1
      ) last_price ON true
      WHERE pi.purchase_id = $1
@@ -112,6 +116,7 @@ async function updateState(
          updated_by = $8,
          updated_at = now()
      FROM purchases p
+     JOIN items i ON i.id = $3
      WHERE pi.purchase_id = $1
        AND p.id = pi.purchase_id
        AND p.family_id = $2
@@ -120,6 +125,8 @@ async function updateState(
      RETURNING pi.id, pi.purchase_id, pi.item_id, pi.bought,
                pi.quantity::text AS quantity, pi.price::text AS price,
                pi.unit_price::text AS unit_price, pi.unit AS purchase_unit, pi.note,
+               pi.package_quantity::text AS package_quantity, pi.package_unit,
+               i.product_name, i.brand, i.is_package,
                pi.updated_by, pi.updated_at`,
     [purchaseId, familyId, itemId, bought, quantity, price, note, updatedBy, unit || null]
   )
@@ -182,9 +189,12 @@ async function addItem(
 ) {
   const { rows } = await client.query(
     `INSERT INTO purchase_items
-       (purchase_id, item_id, bought, quantity, unit, unit_price, price, note, updated_by)
-     SELECT p.id, $2, TRUE, $3, $4, $5, $6, $7, $8
+       (purchase_id, item_id, bought, quantity, unit, unit_price, price, note, updated_by,
+        package_quantity, package_unit)
+     SELECT p.id, i.id, TRUE, $3, $4, $5, $6, $7, $8,
+            i.package_quantity, i.package_unit
      FROM purchases p
+     JOIN items i ON i.id = $2 AND i.family_id = $9
      WHERE p.id = $1 AND p.family_id = $9 AND p.status = 'open'
      ON CONFLICT (purchase_id, item_id) DO UPDATE
        SET bought = TRUE,
@@ -194,10 +204,13 @@ async function addItem(
            price = EXCLUDED.price,
            note = EXCLUDED.note,
            updated_by = EXCLUDED.updated_by,
+           package_quantity = EXCLUDED.package_quantity,
+           package_unit = EXCLUDED.package_unit,
            updated_at = now()
      RETURNING id, purchase_id, item_id, bought,
                quantity::text AS quantity, price::text AS price,
                unit_price::text AS unit_price, unit AS purchase_unit, note,
+               package_quantity::text AS package_quantity, package_unit,
                updated_by, updated_at`,
     [purchaseId, itemId, quantity, unit, unitPrice, price, note, updatedBy, familyId]
   )

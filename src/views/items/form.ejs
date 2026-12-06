@@ -18,7 +18,14 @@
 
     <form method="post" action="/itens/<%= item.id %>/editar" class="form">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-      <%- include('../partials/item-fields', { values, categories, units, priorities, errors }) %>
+      <%- include('../partials/item-fields', {
+        values,
+        categories,
+        units,
+        priorities,
+        errors,
+        showPrice: false
+      }) %>
 
       <div class="form-actions">
         <button class="button" type="submit">Salvar</button>

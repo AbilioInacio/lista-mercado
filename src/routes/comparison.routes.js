@@ -45,17 +45,27 @@ router.get('/comparar', requireFamily, async (req, res, next) => {
 
       if (last) {
         offerA.price = last.priceText || ''
-        offerA.measure = last.quantityText || ''
+
+        if (last.packageQuantityText && last.packageUnit) {
+          offerA.measure = last.packageQuantityText
+          offerA.unit = last.packageUnit
+          offerA.count = last.quantityText || '1'
+        } else {
+          offerA.measure = last.quantityText || ''
+          offerA.count = '1'
+        }
       }
     }
 
     const price = queryValue(req.query.price)
     const measure = queryValue(req.query.quantity)
     const unit = queryValue(req.query.unit, 4)
+    const count = queryValue(req.query.count, 5)
 
     if (price) offerA.price = price
     if (measure) offerA.measure = measure
     if (UNIT_VALUES.includes(unit)) offerA.unit = unit
+    if (count) offerA.count = count
 
     return res.render('comparison/index', {
       title: 'Comparar preços',

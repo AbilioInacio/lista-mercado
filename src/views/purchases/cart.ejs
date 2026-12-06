@@ -77,7 +77,9 @@
           units,
           priorities,
           errors: addItemErrors,
-          openForm: addItemOpen
+          productSuggestions: locals.productSuggestions || [],
+          openForm: addItemOpen,
+          showPrice: false
         }) %>
 
         <div class="field">
@@ -91,6 +93,9 @@
             placeholder="0,00"
             value="<%= (locals.addItemValues && addItemValues.price) || '' %>"
           />
+          <% if (addItemErrors.price) { %>
+          <p class="field-error"><%= addItemErrors.price %></p>
+          <% } %>
           <p class="muted small">Se preenchido, já entra no carrinho com esse preço.</p>
         </div>
 

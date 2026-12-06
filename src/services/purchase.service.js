@@ -7,6 +7,8 @@ const purchasesRepo = require('../repositories/purchases.repo')
 const purchaseItemsRepo = require('../repositories/purchase-items.repo')
 const itemsRepo = require('../repositories/items.repo')
 const categoriesRepo = require('../repositories/categories.repo')
+const reportsRepo = require('../repositories/reports.repo')
+const storesRepo = require('../repositories/stores.repo')
 const { ValidationError, NotFoundError, ConflictError } = require('../models/errors')
 const { PRIORITIES, UNITS, isUuid } = require('../models/constants')
 
@@ -152,9 +154,10 @@ async function getCart(user, query = {}) {
   const familyId = familyIdOf(user)
   const filters = normalizeCartFilters(query)
 
-  const [openPurchase, pendingCount] = await Promise.all([
+  const [openPurchase, pendingCount, productSuggestions] = await Promise.all([
     purchasesRepo.findOpenByFamily(familyId),
-    itemsRepo.countPending(familyId)
+    itemsRepo.countPending(familyId),
+    reportsRepo.listProductSuggestions(familyId, '', 8)
   ])
 
   if (!openPurchase) {
@@ -166,6 +169,7 @@ async function getCart(user, query = {}) {
       summary: null,
       categories: [],
       authors: [],
+      productSuggestions,
       filters: { ...filters, active: filtersActive(filters) },
       units: UNITS,
       priorities: PRIORITIES,
@@ -191,6 +195,7 @@ async function getCart(user, query = {}) {
     summary,
     categories,
     authors,
+    productSuggestions,
     filters: { ...filters, active: filtersActive(filters) },
     units: UNITS,
     priorities: PRIORITIES,
@@ -282,6 +287,11 @@ async function addItemToCart(user, id, input = {}) {
       {
         familyId,
         name: data.name,
+        productName: data.productName,
+        brand: data.brand,
+        isPackage: data.isPackage,
+        packageQuantity: data.packageQuantity,
+        packageUnit: data.packageUnit,
         categoryId: data.categoryId,
         priority: data.priority,
         quantity: data.quantity,
@@ -389,12 +399,22 @@ async function updateStore(user, id, input = {}) {
     notes: purchase.notes || ''
   })
 
-  const updated = await purchasesRepo.updateStore(purchase.id, familyId, data.storeName)
-  if (!updated) {
-    throw new ConflictError('Não foi possível alterar a loja. Tente novamente.')
-  }
+  return db.withTransaction(async (client) => {
+    const store = await storesRepo.findOrCreate(familyId, data.storeName, client)
+    const updated = await purchasesRepo.updateStore(
+      purchase.id,
+      familyId,
+      store.name,
+      store.id,
+      client
+    )
 
-  return updated
+    if (!updated) {
+      throw new ConflictError('Não foi possível alterar a loja. Tente novamente.')
+    }
+
+    return updated
+  })
 }
 
 async function startPurchase(user, input = {}) {
@@ -417,10 +437,13 @@ async function startPurchase(user, input = {}) {
         })
       }
 
+      const store = await storesRepo.findOrCreate(familyId, data.storeName, client)
+
       const purchase = await purchasesRepo.create(
         {
           familyId,
-          storeName: data.storeName,
+          storeName: store.name,
+          storeId: store.id,
           notes: data.notes,
           startedBy: user.id
         },

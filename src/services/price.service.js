@@ -1,8 +1,12 @@
 'use strict'
 
+const db = require('../db/pool')
 const itemsRepo = require('../repositories/items.repo')
 const reportsRepo = require('../repositories/reports.repo')
-const { NotFoundError } = require('../models/errors')
+const storesRepo = require('../repositories/stores.repo')
+const observationsRepo = require('../repositories/price-observations.repo')
+const observationModel = require('../models/price-observation.model')
+const { NotFoundError, ValidationError } = require('../models/errors')
 const { isUuid } = require('../models/constants')
 
 const SPARK_WIDTH = 100
@@ -115,9 +119,10 @@ async function getItemPrices(user, id) {
   const item = await itemsRepo.findById(id, familyId)
   if (!item) throw new NotFoundError('Item não encontrado.')
 
-  const [prices, storePrices] = await Promise.all([
+  const [prices, storePrices, stores] = await Promise.all([
     reportsRepo.listPricesByItem(id, familyId),
-    reportsRepo.listBestPricesByStore(id, familyId)
+    reportsRepo.listBestPricesByStore(id, familyId),
+    storesRepo.listByFamily(familyId)
   ])
   const paidPrices = prices.filter((price) => price.bought)
   const seenPrices = prices.filter((price) => !price.bought)
@@ -128,9 +133,67 @@ async function getItemPrices(user, id) {
     paidPrices,
     seenPrices,
     storePrices,
+    stores,
     summary: buildSummary(paidPrices, seenPrices, storePrices),
     sparkline: buildSparkline(prices)
   }
 }
 
-module.exports = { getItemPrices, buildSparkline }
+/**
+ * Registra um preço manual (visto/pago). Resolve o mercado existente por
+ * `storeId` ou cria/reaproveita pelo nome; o item é sempre escopado pela
+ * família. Pode participar de uma transação externa via `client`.
+ */
+async function registerObservation(user, itemId, input = {}, client = null) {
+  const familyId = familyIdOf(user)
+  if (!isUuid(itemId)) throw new NotFoundError('Item não encontrado.')
+
+  const item = await itemsRepo.findById(itemId, familyId, client || db)
+  if (!item) throw new NotFoundError('Item não encontrado.')
+
+  let store = null
+  if (input.storeId) {
+    store = await storesRepo.findById(input.storeId, familyId, client || db)
+    if (!store) {
+      throw new ValidationError({ storeId: 'Escolha um mercado da sua família.' })
+    }
+  }
+
+  const data = observationModel.validateObservation({
+    ...input,
+    storeName: store ? store.name : input.storeName,
+    unit: input.unit || item.unit,
+    quantity: input.quantity || item.quantity,
+    packageQuantity: input.packageQuantity || item.packageQuantity,
+    packageUnit: input.packageUnit || item.packageUnit
+  })
+
+  const run = async (tx) => {
+    const finalStore =
+      store || (await storesRepo.findOrCreate(familyId, data.storeName, tx))
+
+    const observation = await observationsRepo.create(
+      {
+        familyId,
+        itemId: item.id,
+        storeId: finalStore.id,
+        storeName: finalStore.name,
+        kind: data.kind,
+        unitPrice: data.unitPrice,
+        quantity: data.quantity,
+        unit: data.unit,
+        packageQuantity: data.packageQuantity,
+        packageUnit: data.packageUnit,
+        note: data.note,
+        observedBy: user.id
+      },
+      tx
+    )
+
+    return { observation, store: finalStore, item }
+  }
+
+  return client ? run(client) : db.withTransaction(run)
+}
+
+module.exports = { getItemPrices, registerObservation, buildSparkline }

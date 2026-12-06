@@ -10,7 +10,7 @@ Histórico de compras finalizadas e o detalhe somente leitura de cada compra.
 | --- | --- |
 | `CONTEXT.md` | Este arquivo |
 | `index.ejs` | Lista de compras finalizadas: loja, data, autor, contagens, total gasto e link para o detalhe |
-| `show.ejs` | Detalhe somente leitura: resumo, itens por categoria, situação, quantidade, total da linha, preço unitário, quem marcou e observações |
+| `show.ejs` | Detalhe somente leitura: resumo, itens por categoria, marca/embalagem (`2 × 800 g`), situação, quantidade, total da linha, preço unitário, quem marcou e observações |
 
 ## Convenções
 

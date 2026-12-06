@@ -130,6 +130,8 @@ WHERE pi.price IS NOT NULL AND p.status = 'finished';
 **Prioridade:** `1 = alta`, `2 = média`, `3 = baixa`.
 **Unidades:** `un`, `kg`, `g`, `L`, `ml`, `m`, `cm`, `pct`.
 
+> **M12 (migration 006):** acrescenta `stores`, `price_observations`, `purchases.store_id`, `items.product_name/brand/is_package/package_quantity/package_unit`, snapshot de embalagem em `purchase_items` e a view unificada `item_price_history`. `items.name` é o produto (nome-base); marca e embalagem ficam em campos separados.
+
 ## 5. Telas e rotas
 
 | Rota                                                                        | Tela                                              |
@@ -141,7 +143,8 @@ WHERE pi.price IS NOT NULL AND p.status = 'finished';
 | `GET/POST /carrinho`, `POST /carrinho/:id/loja`, `POST /carrinho/:id/salvar`, `POST /carrinho/:id/finalizar`, `POST /carrinho/:id/cancelar` | carrinho/modo mercado |
 | `GET /compras/nova`, `GET /compras/:id`                                      | redirecionam para `/carrinho`                     |
 | `GET /historico`, `GET /historico/:id`                                       | compras finalizadas + total                       |
-| `GET /itens/:id/precos`                                                      | histórico de preço (tabela + sparkline em SVG)    |
+| `GET /itens/sugestoes?q=`                                                     | sugestões de produto (JSON, até 8)                |
+| `GET/POST /itens/:id/precos`                                                  | histórico unificado + registro manual de preço    |
 | `GET /comparar`                                                              | calculadora A × B no navegador, com histórico do item |
 | `GET /categorias`, `POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` | categorias |
 

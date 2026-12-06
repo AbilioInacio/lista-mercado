@@ -1,29 +1,114 @@
 <%
   const current = {
-    name: (locals.values && values.name) || '',
+    productName: (locals.values && (values.productName || values.name)) || '',
+    brand: (locals.values && values.brand) || '',
+    isPackage: Boolean(locals.values && values.isPackage),
+    packageQuantity: (locals.values && values.packageQuantity) || '',
+    packageUnit: (locals.values && values.packageUnit) || 'g',
     categoryId: (locals.values && values.categoryId) || '',
     priority: String((locals.values && values.priority) || '2'),
     quantity: (locals.values && values.quantity) || '1',
     unit: (locals.values && values.unit) || 'un',
-    notes: (locals.values && values.notes) || ''
+    notes: (locals.values && values.notes) || '',
+    price: (locals.values && values.price) || '',
+    storeId: (locals.values && values.storeId) || '',
+    storeName: (locals.values && values.storeName) || ''
   }
+  const storeOptions = locals.stores || []
+  const productSuggestions = locals.productSuggestions || []
+  const showPrice = Boolean(locals.showPrice)
 %>
 
-<label for="item-name">Item</label>
+<label for="item-name">Produto</label>
 <input
   id="item-name"
-  name="name"
+  name="productName"
   type="text"
   maxlength="80"
   required
   autocomplete="off"
+  list="product-suggestions"
+  data-product-input
   <%= locals.openForm ? 'autofocus' : '' %>
   placeholder="Ex.: Leite integral"
-  value="<%= current.name %>"
+  value="<%= current.productName %>"
 />
-<% if (locals.errors && errors.name) { %>
-<p class="field-error"><%= errors.name %></p>
+<% if (locals.errors && (errors.productName || errors.name)) { %>
+<p class="field-error"><%= errors.productName || errors.name %></p>
 <% } %>
+<ul class="product-suggestions" data-product-suggestions hidden></ul>
+
+<% if (productSuggestions.length > 0) { %>
+<datalist id="product-suggestions">
+  <% productSuggestions.forEach((suggestion) => { %>
+  <option value="<%= suggestion.productName %>">
+    <%= suggestion.brand ? suggestion.brand + ' · ' : '' %><%= suggestion.packageQuantityText ? suggestion.packageQuantityText + ' ' + suggestion.packageUnit : '' %>
+  </option>
+  <% }) %>
+</datalist>
+<% } %>
+
+<label for="item-brand">Marca (opcional)</label>
+<input
+  id="item-brand"
+  name="brand"
+  type="text"
+  maxlength="80"
+  autocomplete="off"
+  data-brand-input
+  placeholder="Ex.: Italac"
+  value="<%= current.brand %>"
+/>
+<% if (locals.errors && errors.brand) { %>
+<p class="field-error"><%= errors.brand %></p>
+<% } %>
+
+<label class="check-field" for="item-is-package">
+  <input
+    id="item-is-package"
+    name="isPackage"
+    type="checkbox"
+    value="on"
+    data-is-package
+    <%= current.isPackage ? 'checked' : '' %>
+  />
+  <span>É embalagem (o conteúdo é multiplicado pela quantidade)</span>
+</label>
+
+<div class="field-row package-fields" data-package-fields>
+  <div class="field">
+    <label for="item-package-quantity">Conteúdo da embalagem</label>
+    <input
+      id="item-package-quantity"
+      name="packageQuantity"
+      type="text"
+      inputmode="decimal"
+      maxlength="9"
+      placeholder="Ex.: 800"
+      value="<%= current.packageQuantity %>"
+    />
+    <% if (locals.errors && errors.packageQuantity) { %>
+    <p class="field-error"><%= errors.packageQuantity %></p>
+    <% } %>
+  </div>
+
+  <div class="field">
+    <label for="item-package-unit">Unidade do conteúdo</label>
+    <select id="item-package-unit" name="packageUnit">
+      <% units.forEach((unit) => { %>
+      <option
+        value="<%= unit.value %>"
+        <%= String(unit.value) === String(current.packageUnit) ? 'selected' : '' %>
+      >
+        <%= unit.label %>
+      </option>
+      <% }) %>
+    </select>
+    <% if (locals.errors && errors.packageUnit) { %>
+    <p class="field-error"><%= errors.packageUnit %></p>
+    <% } %>
+  </div>
+</div>
 
 <label for="item-category">Categoria</label>
 <select id="item-category" name="categoryId">
@@ -58,7 +143,7 @@
 
 <div class="field-row">
   <div class="field">
-    <label for="item-quantity">Quantidade</label>
+    <label for="item-quantity">Quantidade (embalagens/unidades)</label>
     <input
       id="item-quantity"
       name="quantity"
@@ -101,4 +186,69 @@
 ><%= current.notes %></textarea>
 <% if (locals.errors && errors.notes) { %>
 <p class="field-error"><%= errors.notes %></p>
+<% } %>
+
+<% if (showPrice) { %>
+<details class="item-price-optional" <%= current.price || current.storeName || current.storeId ? 'open' : '' %>>
+  <summary>Registrar preço visto agora (opcional)</summary>
+
+  <div class="item-price-body">
+    <div class="field">
+      <label for="item-price">Preço unitário (R$)</label>
+      <input
+        id="item-price"
+        name="price"
+        type="text"
+        inputmode="decimal"
+        maxlength="9"
+        data-price-input
+        placeholder="0,00"
+        value="<%= current.price %>"
+      />
+      <% if (locals.errors && errors.unitPrice) { %>
+      <p class="field-error"><%= errors.unitPrice %></p>
+      <% } %>
+    </div>
+
+    <div class="price-market" data-price-market>
+      <div class="field">
+        <label for="item-store">Mercado</label>
+        <select id="item-store" name="storeId">
+          <option value="">Novo mercado (digite abaixo)</option>
+          <% storeOptions.forEach((store) => { %>
+          <option
+            value="<%= store.id %>"
+            <%= String(store.id) === String(current.storeId) ? 'selected' : '' %>
+          >
+            <%= store.name %>
+          </option>
+          <% }) %>
+        </select>
+        <% if (locals.errors && errors.storeId) { %>
+        <p class="field-error"><%= errors.storeId %></p>
+        <% } %>
+      </div>
+
+      <div class="field">
+        <label for="item-store-name">Ou digite um mercado novo</label>
+        <input
+          id="item-store-name"
+          name="storeName"
+          type="text"
+          maxlength="80"
+          placeholder="Ex.: Mercado Central"
+          value="<%= current.storeName %>"
+        />
+        <% if (locals.errors && errors.storeName) { %>
+        <p class="field-error"><%= errors.storeName %></p>
+        <% } %>
+      </div>
+    </div>
+
+    <p class="muted small">
+      O preço entra como <strong>visto</strong> no histórico. Se preencher o preço,
+      informe o mercado (existente ou novo).
+    </p>
+  </div>
+</details>
 <% } %>

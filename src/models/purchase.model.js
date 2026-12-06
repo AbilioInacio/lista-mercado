@@ -291,6 +291,7 @@ function fromRow(row) {
     id: row.id,
     familyId: row.family_id,
     storeName: row.store_name,
+    storeId: row.store_id || null,
     status: row.status,
     startedBy: row.started_by,
     startedByName: row.started_by_name || null,
@@ -307,12 +308,28 @@ function fromItemRow(row) {
 
   const bought = row.bought === null || row.bought === undefined ? null : Boolean(row.bought)
   const hasLastPrice = row.last_unit_price !== null && row.last_unit_price !== undefined
+  const packageQuantity =
+    row.package_quantity === null || row.package_quantity === undefined
+      ? null
+      : itemModel.canonicalQuantity(row.package_quantity)
+  const packageUnit = row.package_unit || null
+  const hasPackage = packageQuantity !== null && Boolean(packageUnit)
 
   return {
     id: row.id,
     purchaseId: row.purchase_id,
     itemId: row.item_id,
-    name: row.name,
+    name: row.product_name || row.name,
+    productName: row.product_name || row.name,
+    brand: row.brand || null,
+    isPackage: Boolean(row.is_package),
+    packageQuantity,
+    packageQuantityText:
+      packageQuantity === null ? null : itemModel.formatQuantity(packageQuantity),
+    packageUnit,
+    packageText: hasPackage
+      ? `${itemModel.formatQuantity(packageQuantity)} ${packageUnit}`
+      : null,
     priority: row.priority,
     priorityLabel: row.priority === 1 ? 'Alta' : row.priority === 3 ? 'Baixa' : 'Média',
     unit: row.purchase_unit || row.unit,
