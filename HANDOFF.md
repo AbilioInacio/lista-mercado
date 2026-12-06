@@ -104,12 +104,10 @@ Antes de começar, apresentar o plano detalhado do M4 e aguardar aprovação (re
 
 ## Sequência acordada
 
-1. **M4** — histórico e preços.
-2. **M5** — polimento e PWA.
-3. **GIT-2** — push para o GitHub com tudo funcionando.
-4. **M6** — redesign mobile-first, em **chat novo** (contexto limpo), usando a skill local em `skills/frontend-mobile-first/`. Inclui pesquisa de uma **paleta contextual** (mercado/família) e variáveis CSS `:root` de fácil troca, com contraste WCAG AA.
-
-Ao fechar o **M4** e o **M5**: atualizar docs, commitar e **fazer push** para o `origin`.
+1. **M4** — histórico e preços; ao fechar, docs + **commit local**.
+2. **M5** — polimento e PWA; ao fechar, docs + **commit local**.
+3. **M6** — redesign mobile-first, em **chat novo** (contexto limpo), usando a skill local em `skills/frontend-mobile-first/`. Inclui pesquisa de uma **paleta contextual** (mercado/família) e variáveis CSS `:root` de fácil troca, com contraste WCAG AA.
+4. **Push final** — só depois do M6 e de qualquer tarefa extra que surgir no caminho. Até lá, os commits ficam locais.
 
 O M6 está registrado no `TAREFAS.md` e não começa antes do push.
 
