@@ -15,7 +15,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
 - **Lista (M2):** CRUD de itens e categorias, agrupamento por categoria, prioridade, autor, filtros e confirmação de remoção.
 - **Compra (M3):** iniciar com loja, checklist, comprado/não comprado/sem marcação, preço total opcional, total gasto, finalizar e cancelar.
-- **Git:** `main` com commits de docs, M0, M1, M2 e o commit do M3. Sem remote/push ainda.
+- **Git:** `main` com remote `origin` no GitHub (`AbilioInacio/lista-mercado`) e push inicial feito. Os commits de M4, M5 e M6 ainda serão enviados.
 
 ## O que foi feito
 

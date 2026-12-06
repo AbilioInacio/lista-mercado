@@ -69,7 +69,7 @@
 | M6-4  | M6    | Ajustar responsividade (320–1280), teclado, contraste e alvos de toque    | Agente      | ⬜     | —             |
 | M6-5  | M6    | Validar fluxos, screenshots, atualizar docs e commitar o redesign        | Agente      | ⬜     | —             |
 | GIT-1 | GIT   | `git init`, `.gitattributes`, identidade local e commits iniciais         | Agente      | ✅     | 2026-12-06    |
-| GIT-2 | GIT   | Conectar remote do GitHub e `push -u origin main`                         | Agente      | ⬜     | —             |
+| GIT-2 | GIT   | Conectar remote do GitHub e `push -u origin main`                         | Agente      | ✅     | 2026-12-06    |
 
 > Ordem acordada: M4 → M5 → GIT-2 (push com tudo funcionando) → **M6** (redesign). O M6 será executado em **chat novo**, com contexto limpo, e usará apenas a skill local em `skills/` (sem skill global e sem dependência de runtime).
 
@@ -84,3 +84,4 @@
 | 2026-12-06 | M2 concluído e validado (itens, categorias, agrupamento e filtros) |
 | 2026-12-06 | M3 concluído e validado (compra, checklist, preços, finalizar e cancelar) |
 | 2026-12-06 | M6 registrado (redesign mobile-first após o push), com skill local em `skills/` |
+| 2026-12-06 | GIT-2 concluído (remote `origin` e push inicial para o GitHub) |
