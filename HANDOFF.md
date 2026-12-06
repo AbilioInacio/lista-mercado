@@ -109,6 +109,8 @@ Antes de começar, apresentar o plano detalhado do M4 e aguardar aprovação (re
 3. **GIT-2** — push para o GitHub com tudo funcionando.
 4. **M6** — redesign mobile-first, em **chat novo** (contexto limpo), usando a skill local em `skills/frontend-mobile-first/`. Inclui pesquisa de uma **paleta contextual** (mercado/família) e variáveis CSS `:root` de fácil troca, com contraste WCAG AA.
 
+Ao fechar o **M4** e o **M5**: atualizar docs, commitar e **fazer push** para o `origin`.
+
 O M6 está registrado no `TAREFAS.md` e não começa antes do push.
 
 ## Como rodar
