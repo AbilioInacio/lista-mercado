@@ -14,7 +14,7 @@ Camada HTTP: define rotas, lê entrada, valida o mínimo, chama um service e res
 | `items.routes.js` | `GET /` (lista), `POST /itens`, `GET /itens/:id/precos`, `GET/POST /itens/:id/editar`, `POST /itens/:id/reativar`, `POST /itens/:id/remover` |
 | `categories.routes.js` | `GET /categorias`, `POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` |
 | `purchases.routes.js` | `GET/POST /carrinho`, `POST /carrinho/:id/loja`, `POST /carrinho/:id/itens` (novo produto; `atalho=1` = só adicionar), `POST /carrinho/:id/pegar/:itemId` (✓), `POST /carrinho/:id/salvar` (aceita `next` interno), `POST /carrinho/:id/finalizar`, `POST /carrinho/:id/cancelar`; `GET /compras/nova` e `GET /compras/:id` redirecionam para `/carrinho`; `POST /compras/:id/itens/:itemId` fica por compatibilidade com o checklist antigo |
-| `comparison.routes.js` | `GET/POST /comparar` — formulário (opcionalmente pré-preenchido por `?item=`) e resultado temporário; validação re-renderiza com os valores digitados |
+| `comparison.routes.js` | `GET /comparar` — calculadora A × B (opcionalmente pré-preenchida por `?item=` e pelos parâmetros `price`/`quantity`/`unit` do carrinho) e painel do histórico do item; sem POST e sem cálculo no servidor |
 | `history.routes.js` | `GET /historico` (compras finalizadas) e `GET /historico/:id` (detalhe; aberta/inexistente/de outra família → 404) |
 | `theme.routes.js` | `POST /tema` — grava `auto|light|dark` na sessão e redireciona para um caminho interno seguro (rejeita `//` e `\`) |
 
@@ -45,7 +45,7 @@ router.post('/familia/renomear', async (req, res, next) => {
 - O formulário em lote usa `formaction` para salvar/finalizar sem aninhar forms; cancelar e trocar loja são formulários separados.
 - O bloco “Adicionar produto” do carrinho é um form separado (nunca dentro do lote); em erro, re-renderiza com `addItemErrors`/`addItemValues`, e o erro de `unitPrice` vira `price`.
 - “Salvar e sair” envia `next` no body; a rota só redireciona se `safeNextPath` aceitar (caminho interno).
-- `/comparar` é somente leitura do ponto de vista de dados: POST calcula e renderiza, sem redirect; erro de validação re-renderiza com `offerErrors` por linha.
+- `/comparar` é GET-only: a rota só monta `offerA`/`offerB`, `item`, `summary`, `storePrices` e `units`; o cálculo e o destaque do mais barato ficam em `public/js/calculator.js`. `POST /comparar` cai no 404.
 
 ## Depende de / é usado por
 

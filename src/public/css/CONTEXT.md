@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Folha de estilo única do app: design system mobile-first com tokens “Mercado da Família”, temas claro/escuro e componentes (topbar, menu, cards, formulários, listas, carrinho e comparador).
+Folha de estilo única do app: design system mobile-first com tokens “Mercado da Família”, temas claro/escuro e componentes (topbar, menu, cards, formulários, listas, carrinho e calculadora de comparação).
 
 ## O que cada arquivo faz
 

@@ -8,8 +8,9 @@ Testes automatizados do MVP usando o runner nativo `node:test` (sem framework ou
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `models.test.js` | Unitários sem banco: `parsePrice`/`formatPrice`, `parseBought`, quantidade, `price.toCents`, preço unitário/total da linha em centavos, validação do lote do carrinho, comparação (massa/volume/contagem, rendimento, melhor oferta, limites e erros) e `buildSparkline` (0, 1 e vários pontos) |
-| `services.test.js` | Integração com banco: registro/login, item, compra até finalizar, histórico (lista e detalhe), preços pagos/vistos, reativação, carrinho em lote, comparação avulsa, pré-preenchimento por item, melhor loja e escopo por família |
+| `models.test.js` | Unitários sem banco: `parsePrice`/`formatPrice`, `parseBought`, quantidade, `price.toCents`, preço unitário/total da linha em centavos, validação do lote do carrinho e `buildSparkline` (0, 1 e vários pontos) |
+| `calculator.test.js` | Unitários da calculadora A × B (sem DOM): normalização por kg/L/m/cm/un, multiplicador vazio, base mista, entrada inválida, economia no mesmo tamanho, empate, contagem/pct e parse pt-BR |
+| `services.test.js` | Integração com banco: registro/login, item, compra até finalizar, histórico (lista e detalhe), preços pagos/vistos, reativação, carrinho em lote, melhor loja e escopo por família |
 
 ## Como rodar
 

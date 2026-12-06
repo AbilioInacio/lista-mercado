@@ -2054,73 +2054,104 @@ code {
   flex-wrap: wrap;
 }
 
-/* ── Comparação (M9) ───────────────────────────────────── */
+/* ── Calculadora de comparação (M11) ───────────────────── */
 
-.comparison-form {
-  gap: var(--space-4);
+.calculator {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-.comparison-form .button {
-  margin-top: 0;
+.calculator-offers {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
 }
 
-.comparison-row {
+.calculator-offer {
   margin: 0;
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.comparison-row[hidden] {
-  display: none;
-}
-
-.comparison-row legend {
+.calculator-offer legend {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
-  width: 100%;
   padding: 0 0.2rem;
   font-weight: 800;
 }
 
-.comparison-remove {
-  min-height: 44px;
+.calculator-offer .field {
+  margin: 0 0 var(--space-2);
+}
+
+.calculator-offer .field:last-of-type {
+  margin-bottom: 0;
+}
+
+.calculator-offer.is-cheapest {
+  border-color: var(--color-success);
+  box-shadow: 0 0 0 2px var(--color-success-bg);
+}
+
+.cheapest-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--color-success);
+  border-radius: 999px;
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cheapest-badge[hidden] {
+  display: none;
+}
+
+.offer-total,
+.offer-normalized {
+  min-height: 1.2em;
+  margin: var(--space-2) 0 0;
+}
+
+.offer-total {
+  color: var(--color-muted);
   font-size: 0.8rem;
 }
 
-.comparison-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-2);
+.offer-normalized {
+  color: var(--color-text);
+  font-weight: 700;
 }
 
-.comparison-row .field {
-  margin: 0;
+.calculator-result {
+  padding: var(--space-3);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-alt);
 }
 
-.comparison-form select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 2.5rem;
+.calculator-result[data-state='ok'] {
+  border-style: solid;
 }
 
-.comparison-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+.calculator-summary {
+  margin: 0 0 var(--space-1);
+  font-size: 1.1rem;
+  font-weight: 800;
 }
 
-.comparison-best-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+.calculator-economy {
   margin: var(--space-2) 0 0;
-  font-size: 1.05rem;
 }
 
 .best-badge {
@@ -2135,54 +2166,6 @@ code {
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-
-.comparison-table-wrap {
-  margin-top: var(--space-3);
-  overflow-x: auto;
-}
-
-.comparison-table {
-  width: 100%;
-  min-width: 560px;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-}
-
-.comparison-table caption {
-  margin-bottom: var(--space-2);
-  color: var(--color-muted);
-  font-size: 0.8rem;
-  text-align: left;
-}
-
-.comparison-table th,
-.comparison-table td {
-  padding: 0.55rem 0.45rem;
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
-  vertical-align: top;
-}
-
-.comparison-table thead th {
-  color: var(--color-muted);
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.comparison-table tbody th {
-  font-weight: 700;
-}
-
-.comparison-table .comparison-best {
-  background: var(--color-success-bg);
-}
-
-.comparison-yield {
-  display: block;
-  color: var(--color-muted);
-  font-size: 0.75rem;
 }
 
 .compare-store-list {
@@ -2217,13 +2200,9 @@ code {
   margin-top: var(--space-2);
 }
 
-@media (min-width: 480px) {
-  .comparison-grid {
+@media (min-width: 720px) {
+  .calculator-offers {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .comparison-name {
-    grid-column: 1 / -1;
   }
 }
 

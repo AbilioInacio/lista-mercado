@@ -30,4 +30,4 @@ Planejamento vivo do projeto: qual tarefa está em andamento, o detalhe de cada 
 
 - Não duplicar em `status.md` o detalhe que pertence ao arquivo da tarefa.
 - Não usar `history.md` como rascunho: cada entrada precisa de validação e commit.
-- A tabela “Tarefas detalhadas (M8+)” do `TAREFAS.md` lista só M8/M9; o detalhamento de M10–M13 está na tabela seguinte (“Detalhamento”).
+- A tabela “Tarefas detalhadas (M8+)” do `TAREFAS.md` linka M8–M13; o detalhamento por subtarefa continua na tabela seguinte (“Detalhamento”).

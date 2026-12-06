@@ -14,8 +14,7 @@ Regras de negócio. Orquestram models e repositories, sem conhecer HTTP (`req`/`
 | `item.service.js` | `getBoard` (lista + grupos + filtros), `getItem`, `getItemForm`, `createItem`, `updateItem`, `removeItem`, `reactivateItem` (volta item comprado para a lista sem perder histórico; já pendente → `changed: false`), helpers de valores de formulário |
 | `purchase.service.js` | `getStartContext`, `getOpenSummary`, `getCart` (carrinho aberto ou tela de início, filtros e último preço), `startCart`, `saveCart` (lote transacional), `addItemToCart` (cria item na lista e já o coloca no carrinho, com atalho “só adicionar”), `markItemBought` (✓ salva o lote e marca o item), `finishCart` (salva e finaliza na mesma transação), `updateStore`, `cancelCart`, além dos fluxos antigos `startPurchase`, `getPurchase`, `saveItemState`, `finishPurchase` e `cancelPurchase` |
 | `history.service.js` | `listPurchases` (compras finalizadas da família) e `getPurchase` (detalhe: itens, grupos por categoria e resumo; só compras `finished`) |
-| `price.service.js` | `getItemPrices` (item escopado pela família, preços pagos/vistos, melhor loja, resumo e sparkline) e `buildSparkline` (pontos SVG em memória) |
-| `comparison.service.js` | `getComparisonContext` (formulário vazio ou pré-preenchido por item/histórico/carrinho) e `compare` (monta as ofertas e devolve o resultado sem salvar) |
+| `price.service.js` | `getItemPrices` (item escopado pela família, preços pagos/vistos, melhor loja, resumo e sparkline) e `buildSparkline` (pontos SVG em memória). Também alimenta o painel de histórico da calculadora em `/comparar` |
 
 ## Regras de domínio implementadas
 
@@ -47,9 +46,7 @@ Regras de negócio. Orquestram models e repositories, sem conhecer HTTP (`req`/`
 - `markItemBought` reaproveita `saveCart` com `bought_<id>=true`; os demais valores do lote também são salvos.
 - A unidade alterada no carrinho vale só para aquela compra (`purchase_items.unit`); o item da lista mantém a dele.
 - `finishCart` salva o lote, finaliza e dá baixa nos itens “No carrinho” na mesma transação; cancelar apaga só a compra e mantém os itens pendentes.
-- **Comparação** é temporária: ofertas não são salvas, não há tabela nova e o formulário aceita de 2 a 6 linhas preenchidas.
-- `getComparisonContext` valida o item pela família e usa o último preço para pré-preencher; os parâmetros do link do carrinho (`name`, `quantity`, `unit`, `price`) têm prioridade sobre o histórico.
-- `comparison.service.compare` não persiste; erros de validação carregam `offerErrors` por linha e as linhas digitadas em `err.rows`.
+- **Calculadora (M11)** não tem service próprio: a rota `GET /comparar` usa `priceService.getItemPrices` para o histórico e para o prefill; o cálculo A × B acontece no navegador e nada é persistido.
 
 ## Contrato
 

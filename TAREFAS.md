@@ -31,7 +31,7 @@
 | M8   | Meu carrinho (modo mercado)                  | ✅     |
 | M9   | Comparação de produtos                       | ✅     |
 | M10  | Carrinho rápido e compacto                   | ✅     |
-| M11  | Calculadora simples de comparação (A × B)    | ⬜     |
+| M11  | Calculadora simples de comparação (A × B)    | ✅     |
 | M12  | Preços vistos, mercados e embalagem          | ⬜     |
 | M13  | Comparação do produto (marca/mercado)        | ⬜     |
 
@@ -45,6 +45,10 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | -- | ------- | ------ |
 | M8 | [Meu carrinho](.devSpecs/tasks/M8-meu-carrinho.md) | ✅ Concluído |
 | M9 | [Comparação de produtos](.devSpecs/tasks/M9-comparacao.md) | ✅ Concluído |
+| M10 | [Carrinho rápido e compacto](.devSpecs/tasks/M10-carrinho-rapido.md) | ✅ Concluído |
+| M11 | [Calculadora simples A × B](.devSpecs/tasks/M11-calculadora-simples.md) | ✅ Concluído |
+| M12 | [Preços vistos e embalagem](.devSpecs/tasks/M12-precos-e-embalagem.md) | ⬜ Pendente |
+| M13 | [Comparação do produto](.devSpecs/tasks/M13-comparacao-produto.md) | ⬜ Pendente |
 
 ## Detalhamento
 
@@ -113,13 +117,13 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M10-4 | M10   | CSS compacto e responsivo                                                 | Agente      | ✅     | 2026-12-06    |
 | M10-5 | M10   | JS: stepper, chips com foco e guarda de saída                             | Agente      | ✅     | 2026-12-06    |
 | M10-6 | M10   | Testes, validação, documentação e commit                                  | Agente      | ✅     | 2026-12-06    |
-| M11-1 | M11   | Unidades de comprimento `m`/`cm` e grupo `length`                         | Agente      | ⬜     | —             |
-| M11-2 | M11   | Cálculo no frontend (`calculator.js`): normalização, diferença e economia    | Agente      | ⬜     | —             |
-| M11-3 | M11   | Rota GET-only, prefill e remoção do comparador no backend                 | Agente      | ⬜     | —             |
-| M11-4 | M11   | View das fichas + destaque ao vivo do mais barato                         | Agente      | ⬜     | —             |
-| M11-5 | M11   | CSS/acessibilidade do destaque e `<noscript>`                             | Agente      | ⬜     | —             |
-| M11-6 | M11   | Testes (`node:test`), validação, documentação e commit                    | Agente      | ⬜     | —             |
-| M12-1 | M12   | Migration 005: mercados, nome-base/marca/embalagem e view unificada       | Agente      | ⬜     | —             |
+| M11-1 | M11   | Unidades `m`/`cm`, grupo `length` e migration 005                         | Agente      | ✅     | 2026-12-06    |
+| M11-2 | M11   | Cálculo no frontend (`calculator.js`): normalização, diferença e economia    | Agente      | ✅     | 2026-12-06    |
+| M11-3 | M11   | Rota GET-only, prefill e remoção do comparador no backend                 | Agente      | ✅     | 2026-12-06    |
+| M11-4 | M11   | View das fichas + destaque ao vivo do mais barato                         | Agente      | ✅     | 2026-12-06    |
+| M11-5 | M11   | CSS/acessibilidade do destaque e `<noscript>`                             | Agente      | ✅     | 2026-12-06    |
+| M11-6 | M11   | Testes (`node:test`), validação, documentação e commit                    | Agente      | ✅     | 2026-12-06    |
+| M12-1 | M12   | Migration 006: mercados, nome-base/marca/embalagem e view unificada       | Agente      | ⬜     | —             |
 | M12-2 | M12   | Modelos de produto, marca, embalagem e observação de preço                | Agente      | ⬜     | —             |
 | M12-3 | M12   | Repositórios de mercados, observações, histórico e sugestões              | Agente      | ⬜     | —             |
 | M12-4 | M12   | Serviços/rotas: item com preço, registrar preço e sugestões               | Agente      | ⬜     | —             |
@@ -184,3 +188,4 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | 2026-12-06 | Fases invertidas: M11 = calculadora simples (A × B), M12 = preços/embalagem; arquivos renomeados |
 | 2026-12-06 | DOC-4: `CONTEXT.md` em todas as pastas + perguntas obrigatórias de alinhamento e de início |
 | 2026-12-06 | M13 registrado (comparação do produto por marca/mercado); `product_name` entra no M12 |
+| 2026-12-06 | M11 concluído (calculadora A × B no frontend, `m`/`cm`, migration 005 e remoção do comparador de backend) |

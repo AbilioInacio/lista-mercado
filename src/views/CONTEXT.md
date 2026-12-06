@@ -39,7 +39,7 @@ Não há biblioteca de layout. Cada página segue:
 | `items/index.ejs` | Lista pendente agrupada por categoria, bloco “Adicionar item” em tile, filtros estilizados e estado vazio |
 | `items/form.ejs` | Edição de item |
 | `items/prices.ejs` | Histórico de preço do item: resumo pago/visto, melhor loja, “Comparar mercados”, sparkline, registros e ações (reativar/comparar) |
-| `comparison/index.ejs` | Comparador de 2 a 6 ofertas com descrição, quantidade/unidade, preço, rendimento e resultado em tabela acessível; contexto do item e melhor loja opcionais |
+| `comparison/index.ejs` | Calculadora A × B: duas fichas com preço, medida por unidade, unidade e quantos; resultado em `aria-live`, selo “Mais barato” e `<noscript>`; contexto do item e melhor loja opcionais |
 | `categories/index.ejs` | Categorias com criação inline (aberta quando não há categorias), renomear e remover |
 | `purchases/start.ejs` | Início do carrinho (“Meu carrinho”): loja opcional com padrão “Mercado”; sem itens pendentes mostra aviso e ação para adicionar |
 | `purchases/cart.ejs` | Modo mercado: loja editável, bloco “Adicionar produto” (mesmo partial da lista), filtros retráteis, lista compacta, salvar/finalizar em lote, cancelar, rodapé fixo com total previsto e diálogo de saída |
@@ -74,8 +74,9 @@ Não há biblioteca de layout. Cada página segue:
 - O botão ✓ usa `formaction` para `/carrinho/:id/pegar/:itemId`; o form do novo produto reutiliza `partials/item-fields.ejs` com `openForm` em caso de erro.
 - O diálogo `#cart-leave-dialog` é nativo (`<dialog>`), com botões `data-leave-save`, `data-leave-discard` e `data-leave-cancel`; o JS preenche `[data-cart-next]` antes de salvar.
 - O rodapé do carrinho é fixo no mobile (com `padding-bottom` no container) e estático no desktop.
-- `comparison/index.ejs` recebe `rows`, `offerErrors`, `formError`, `result`, `item`, `summary`, `storePrices` e `units`; as linhas 5 e 6 começam com `hidden` e o JS as revela.
-- O resultado da comparação é uma `<table>` com `<caption>` e `scope` de coluna/linha; a melhor oferta recebe `comparison-best` e o wrapper rola horizontalmente no mobile.
+- `comparison/index.ejs` recebe `offerA`, `offerB`, `units`, `item`, `summary` e `storePrices`; não há `<form>` nem POST.
+- As duas fichas usam `data-offer="A|B"` e os campos `data-offer-price/measure/unit/count`; `calculator.js` preenche `[data-offer-total]`, `[data-offer-result]` e o bloco `[data-calculator-result]`, além de alternar `.is-cheapest` e o selo textual.
+- O resultado é um bloco `aria-live="polite"` (sem tabela) e o `<noscript>` avisa que o cálculo precisa de JavaScript.
 
 ## Depende de / é usado por
 

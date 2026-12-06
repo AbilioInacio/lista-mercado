@@ -1,13 +1,11 @@
-<%- include('../partials/head', { title: 'Comparar ofertas' }) %>
+<%- include('../partials/head', { title: 'Comparar preços' }) %>
 <%- include('../partials/nav') %>
 
 <%
-  const rowIsEmpty = (row) =>
-    !String(row.name || '').trim() &&
-    !String(row.quantity || '').trim() &&
-    !String(row.price || '').trim() &&
-    !String(row.yieldQuantity || '').trim()
-  const formAction = item ? `/comparar?item=${item.id}` : '/comparar'
+  const cards = [
+    { key: 'A', label: 'Produto A', offer: offerA },
+    { key: 'B', label: 'Produto B', offer: offerB }
+  ]
 %>
 
 <main class="container" id="conteudo">
@@ -15,11 +13,11 @@
 
   <section class="list-head">
     <div>
-      <p class="eyebrow">Comparador</p>
-      <h1>Comparar ofertas</h1>
+      <p class="eyebrow">Calculadora</p>
+      <h1>Comparar preços</h1>
       <p class="muted small">
-        Compare embalagens, rendimento e custo de uso. As ofertas são temporárias:
-        nada é salvo.
+        Duas ofertas, cálculo na hora. Preencha preço, medida por unidade e,
+        se quiser, quantos pacotes/rolos vêm. Nada é salvo.
       </p>
     </div>
     <div class="list-head-actions">
@@ -72,182 +70,99 @@
   </section>
   <% } %>
 
-  <% if (formError) { %>
-  <p class="alert alert-error"><%= formError %></p>
-  <% } %>
+  <section class="card calculator" data-calculator aria-label="Calculadora de comparação">
+    <noscript>
+      <p class="alert alert-warning">Ative o JavaScript para calcular a comparação.</p>
+    </noscript>
 
-  <form method="post" action="<%= formAction %>" class="form comparison-form" data-comparison-form>
-    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-
-    <% rows.forEach((row, index) => { const rowErrors = (offerErrors && offerErrors[index]) || {}; const extra = index >= 4; const hidden = extra && rowIsEmpty(row); %>
-    <fieldset class="comparison-row" data-comparison-row <%= hidden ? 'hidden' : '' %>>
-      <legend>
-        Oferta <%= index + 1 %>
-        <% if (extra) { %>
-        <button type="button" class="link-button link-danger comparison-remove" data-remove-offer>
-          Remover
-        </button>
-        <% } %>
-      </legend>
-
-      <div class="comparison-grid">
-        <div class="field comparison-name">
-          <label for="compare-name-<%= index %>">Descrição ou marca</label>
-          <input
-            id="compare-name-<%= index %>"
-            name="name"
-            type="text"
-            maxlength="80"
-            placeholder="Ex.: Arroz tipo 1"
-            value="<%= row.name %>"
-          />
-          <% if (rowErrors.name) { %><p class="field-error"><%= rowErrors.name %></p><% } %>
-        </div>
+    <div class="calculator-offers">
+      <% cards.forEach((card) => { const key = card.key.toLowerCase() %>
+      <fieldset class="calculator-offer" data-offer="<%= card.key %>">
+        <legend>
+          <span><%= card.label %></span>
+          <span class="cheapest-badge" data-cheapest-badge hidden>Mais barato</span>
+        </legend>
 
         <div class="field">
-          <label for="compare-quantity-<%= index %>">Quantidade da embalagem</label>
+          <label for="offer-<%= key %>-price">Preço (R$)</label>
           <input
-            id="compare-quantity-<%= index %>"
-            name="quantity"
-            type="text"
-            inputmode="decimal"
-            maxlength="9"
-            placeholder="Ex.: 1"
-            value="<%= row.quantity %>"
-          />
-          <% if (rowErrors.quantity) { %><p class="field-error"><%= rowErrors.quantity %></p><% } %>
-        </div>
-
-        <div class="field">
-          <label for="compare-unit-<%= index %>">Unidade</label>
-          <div class="select-wrap">
-            <select id="compare-unit-<%= index %>" name="unit">
-              <% units.forEach((unit) => { %>
-              <option value="<%= unit.value %>" <%= row.unit === unit.value ? 'selected' : '' %>>
-                <%= unit.label %>
-              </option>
-              <% }) %>
-            </select>
-          </div>
-          <% if (rowErrors.unit) { %><p class="field-error"><%= rowErrors.unit %></p><% } %>
-        </div>
-
-        <div class="field">
-          <label for="compare-price-<%= index %>">Preço da embalagem (R$)</label>
-          <input
-            id="compare-price-<%= index %>"
-            name="price"
+            id="offer-<%= key %>-price"
+            data-offer-price
             type="text"
             inputmode="decimal"
             maxlength="9"
             placeholder="0,00"
-            value="<%= row.price %>"
+            value="<%= card.offer.price %>"
           />
-          <% if (rowErrors.price) { %><p class="field-error"><%= rowErrors.price %></p><% } %>
         </div>
 
         <div class="field">
-          <label for="compare-yield-quantity-<%= index %>">Rendimento (opcional)</label>
+          <label for="offer-<%= key %>-measure">Medida por unidade</label>
           <input
-            id="compare-yield-quantity-<%= index %>"
-            name="yieldQuantity"
+            id="offer-<%= key %>-measure"
+            data-offer-measure
             type="text"
             inputmode="decimal"
             maxlength="9"
-            placeholder="Ex.: 5"
-            value="<%= row.yieldQuantity %>"
+            placeholder="Ex.: 30"
+            value="<%= card.offer.measure %>"
           />
         </div>
 
         <div class="field">
-          <label for="compare-yield-unit-<%= index %>">Unidade do rendimento</label>
+          <label for="offer-<%= key %>-unit">Unidade</label>
           <div class="select-wrap">
-            <select id="compare-yield-unit-<%= index %>" name="yieldUnit">
-              <option value="">Sem rendimento</option>
+            <select id="offer-<%= key %>-unit" data-offer-unit>
               <% units.forEach((unit) => { %>
-              <option value="<%= unit.value %>" <%= row.yieldUnit === unit.value ? 'selected' : '' %>>
+              <option value="<%= unit.value %>" <%= card.offer.unit === unit.value ? 'selected' : '' %>>
                 <%= unit.label %>
               </option>
               <% }) %>
             </select>
           </div>
-          <% if (rowErrors.yield) { %><p class="field-error"><%= rowErrors.yield %></p><% } %>
         </div>
-      </div>
-    </fieldset>
-    <% }) %>
 
-    <div class="comparison-actions">
-      <button class="button" type="submit">Comparar ofertas</button>
-      <button class="button button-secondary" type="button" data-add-offer hidden>
-        Adicionar oferta
-      </button>
-      <a class="link-muted" href="/comparar">Limpar</a>
+        <div class="field">
+          <label for="offer-<%= key %>-count">Quantos (pacotes/rolos)</label>
+          <input
+            id="offer-<%= key %>-count"
+            data-offer-count
+            type="text"
+            inputmode="numeric"
+            maxlength="5"
+            placeholder="1"
+            value="<%= card.offer.count %>"
+          />
+        </div>
+
+        <p class="offer-total" data-offer-total></p>
+        <p class="offer-normalized" data-offer-result></p>
+      </fieldset>
+      <% }) %>
+    </div>
+
+    <div
+      class="calculator-result"
+      data-calculator-result
+      data-state="incomplete"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <p class="calculator-summary" data-result-summary>
+        Preencha preço, medida e unidade nos dois lados para comparar.
+      </p>
+      <p class="muted small" data-result-normalized></p>
+      <p class="muted small" data-result-difference></p>
+      <p class="calculator-economy" data-result-economy></p>
     </div>
 
     <p class="muted small">
-      Use a mesma base nas ofertas: massa (kg/g), volume (L/ml) ou contagem (un/pct).
-      O rendimento é opcional e representa quanto a embalagem rende no uso.
+      Use a mesma base nos dois lados: massa (kg/g), volume (L/ml), comprimento
+      (m/cm) ou contagem (un/pct). “Quantos” é opcional e multiplica a medida
+      (ex.: 12 rolos × 30 m = 360 m).
     </p>
-  </form>
-
-  <% if (result) { %>
-  <section class="card comparison-result" aria-label="Resultado da comparação">
-    <div class="group-head">
-      <h2>Resultado</h2>
-      <span class="count-badge"><%= result.offerCount %> oferta(s)</span>
-    </div>
-
-    <% if (result.mixedYield) { %>
-    <p class="alert alert-warning">
-      Algumas ofertas usam rendimento e outras a própria embalagem. A comparação é
-      pelo custo por <%= result.baseLabel %> de uso.
-    </p>
-    <% } %>
-
-    <p class="comparison-best-line">
-      <span class="best-badge">Melhor</span>
-      <strong><%= result.best.name %></strong> — <%= result.best.useCostText %>
-    </p>
-
-    <div class="comparison-table-wrap">
-      <table class="comparison-table">
-        <caption>
-          Comparação por <%= result.baseLabel %>. A melhor oferta é a de menor custo de uso.
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Oferta</th>
-            <th scope="col">Embalagem</th>
-            <th scope="col">Preço</th>
-            <th scope="col">Normalizado</th>
-            <th scope="col">Custo de uso</th>
-            <th scope="col">Posição</th>
-            <th scope="col">Diferença</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% result.offers.forEach((offer) => { %>
-          <tr class="<%= offer.isBest ? 'comparison-best' : '' %>">
-            <th scope="row"><%= offer.name %></th>
-            <td>
-              <%= offer.quantityText %>
-              <% if (offer.yieldText) { %>
-              <span class="comparison-yield">Rende <%= offer.yieldText %></span>
-              <% } %>
-            </td>
-            <td>R$ <%= offer.priceText %></td>
-            <td><%= offer.normalizedText %></td>
-            <td><strong><%= offer.useCostText %></strong></td>
-            <td><%= offer.rank %>º</td>
-            <td><%= offer.differenceText %></td>
-          </tr>
-          <% }) %>
-        </tbody>
-      </table>
-    </div>
   </section>
-  <% } %>
 </main>
 
+<script src="/js/calculator.js?v=20261206-6" defer></script>
 <%- include('../partials/footer') %>

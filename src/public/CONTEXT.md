@@ -8,8 +8,9 @@ Arquivos estáticos servidos pelo Express em `/`: CSS, JavaScript de interface e
 
 | Caminho | Papel |
 | --- | --- |
-| `css/app.css` | Design system mobile-first: paleta base + tokens semânticos, temas claro/escuro, topbar com menu hambúrguer, cards, botões, formulários, tile de adicionar item, filtros com selects próprios, listas, carrinho compacto (chips, setinhas, filtros retráteis e diálogo de saída) com rodapé fixo, comparador (formulário, tabela e melhor loja), compra, histórico, preços, acessibilidade e responsivo (320–1280) |
-| `js/app.js` | Confirmação de ações destrutivas, fechamento do menu mobile (fora/Esc), totais ao vivo do carrinho (linha, total previsto e selo de situação), setinhas de quantidade por unidade, chips que abrem/focam o campo, ✓ sem fechar o item, guarda de saída com alterações não salvas (`<dialog>` + `beforeunload`), adicionar/remover ofertas do comparador e registro do service worker (funciona sem JS) |
+| `css/app.css` | Design system mobile-first: paleta base + tokens semânticos, temas claro/escuro, topbar com menu hambúrguer, cards, botões, formulários, tile de adicionar item, filtros com selects próprios, listas, carrinho compacto (chips, setinhas, filtros retráteis e diálogo de saída) com rodapé fixo, calculadora A × B (fichas, destaque e resultado), compra, histórico, preços, acessibilidade e responsivo (320–1280) |
+| `js/app.js` | Confirmação de ações destrutivas, fechamento do menu mobile (fora/Esc), totais ao vivo do carrinho (linha, total previsto e selo de situação), setinhas de quantidade por unidade, chips que abrem/focam o campo, ✓ sem fechar o item, guarda de saída com alterações não salvas (`<dialog>` + `beforeunload`) e registro do service worker (funciona sem JS) |
+| `js/calculator.js` | Calculadora A × B: parse pt-BR, normalização por kg/L/m/un, diferença, economia no mesmo tamanho, empate/base mista e destaque ao vivo do cartão mais barato; módulo puro com guard `module.exports` para o `node:test` |
 | `manifest.webmanifest` | Nome, idioma, tema `#1f6b4a`, fundo `#fbf8f1`, `display: standalone` e ícones 192/512 (qualquer e maskable) |
 | `img/icon.svg` | Fonte vetorial do ícone (sacola de compras) na cor da marca |
 | `img/icon-192.png` | Ícone 192×192 para o manifest e apple-touch-icon |
@@ -26,11 +27,12 @@ Arquivos estáticos servidos pelo Express em `/`: CSS, JavaScript de interface e
 - Foco visível usa `:focus-visible` com `--color-focus`; não remover sem substituir.
 - CSS com variáveis em `:root`; classes em `kebab-case`; breakpoints 480/640/900/1024.
 - JS progressivo: os formulários, o seletor de tema e o carrinho funcionam sem JavaScript; com JS, o carrinho atualiza total da linha, total previsto e selo de situação ao digitar.
+- A calculadora é a exceção assumida: sem JS as fichas aparecem, mas o cálculo não roda; o `<noscript>` avisa. Com JS, o cálculo é local e nada é enviado ao servidor.
 - No carrinho, os totais são calculados em centavos inteiros no JS (sem float) e formatados com `Intl.NumberFormat('pt-BR')`.
 - As setinhas de quantidade só aparecem com JS (`hidden` removido no boot); o passo é `0,1` para `kg`/`L` e `1` para as demais unidades, com limite `0,001`–`99.999`.
 - O diálogo de saída só abre com alteração real; `beforeunload` cobre recarregar/fechar/voltar. O “Salvar e sair” reaproveita o form do lote e envia `next`.
 - Sem JS, os chips e o ✓ continuam funcionando como links/submit normais do formulário.
-- No comparador, o JS só revela/esconde linhas (até seis) e limpa os campos da linha removida; o cálculo e o resultado são sempre do servidor.
+- Na calculadora, `calculator.js` usa inteiros (centavos e milésimos), exibe por 100 unidades-base quando o preço fica abaixo de R$ 0,10 e só destaca o vencedor com os dois lados válidos e a mesma base.
 - Cache: em desenvolvimento `express.static` responde com `maxAge: 0`; em produção, 1h. O CSS/JS usam `?v=` na URL para invalidar cache após mudanças.
 
 ## Responsabilidades
@@ -41,7 +43,7 @@ Arquivos estáticos servidos pelo Express em `/`: CSS, JavaScript de interface e
 ## Depende de / é usado por
 
 - Servido por `express.static` em `app.js`.
-- CSS referenciado por `views/partials/head.ejs`; JS por `views/partials/footer.ejs` com `defer`.
+- CSS referenciado por `views/partials/head.ejs`; `js/app.js` por `views/partials/footer.ejs` e `js/calculator.js` pela própria view de comparação, ambos com `defer`.
 
 ## Armadilhas
 

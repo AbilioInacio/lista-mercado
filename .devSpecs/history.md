@@ -21,6 +21,24 @@
 
 ---
 
+## 2026-12-06 — M11 — Calculadora simples de comparação (A × B)
+
+- **Tipo:** feat
+- **O que mudou:**
+  - `m` e `cm` entraram em `UNITS`/`UNIT_VALUES` (cadastro de itens, carrinho e calculadora);
+  - migration `005_length_units.sql` recriou `purchase_items_unit_check` com `m`/`cm`;
+  - novo `src/public/js/calculator.js` (módulo puro + DOM progressivo): parse pt-BR, normalização por kg/L/m/un, diferença, economia no mesmo tamanho, empate, base mista e destaque ao vivo;
+  - `/comparar` virou GET-only: rota monta `offerA`/`offerB`, histórico via `price.service` e prefill por `?item=`/carrinho;
+  - removidos `comparison.model.js`, `comparison.service.js`, o `POST /comparar`, o bloco antigo de linhas em `app.js` e os testes de backend do comparador;
+  - view reescrita com duas fichas, resultado em `aria-live`, selo “Mais barato” e `<noscript>`; CSS novo e `?v=` atualizado.
+- **Por quê:** permitir comparar duas ofertas em segundos no mercado, com cálculo local, sem servidor, sem persistência e sem a tabela de seis linhas do M9.
+- **Arquivos principais:** `src/models/constants.js`, `src/db/migrations/005_length_units.sql`, `src/public/js/calculator.js`, `src/routes/comparison.routes.js`, `src/views/comparison/index.ejs`, `src/public/css/app.css`, `src/public/js/app.js`, `tests/calculator.test.js`, `tests/models.test.js`, `tests/services.test.js`.
+- **Validação:** `npm test` **34/34** (9 da calculadora + modelos + integração); migration aplicada e `CHECK` conferido; insert de `m`/`cm` em `purchase_items` validado em transação com rollback; HTTP: `GET /comparar` 200, prefill com `price=9,90&quantity=30&unit=m`, histórico do item, `POST /comparar` 404, item de outra família/inválido/inexistente 404, `calculator.js` e CSS 200; `npm test` sem sobras de `@teste.local`.
+- **Problemas e solução:** o plano dizia “sem migration”, mas a compra copia `items.unit` para `purchase_items`, cuja constraint da 004 não aceitava comprimento; a migration 005 foi autorizada e o M12 passou a começar na 006. A página sem JS não calcula; o `<noscript>` deixa a limitação explícita.
+- **Commit:** `feat: calculadora simples de comparação (M11)`
+
+---
+
 ## 2026-12-06 — DOC-4 — CONTEXT.md em todas as pastas e perguntas obrigatórias
 
 - **Tipo:** docs

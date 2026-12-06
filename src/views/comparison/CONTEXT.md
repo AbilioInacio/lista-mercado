@@ -2,31 +2,33 @@
 
 ## Objetivo
 
-Tela do comparador de ofertas (`/comparar`): duas a seis linhas de oferta e o resultado em tabela, com custo por kg/L/un e melhor oferta. Cálculo sempre no servidor; nada é persistido.
+Tela da calculadora de comparação A × B (`/comparar`): duas fichas (preço, medida por unidade, unidade e quantos) e o resultado calculado no navegador. Nada é persistido e não há POST.
 
 ## O que cada arquivo faz
 
 | Arquivo | Papel |
 | --- | --- |
 | `CONTEXT.md` | Este arquivo |
-| `index.ejs` | Formulário de ofertas (linhas 5 e 6 ocultas), erros por linha, contexto do item, melhor loja e tabela de resultado acessível |
+| `index.ejs` | Duas fichas lado a lado no desktop, painel de histórico do item, resultado em `aria-live`, selo “Mais barato” e `<noscript>` |
 
 ## Convenções
 
-- Recebe `rows`, `offerErrors`, `formError`, `result`, `item`, `summary`, `storePrices` e `units`.
-- Linhas 5 e 6 começam com `hidden`; o JS revela ao adicionar.
-- Resultado é uma `<table>` com `<caption>` e `scope` de coluna/linha; o wrapper rola no mobile.
-- A melhor oferta recebe a classe `comparison-best` e é descrita em texto (não só cor).
-- O formulário preserva valores em caso de erro de validação.
+- Recebe `offerA`, `offerB`, `units`, `item`, `summary` e `storePrices`.
+- As fichas usam `data-offer="A|B"`; os campos, `data-offer-price`, `data-offer-measure`, `data-offer-unit` e `data-offer-count`.
+- O cálculo e o destaque ao vivo são do `public/js/calculator.js`; a view não calcula.
+- O cartão vencedor recebe `.is-cheapest` e o selo textual “Mais barato” (não depende só de cor).
+- O resultado fica em `[data-calculator-result]` com `aria-live="polite"`; `data-state` reflete `ok`, `tie`, `mixed` ou `incomplete`.
+- `item`/`summary`/`storePrices` são só leitura, vindos de `priceService.getItemPrices`.
+- Sem JavaScript, as fichas aparecem e o `<noscript>` orienta a ativar o JS.
 
 ## Depende de / é usado por
 
-- Renderizada por `src/routes/comparison.routes.js` e pelo model/service de comparação.
-- Pode ser pré-preenchida por `?item=<id>` (lista/preços) e pelo link do carrinho.
+- Renderizada por `src/routes/comparison.routes.js`.
+- Pode ser pré-preenchida por `?item=<id>`, pelos links do carrinho (`price`, `quantity`, `unit`) e pela página de preços.
 - Usa `partials/head`, `nav`, `flash` e `footer`.
 
 ## Armadilhas
 
-- O JS só revela/esconde linhas; não mover o cálculo para o cliente.
-- Menos de duas ofertas ou mistura de massa/volume retorna 400 com valores preservados.
-- Não adicionar persistência sem uma fase específica.
+- Não voltar a usar `<form method="post">`: o `POST /comparar` foi removido no M11.
+- Não mover o cálculo para o servidor nem adicionar persistência sem uma fase específica.
+- Misturar bases não destaca ninguém; a mensagem neutra vem do `calculator.js`.

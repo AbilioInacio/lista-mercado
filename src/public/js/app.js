@@ -307,46 +307,6 @@ if (cartForm) {
   })
 }
 
-// Comparador: adiciona/remove ofertas até o limite de seis (progressivo).
-const comparisonForm = document.querySelector('[data-comparison-form]')
-
-if (comparisonForm) {
-  const rows = [...comparisonForm.querySelectorAll('[data-comparison-row]')]
-  const addButton = comparisonForm.querySelector('[data-add-offer]')
-
-  const syncOfferButtons = () => {
-    if (addButton) addButton.hidden = !rows.some((row) => row.hidden)
-  }
-
-  if (addButton) {
-    addButton.addEventListener('click', () => {
-      const next = rows.find((row) => row.hidden)
-      if (!next) return
-
-      next.hidden = false
-      const firstField = next.querySelector('input, select')
-      if (firstField) firstField.focus()
-      syncOfferButtons()
-    })
-  }
-
-  rows.forEach((row) => {
-    const removeButton = row.querySelector('[data-remove-offer]')
-    if (!removeButton) return
-
-    removeButton.addEventListener('click', () => {
-      row.hidden = true
-      row.querySelectorAll('input, select').forEach((field) => {
-        if (field.tagName === 'SELECT') field.selectedIndex = 0
-        else field.value = ''
-      })
-      syncOfferButtons()
-    })
-  })
-
-  syncOfferButtons()
-}
-
 // PWA instalável: registra o service worker mínimo (sem cache offline).
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

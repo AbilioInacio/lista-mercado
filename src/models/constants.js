@@ -36,6 +36,8 @@ const UNITS = Object.freeze([
   { value: 'g', label: 'g (grama)' },
   { value: 'L', label: 'L (litro)' },
   { value: 'ml', label: 'ml (mililitro)' },
+  { value: 'm', label: 'm (metro)' },
+  { value: 'cm', label: 'cm (centímetro)' },
   { value: 'pct', label: 'pct (pacote)' }
 ])
 

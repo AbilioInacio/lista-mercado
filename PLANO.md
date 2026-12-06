@@ -128,7 +128,7 @@ WHERE pi.price IS NOT NULL AND p.status = 'finished';
 ```
 
 **Prioridade:** `1 = alta`, `2 = média`, `3 = baixa`.
-**Unidades iniciais:** `un`, `kg`, `g`, `L`, `ml`, `pct`.
+**Unidades:** `un`, `kg`, `g`, `L`, `ml`, `m`, `cm`, `pct`.
 
 ## 5. Telas e rotas
 
@@ -142,7 +142,7 @@ WHERE pi.price IS NOT NULL AND p.status = 'finished';
 | `GET /compras/nova`, `GET /compras/:id`                                      | redirecionam para `/carrinho`                     |
 | `GET /historico`, `GET /historico/:id`                                       | compras finalizadas + total                       |
 | `GET /itens/:id/precos`                                                      | histórico de preço (tabela + sparkline em SVG)    |
-| `GET/POST /comparar`                                                         | comparador de embalagens, rendimento e mercados   |
+| `GET /comparar`                                                              | calculadora A × B no navegador, com histórico do item |
 | `GET /categorias`, `POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` | categorias |
 
 Mobile-first: cards, botões grandes, prioridade por cor, feedback via flash.

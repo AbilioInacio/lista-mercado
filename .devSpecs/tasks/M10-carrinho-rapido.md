@@ -27,7 +27,7 @@ Deixar o modo carrinho mais rápido de operar no mercado: adicionar produto sem 
 
 **Não entra**
 
-- Preço visto com mercado, marca e embalagem (M11).
+- Preço visto com mercado, marca e embalagem (M12).
 - Autosave por campo.
 - Múltiplas lojas na mesma compra.
 

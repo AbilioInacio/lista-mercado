@@ -4,17 +4,17 @@
 
 ## Resumo
 
-App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 a M9 prontos e validados, incluindo **M8 (Meu carrinho)** e **M9 (comparação)**; o **M10 (carrinho rápido e compacto)** acabou de ser concluído. O planejamento das fases fica em `.devSpecs/`.
+App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 a M11 prontos e validados, incluindo **M8 (Meu carrinho)**, **M9 (comparação)**, **M10 (carrinho rápido e compacto)** e **M11 (calculadora A × B)**. O planejamento das fases fica em `.devSpecs/`.
 
 ## Estado atual
 
-- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7, M8, M9 e M10.
-- **Fase atual:** nenhuma; a próxima é o **M11** (calculadora simples A × B, com cálculo no frontend), já planejado em `.devSpecs/tasks/M11-calculadora-simples.md`, seguida do **M12** (preços vistos, mercados, marca e embalagem) e do **M13** (comparação do produto por marca e mercado).
+- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10 e M11.
+- **Fase atual:** nenhuma; a próxima é o **M12** (preços vistos, mercados, marca e embalagem), já planejado em `.devSpecs/tasks/M12-precos-e-embalagem.md`, começando pela migration **006**. Depois vem o **M13** (comparação do produto por marca e mercado).
 - **Planejamento (DOC-2):** `.devSpecs/` com `status.md`, `history.md` e `tasks/`; `TAREFAS.md` virou índice das novas fases.
 - **Regras de planejamento (DOC-3):** todo novo planejamento de fase/feature vira um arquivo em `.devSpecs/tasks/` antes da implementação, com `status.md` e `history.md`; formalizado no `AGENTS.md` (seção 10).
 - **Regras de documentação (DOC-4):** toda pasta versionada tem `CONTEXT.md` (exceto `.git/` e `node_modules/`); antes de alterar plano ou código o agente pergunta se pode iniciar, e após o alinhamento faz uma pergunta final sobre algo mais a informar.
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`.
-- **Banco:** 4 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
+- **Banco:** 5 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
 - **Lista (M2):** CRUD de itens e categorias, agrupamento por categoria, prioridade, autor, filtros e confirmação de remoção.
 - **Compra (M3):** iniciar com loja, checklist, comprado/não comprado/sem marcação, preço total opcional, total gasto, finalizar e cancelar.
@@ -37,7 +37,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Acesso na LAN (M6-7):** o app abre por IP na rede com CSS e JS. A CSP do Helmet mantém `upgrade-insecure-requests` **só em produção**; em dev ele é removido para o navegador não tentar `https://` nos estáticos.
 - **Carrinho rápido (M10):** filtros retráteis, bloco “Adicionar produto” com o mesmo formulário da lista, atalho “Só adicionar”, ✓ de um toque, chips de quantidade/preço que abrem o campo, setinhas de quantidade por unidade, unidade editável por item da compra (migration 004) e diálogo “Salvar e sair / Sair sem salvar / Cancelar”.
 - **Carrinho (M8):** `/carrinho` é o modo mercado da compra aberta, com lista compacta em `<details>`, filtros (busca, categoria, prioridade, autor e situação), último preço, preço unitário, total da linha e total previsto. Loja padrão “Mercado”, salvamento em lote, finalizar/cancelar e JS progressivo para totais ao vivo. `/compras/nova` e `/compras/:id` redirecionam para `/carrinho`; o histórico mostra total e unitário.
-- **Comparação (M9):** `/comparar` compara de 2 a 6 ofertas por R$/kg, R$/L ou R$/un, com rendimento/custo de uso, melhor oferta e diferença percentual. Pré-preenche por `?item=<id>` ou pelo link do carrinho (que também sugere último e menor pago); o histórico mostra último pago, menor pago e melhor loja, e a página de preços ganhou “Comparar mercados” e “Comparar embalagens”. Nada é persistido.
+- **Calculadora (M11):** `/comparar` tem duas fichas (preço, medida por unidade, unidade e quantos) e calcula **100% no navegador** por R$/kg, R$/L, R$/m ou R$/un, com diferença, economia no mesmo tamanho e destaque ao vivo do cartão mais barato (borda + selo “Mais barato”). `m`/`cm` entraram nas unidades (migration 005); o backend é GET-only, sem POST, sem cálculo e sem persistência. Pré-preenche a ficha A por `?item=`/link do carrinho e mantém o painel de histórico do item.
 
 ## O que foi feito
 
@@ -58,6 +58,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 15. M8: migration `003_cart.sql` (loja padrão, `unit_price`, backfill e view), modelo do carrinho, repositórios com último preço e lote, service/rotas `/carrinho`, views compactas, CSS/JS de totais e histórico com unitário.
 16. M9: modelo de comparação, serviço, melhor preço por loja, rota/view `/comparar`, integração no carrinho e na página de preços, CSS/JS de linhas e testes.
 17. DOC-4: `CONTEXT.md` em todas as pastas (18 novos), granularidade formalizada no `AGENTS.md` e perguntas obrigatórias de alinhamento e de início.
+18. M11: unidades `m`/`cm` (migration 005), `calculator.js` com cálculo A × B no navegador, `/comparar` GET-only, remoção do comparador de backend (`comparison.model/service`), view em fichas com destaque ao vivo e `<noscript>`.
 
 ## Validações do DOC-2 (2026-12-06)
 
@@ -308,15 +309,26 @@ M10 validado (2026-12-06):
 - setinha alterou 12 → 13 e atualizou o total; chip abriu o `<details>` e focou o campo; sair com alteração abriu o diálogo; “Cancelar” + reload descartou sem gravar;
 - console sem erros; a demo ficou intacta (nenhum salvamento feito na validação visual).
 
+M11 validado (2026-12-06):
+
+- migration `005_length_units.sql` aplicada; `purchase_items_unit_check` passou a aceitar `m`/`cm`;
+- insert de teste em `m` e `cm` em `purchase_items` funcionou em transação com rollback;
+- `npm test` **34/34** (9 da calculadora + 16 de modelos + 9 subtarefas de integração), sem sobras de `@teste.local`;
+- `GET /comparar` logado responde 200 com duas fichas, `<noscript>`, selo e resultado; sem `<form>` e `POST /comparar` responde 404;
+- prefill `?item=...&price=9,90&quantity=30&unit=m` marcou preço/medida/unidade e o painel “Histórico de Arroz” apareceu com melhor loja;
+- item de outra família, UUID inválido e item inexistente → 404;
+- `/js/calculator.js` e `/css/app.css` respondem 200 com o `?v=` novo;
+- limitação: sem navegador redimensionável no ambiente, 320 px/teclado/destaque visual foram validados por CSS/estrutura e pelos testes puros do módulo; não houve captura de tela.
+
 ## Pendências / dúvidas abertas
 
 - Nenhuma bloqueante.
-- M10 concluído; M11 (calculadora) é a próxima fase e ainda não começou; M12 (preços/embalagem) vem depois.
-- O push do M10 não foi feito (commit local); o push fica a critério do usuário.
+- M11 concluído; M12 (preços vistos, mercados, marca e embalagem) é a próxima fase e começa pela migration **006**.
+- O push do M10/M11 não foi feito (commits locais); o push fica a critério do usuário.
 
 ## Próximo passo
 
-Começar o **M11** (`calculadora simples de comparação A × B`) pela **M11-1**: unidades `m`/`cm` e grupo de comprimento. O cálculo é 100% no frontend (`calculator.js`), com destaque ao vivo do cartão mais barato; `/comparar` passa a ser só GET e o comparador antigo do backend é removido (`comparison.model.js` e `comparison.service.js`). Depois do M11, seguir para o **M12** (`preços vistos, mercados, marca e embalagem`), começando pela **M12-1** (migration 005: `stores`, `items.product_name`/`brand`/`is_package`/`package_quantity`/`package_unit`, snapshot da embalagem em `purchase_items` e `price_observations`). Por último, o **M13** (`comparação do produto por marca e mercado`), começando pela **M13-1** (consulta de variantes e normalização).
+Começar o **M12** (`preços vistos, mercados, marca e embalagem`) pela **M12-1**: migration **006** com `stores`, `items.product_name`/`brand`/`is_package`/`package_quantity`/`package_unit`, snapshot da embalagem em `purchase_items` e `price_observations`. Depois vêm os modelos/repositórios de mercados e observações, os formulários de preço e o autocomplete de mercado. Por último, o **M13** (`comparação do produto por marca e mercado`), começando pela **M13-1** (consulta de variantes e normalização).
 
 - Para evoluir: atualizar a tarefa em `.devSpecs/tasks/`, o `status.md` e o `history.md` a cada entrega.
 - A documentação viva (`CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`, `.devSpecs/`) deve ser atualizada a cada entrega.
@@ -334,6 +346,7 @@ Começar o **M11** (`calculadora simples de comparação A × B`) pela **M11-1**
 8. ~~M8 — carrinho em lote, preço unitário, total previsto, filtros e rodapé fixo.~~ ✅
 9. ~~M9 — comparador de embalagens, rendimento, melhor loja e integração no carrinho.~~ ✅
 10. ~~DOC-4 — `CONTEXT.md` em todas as pastas e perguntas obrigatórias de alinhamento/início.~~ ✅
+11. ~~M11 — calculadora A × B no navegador, `m`/`cm`, migration 005 e remoção do comparador de backend.~~ ✅
 
 ## Como rodar
 
@@ -361,14 +374,14 @@ curl http://localhost:3001/health
 - `CONTEXT.md` — mapa do repositório e das camadas.
 - `.devSpecs/status.md` — tarefa em andamento e progresso.
 - `.devSpecs/history.md` — histórico append-only de alterações.
-- `.devSpecs/tasks/M8-meu-carrinho.md` e `.devSpecs/tasks/M9-comparacao.md` — especificações das fases recentes/próxima.
-- `src/db/migrations/001_init.sql` — schema completo; `003_cart.sql` — loja padrão, unitário e view atualizada.
+- `.devSpecs/tasks/M8-meu-carrinho.md`, `.devSpecs/tasks/M9-comparacao.md`, `.devSpecs/tasks/M10-carrinho-rapido.md` e `.devSpecs/tasks/M11-calculadora-simples.md` — especificações das fases recentes.
+- `src/db/migrations/001_init.sql` — schema completo; `003_cart.sql` — loja padrão, unitário e view atualizada; `005_length_units.sql` — `m`/`cm` no `CHECK` da compra.
 - `src/app.js` — ordem dos middlewares e rotas.
 - `src/services/auth.service.js` e `src/services/family.service.js` — regras de conta/família.
 - `src/services/item.service.js` e `src/services/category.service.js` — regras da lista.
 - `src/services/purchase.service.js` — regras da compra/carrinho.
-- `src/services/comparison.service.js` e `src/models/comparison.model.js` — comparador de ofertas e custo de uso.
-- `src/routes/comparison.routes.js` e `src/views/comparison/index.ejs` — rota e tela `/comparar`.
+- `src/public/js/calculator.js` — cálculo A × B no navegador (módulo puro + DOM progressivo).
+- `src/routes/comparison.routes.js` e `src/views/comparison/index.ejs` — rota GET-only e tela `/comparar`.
 - `src/views/items/index.ejs` — lista, formulário inline e filtros.
 - `src/views/purchases/cart.ejs` e `src/views/partials/cart-item.ejs` — carrinho compacto, filtros e total previsto.
 - `src/views/purchases/show.ejs` — checklist antigo (M3), mantido como referência.

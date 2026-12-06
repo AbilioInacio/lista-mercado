@@ -13,6 +13,7 @@ Migrations SQL numeradas que criam e evoluem o schema do PostgreSQL. São aplica
 | `002_seed_categories.sql` | Função idempotente `seed_family_categories(uuid)` com as 11 categorias padrão |
 | `003_cart.sql` | Loja padrão “Mercado”, `purchase_items.unit_price` com backfill (`price ÷ quantity`) e recriação da view `item_prices` |
 | `004_cart_units.sql` | `purchase_items.unit` com backfill de `items.unit` e check das unidades válidas (unidade por item da compra) |
+| `005_length_units.sql` | Recria `purchase_items_unit_check` com `m` e `cm` (comprimento) para a calculadora A × B |
 
 ## Convenções
 
