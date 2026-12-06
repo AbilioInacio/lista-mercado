@@ -25,26 +25,26 @@ Tudo é definido em `:root`; os componentes usam apenas `--color-*`.
 
 ## Tema claro/escuro
 
-- Seletor **Auto / Claro / Escuro** no rodapé; funciona sem JS.
+- Seletor **Auto / Claro / Escuro** no menu (mobile) e no rodapé (desktop); funciona sem JS.
 - Preferência na sessão via `POST /tema` (CSRF + redirect interno seguro).
 - `auto` segue `prefers-color-scheme`; `data-theme` no `<html>` e `theme-color` por tema.
 - A preferência é mantida ao entrar/criar conta; logout volta para `auto`.
 
 ## Navegação e layout
 
-- Topbar de ~56 px com marca.
-- No mobile (<640 px), a navegação principal vira **barra inferior fixa** com 5 alvos de
-  52 px (Lista, Histórico, Categorias, Família e Sair).
-- A partir de 640 px, a navegação volta para a topbar; o container cresce até 960 px em
-  telas grandes.
+- Topbar de ~56 px com marca e menu à direita.
+- No mobile (<640 px), o menu hambúrguer abre um painel com Lista, Histórico, Categorias,
+  Família, **Tema** (Auto/Claro/Escuro) e Sair; os links têm 48 px e o tema 44 px.
+- A partir de 640 px, os links voltam para a topbar e o tema fica no rodapé.
+- O menu fecha ao clicar fora ou com **Esc** (JS progressivo); sem JS, o `<details>` funciona.
 - Checklist com situação em segmented control de 44 px, quantidade/preço em duas colunas
   e observação recolhida.
 
 ## Screenshots (viewport ~608 px)
 
-| Lista — claro | Lista — escuro |
+| Lista — claro | Lista — escuro (menu aberto) |
 | --- | --- |
-| ![Lista no tema claro](home-light.jpeg) | ![Lista no tema escuro](home-dark.jpeg) |
+| ![Lista no tema claro](home-light.jpeg) | ![Lista no tema escuro com o menu aberto](home-dark.jpeg) |
 
 | Compra — escuro | Preços — claro |
 | --- | --- |
@@ -57,7 +57,7 @@ Tudo é definido em `:root`; os componentes usam apenas `--color-*`.
 - Contraste: 22/22 pares ≥ 4.5:1; tema: 14/14 verificações.
 - Lighthouse 100 em acessibilidade, boas práticas e SEO (lista, compra e preços).
 - Sem overflow nas 8 páginas medidas; 320 px verificado forçando o `body` a 320.
-- Teclado: skip link, `<details>` com Enter e radios com setas; foco visível de 3 px.
+- Teclado: skip link, menu (Enter/Esc), `<details>` com Enter e radios com setas; foco visível de 3 px.
 
 **Limitação:** o navegador embutido não permite redimensionar para 360/768/1280; essas
 larguras foram avaliadas por `min-content` e regras de CSS. O tema escuro segue o sistema

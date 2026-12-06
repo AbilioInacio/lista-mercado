@@ -41,74 +41,99 @@
   <% } %>
 
   <details
-    class="card item-add"
+    class="add-item"
     <%= locals.openForm || (groups.length === 0 && !filters.active) ? 'open' : '' %>
   >
-    <summary>+ Adicionar item</summary>
+    <summary class="add-item-summary">
+      <span class="add-item-icon" aria-hidden="true">+</span>
+      <span class="add-item-text">
+        <strong>Adicionar item</strong>
+        <small>Nome, quantidade e prioridade</small>
+      </span>
+      <span class="add-item-chevron" aria-hidden="true"></span>
+    </summary>
 
-    <% if (locals.errors && errors.form) { %>
-    <p class="alert alert-error"><%= errors.form %></p>
-    <% } %>
+    <div class="add-item-body">
+      <% if (locals.errors && errors.form) { %>
+      <p class="alert alert-error"><%= errors.form %></p>
+      <% } %>
 
-    <form method="post" action="/itens" class="form">
-      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-      <%- include('../partials/item-fields', { values, categories, units, priorities, errors }) %>
-      <button class="button" type="submit">Adicionar à lista</button>
-    </form>
+      <form method="post" action="/itens" class="form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <%- include('../partials/item-fields', { values, categories, units, priorities, errors }) %>
+        <button class="button" type="submit">Adicionar à lista</button>
+      </form>
+    </div>
   </details>
 
   <form method="get" action="/" class="card filters" aria-label="Filtrar lista">
+    <div class="filters-head">
+      <div>
+        <p class="eyebrow">Filtros</p>
+        <h2>Refinar lista</h2>
+      </div>
+      <% if (filters.active) { %>
+      <a class="link-muted" href="/">Limpar filtros</a>
+      <% } %>
+    </div>
+
     <div class="filter-row">
       <div class="field">
         <label for="filter-category">Categoria</label>
-        <select id="filter-category" name="category">
-          <option value="">Todas</option>
-          <% categories.forEach((category) => { %>
-          <option
-            value="<%= category.id %>"
-            <%= filters.categoryId === category.id ? 'selected' : '' %>
-          >
-            <%= category.name %>
-          </option>
-          <% }) %>
-        </select>
+        <div class="select-wrap">
+          <select id="filter-category" name="category">
+            <option value="">Todas</option>
+            <% categories.forEach((category) => { %>
+            <option
+              value="<%= category.id %>"
+              <%= filters.categoryId === category.id ? 'selected' : '' %>
+            >
+              <%= category.name %>
+            </option>
+            <% }) %>
+          </select>
+        </div>
       </div>
 
       <div class="field">
         <label for="filter-priority">Prioridade</label>
-        <select id="filter-priority" name="priority">
-          <option value="">Todas</option>
-          <% priorities.forEach((priority) => { %>
-          <option
-            value="<%= priority.value %>"
-            <%= String(filters.priority) === String(priority.value) ? 'selected' : '' %>
-          >
-            <%= priority.label %>
-          </option>
-          <% }) %>
-        </select>
+        <div class="select-wrap">
+          <select id="filter-priority" name="priority">
+            <option value="">Todas</option>
+            <% priorities.forEach((priority) => { %>
+            <option
+              value="<%= priority.value %>"
+              <%= String(filters.priority) === String(priority.value) ? 'selected' : '' %>
+            >
+              <%= priority.label %>
+            </option>
+            <% }) %>
+          </select>
+        </div>
       </div>
 
       <div class="field">
         <label for="filter-author">Autor</label>
-        <select id="filter-author" name="author">
-          <option value="">Todos</option>
-          <% authors.forEach((author) => { %>
-          <option
-            value="<%= author.id %>"
-            <%= filters.authorId === author.id ? 'selected' : '' %>
-          >
-            <%= author.name %>
-          </option>
-          <% }) %>
-        </select>
+        <div class="select-wrap">
+          <select id="filter-author" name="author">
+            <option value="">Todos</option>
+            <% authors.forEach((author) => { %>
+            <option
+              value="<%= author.id %>"
+              <%= filters.authorId === author.id ? 'selected' : '' %>
+            >
+              <%= author.name %>
+            </option>
+            <% }) %>
+          </select>
+        </div>
       </div>
     </div>
 
     <div class="filter-actions">
-      <button class="button button-secondary" type="submit">Filtrar</button>
+      <button class="button" type="submit">Filtrar</button>
       <% if (filters.active) { %>
-      <a class="link-muted" href="/">Limpar filtros</a>
+      <span class="muted small"><%= visibleCount %> item(ns) com os filtros</span>
       <% } %>
     </div>
   </form>

@@ -8,7 +8,7 @@ const THEMES = new Set(['auto', 'light', 'dark'])
 
 /**
  * Só aceita caminho interno para evitar open redirect.
- * Ex.: "/historico/abc" pode; "//evil.com" e "https://..." não.
+ * Ex.: "/historico/abc" pode; "//evil.com", "https://..." e "/\evil" não.
  */
 function safeReturnTo(value) {
   const path = typeof value === 'string' ? value.trim() : ''

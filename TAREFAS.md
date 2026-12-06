@@ -27,6 +27,7 @@
 | M5   | Polimento e PWA                              | ✅     |
 | GIT  | Repositório e commits                        | ✅     |
 | M6   | Redesign mobile-first (skill local)          | ✅     |
+| M7   | Ajustes de navegação e lista                 | ✅     |
 
 ## Detalhamento
 
@@ -71,6 +72,9 @@
 | M6-5  | M6    | Validar fluxos, screenshots, atualizar docs e commitar o redesign        | Agente      | ✅     | 2026-12-06    |
 | M6-6  | M6    | **Push final** para o `origin` após o M6 e após qualquer tarefa extra gerada no caminho | Agente | ✅ | 2026-12-06 |
 | M6-7  | M6    | Corrigir CSS/JS ausentes ao abrir o app por IP na LAN (`upgrade-insecure-requests` só em produção) | Agente | ✅ | 2026-12-06 |
+| M7-1  | M7    | Trocar a barra inferior por menu hambúrguer na topbar (mobile) com tema dentro | Agente | ✅ | 2026-12-06 |
+| M7-2  | M7    | Redesenhar o bloco “Adicionar item” e estilizar os filtros da lista | Agente | ✅ | 2026-12-06 |
+| M7-3  | M7    | Validar menu, tema, filtros, teclado; atualizar docs e commit local | Agente | ✅ | 2026-12-06 |
 | GIT-1 | GIT   | `git init`, `.gitattributes`, identidade local e commits iniciais         | Agente      | ✅     | 2026-12-06    |
 | GIT-2 | GIT   | Conectar remote do GitHub e `push -u origin main`                         | Agente      | ✅     | 2026-12-06    |
 
@@ -110,4 +114,6 @@
 | 2026-12-06 | M6-4 concluído (alvos, teclado, contraste e validação final) |
 | 2026-12-06 | M6-5 concluído (fluxo 29/29, screenshots e commit do redesign) |
 | 2026-12-06 | M6-6 concluído; M6 e o MVP publicados no GitHub |
+| 2026-12-06 | M6-7 concluído (CSS/JS na LAN por IP) |
+| 2026-12-06 | M7 concluído (menu hambúrguer, tema no menu, novo bloco de item e filtros) |
 | 2026-12-06 | M6-7 concluído (acesso por IP na LAN com CSS/JS; CSP de produção preservada) |

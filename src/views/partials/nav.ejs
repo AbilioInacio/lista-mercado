@@ -17,6 +17,35 @@
         <button type="submit" class="link-button">Sair</button>
       </form>
     </nav>
+
+    <details class="menu">
+      <summary class="menu-toggle" aria-label="Abrir menu">
+        <span class="menu-bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </summary>
+
+      <div class="menu-panel">
+        <nav class="menu-nav" aria-label="Menu principal">
+          <a href="/" <% if (isCurrent('/')) { %>aria-current="page"<% } %>>Lista</a>
+          <a href="/historico" <% if (isCurrent('/historico')) { %>aria-current="page"<% } %>>Histórico</a>
+          <a href="/categorias" <% if (isCurrent('/categorias')) { %>aria-current="page"<% } %>>Categorias</a>
+          <a href="/familia" <% if (isCurrent('/familia')) { %>aria-current="page"<% } %>>Família</a>
+        </nav>
+
+        <div class="menu-theme">
+          <p class="menu-label">Tema</p>
+          <%- include('theme-switcher', { themeClass: 'theme-switcher menu-theme-options' }) %>
+        </div>
+
+        <form method="post" action="/logout" class="menu-logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit">Sair</button>
+        </form>
+      </div>
+    </details>
     <% } %>
   </div>
 </header>

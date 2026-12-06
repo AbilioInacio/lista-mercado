@@ -50,7 +50,12 @@ app.use(
 )
 
 app.use(express.urlencoded({ extended: false }))
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }))
+app.use(
+  express.static(path.join(__dirname, 'public'), {
+    maxAge: env.isProduction ? '1h' : 0,
+    etag: true
+  })
+)
 
 // Health fica antes da sessão para não criar cookie/registro a cada probe.
 app.use(healthRoutes)

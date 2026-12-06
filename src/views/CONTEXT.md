@@ -23,9 +23,10 @@ Não há biblioteca de layout. Cada página segue:
 | Caminho | Papel |
 | --- | --- |
 | `partials/head.ejs` | `<!doctype>`, `data-theme`, meta description/viewport, theme-color por tema, manifest, favicon, apple-touch-icon, título, CSS, `<body>` com `has-nav` e skip link |
-| `partials/nav.ejs` | Topbar com marca e links Lista/Histórico/Categorias/Família + Sair; no mobile a nav vira barra inferior fixa (44px) |
+| `partials/nav.ejs` | Topbar com marca; no mobile, menu hambúrguer (links + tema + Sair) e, no desktop, links inline + Sair |
 | `partials/flash.ejs` | Mensagens de sucesso/erro da sessão |
-| `partials/footer.ejs` | Rodapé, seletor de tema (Auto/Claro/Escuro) e script `/js/app.js` |
+| `partials/theme-switcher.ejs` | Formulário Auto/Claro/Escuro reutilizado no menu (mobile) e no rodapé (desktop) |
+| `partials/footer.ejs` | Rodapé, seletor de tema (desktop) e script `/js/app.js` |
 | `partials/item-fields.ejs` | Campos reutilizáveis de item: nome, categoria, prioridade, quantidade + unidade e observação |
 | `partials/item-card.ejs` | Item na lista: nome, prioridade, quantidade, autor, observação, preços, editar e remover |
 | `partials/price-sparkline.ejs` | Sparkline SVG do preço unitário (sem JavaScript): linha, pontos pagos/vistos, `role="img"` e legenda |
@@ -34,7 +35,7 @@ Não há biblioteca de layout. Cada página segue:
 | `auth/registro.ejs` | Formulário de registro (nome, e-mail, senha, confirmação) |
 | `family/index.ejs` | Nome editável, código de convite, rotação e lista de membros |
 | `family/entrar.ejs` | Entrar em outra família por código, com aviso e confirmação de descarte |
-| `items/index.ejs` | Lista pendente agrupada por categoria, formulário inline (aberto quando a lista está vazia), filtros e estado vazio |
+| `items/index.ejs` | Lista pendente agrupada por categoria, bloco “Adicionar item” em tile, filtros estilizados e estado vazio |
 | `items/form.ejs` | Edição de item |
 | `items/prices.ejs` | Histórico de preço do item: resumo pago/visto, sparkline, registros e uma ação primária (reativar) + link de volta |
 | `categories/index.ejs` | Categorias com criação inline (aberta quando não há categorias), renomear e remover |
@@ -59,7 +60,8 @@ Planejados (M4+): nenhum arquivo novo previsto.
 - O CSP do `helmet` permite `'self'` para scripts; não usar script inline.
 - O formulário inline de item usa `<details>`; em erro de validação a rota reabre com `openForm`, e sem itens ele já abre por padrão.
 - Toda página usa `<main class="container" id="conteudo">` para o skip link funcionar.
-- O seletor de tema no rodapé envia `POST /tema` com `_csrf` e `themeReturnTo`; a preferência é de sessão e `auto` segue o sistema.
+- O seletor de tema no rodapé (desktop) e no menu (mobile) usa o partial `theme-switcher.ejs`; a preferência é de sessão e `auto` segue o sistema.
+- O menu mobile é um `<details class="menu">`; `app.js` fecha ao clicar fora/Esc e ajusta o `aria-label`. Sem JS, continua funcionando.
 - Em erro de validação, o primeiro campo inválido recebe `autofocus` (formulários de item, categoria, compra, login e registro).
 - Botões repetidos (Editar/Remover/Preços/Salvar) levam `aria-label` com o nome do item ou categoria.
 - `item-fields.ejs` recebe `values`, `categories`, `units`, `priorities` e `errors`; não busca dados sozinho.

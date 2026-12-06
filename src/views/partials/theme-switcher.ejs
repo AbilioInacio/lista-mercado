@@ -1,0 +1,13 @@
+<form method="post" action="/tema" class="<%= themeClass || 'theme-switcher' %>" aria-label="Escolher tema">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+  <input type="hidden" name="returnTo" value="<%= themeReturnTo %>" />
+  <button type="submit" name="theme" value="auto" aria-pressed="<%= theme === 'auto' %>">
+    Auto
+  </button>
+  <button type="submit" name="theme" value="light" aria-pressed="<%= theme === 'light' %>">
+    Claro
+  </button>
+  <button type="submit" name="theme" value="dark" aria-pressed="<%= theme === 'dark' %>">
+    Escuro
+  </button>
+</form>

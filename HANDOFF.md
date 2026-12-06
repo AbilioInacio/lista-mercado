@@ -8,8 +8,8 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 
 ## Estado atual
 
-- **Fases concluídas:** DOC, M0, M1, M2, M3, M4, M5 e M6.
-- **Fase atual:** nenhuma. MVP concluído e publicado.
+- **Fases concluídas:** DOC, M0, M1, M2, M3, M4, M5, M6 e M7.
+- **Fase atual:** nenhuma. MVP concluído, com ajustes de navegação/lista do M7.
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`.
 - **Banco:** 2 migrations aplicadas; 7 tabelas + view `item_prices`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
@@ -29,7 +29,8 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Redesign (M6-3):** tokens “Mercado da Família” em `:root`, tema claro/escuro/auto na sessão, nav inferior no mobile, checklist com segmented control, categorias sem overflow e PWA na cor `#1f6b4a`.
 - **Validação (M6-4):** alvos ≥44 px (marca, Sair, ações e “Ver preços”), teclado validado em details/radios/nav, 22 pares de contraste e Lighthouse 100 em acessibilidade.
 - **Fechamento (M6-5):** fluxo completo 29/29, screenshots em `docs/m6/` e commit local do redesign.
-- **Git:** `main` sincronizada com `origin/main` no GitHub (`AbilioInacio/lista-mercado`); push final do M6 feito.
+- **Ajustes M7:** menu hambúrguer no mobile (links, tema e Sair), nav inline e tema no rodapé no desktop; tile novo de “Adicionar item”; filtros com selects próprios e cabeçalho.
+- **Git:** `main` sincronizada com `origin/main` no GitHub (`AbilioInacio/lista-mercado`); push final do M6 feito. O M7 tem commit local, sem push.
 - **Acesso na LAN (M6-7):** o app abre por IP na rede com CSS e JS. A CSP do Helmet mantém `upgrade-insecure-requests` **só em produção**; em dev ele é removido para o navegador não tentar `https://` nos estáticos.
 
 ## O que foi feito
@@ -240,6 +241,16 @@ M6-6 concluído:
 - última rodada: `npm test` 16/16; `/health`, manifest e `/sw.js` em 200; `git diff --check` limpo;
 - docs de fechamento commitadas (`docs: conclui o redesign (M6)`) e `git push` para `origin/main`;
 - `main` sincronizada com o remoto (sem ahead); MVP encerrado.
+
+M7 validado:
+
+- menu hambúrguer no mobile: links de 48 px, tema 44 px, Sair e `aria-current`; fecha ao clicar fora/Esc e o rótulo alterna Abrir/Fechar;
+- nav inline + tema no rodapé permanecem no desktop (≥640 px);
+- navegação pelo menu e logout funcionando; tema claro/escuro trocado pelo menu;
+- novo tile “Adicionar item” abre/fecha e o formulário mantém 16 px e 48 px;
+- filtros com selects de 48 px, chevron próprio e “Limpar filtros” no cabeçalho; filtro por prioridade retorna o item esperado;
+- CSS/JS com `?v=` e cache 0 em desenvolvimento (evita HTML novo com CSS antigo);
+- `npm test` 16/16, tema 14/14, contraste 22/22 e Lighthouse 100 em acessibilidade (lista e histórico).
 
 M6-7 validado (acesso por IP na LAN):
 
