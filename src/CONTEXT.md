@@ -13,11 +13,11 @@ Código da aplicação Express + EJS. Aqui vive o monólito renderizado no servi
 | `config/` | `env.js`: leitura e validação de variáveis de ambiente |
 | `db/` | Pool Postgres, runner de migrations, schema e seed de categorias |
 | `models/` | Entidades de domínio em JS puro + validação e constantes |
-| `repositories/` | Único lugar com SQL (`users`, `families`, `categories`, `items`) |
-| `services/` | Regras de negócio (`auth`, `family`, `category`, `item`) |
-| `routes/` | HTTP: `health`, `items`, `categories`, `auth`, `family` |
+| `repositories/` | Único lugar com SQL (`users`, `families`, `categories`, `items`, `purchases`, `purchase_items`) |
+| `services/` | Regras de negócio (`auth`, `family`, `category`, `item`, `purchase`) |
+| `routes/` | HTTP: `health`, `items`, `categories`, `purchases`, `auth`, `family` |
 | `middleware/` | Sessão, auth, flash, locals, CSRF, rate-limit e erro |
-| `views/` | EJS: partials, auth, family, items, categories e páginas de erro |
+| `views/` | EJS: partials, auth, family, items, categories, purchases e páginas de erro |
 | `public/` | CSS e JS de interface; futuramente manifest/ícones do PWA |
 
 ## Fluxo de uma requisição

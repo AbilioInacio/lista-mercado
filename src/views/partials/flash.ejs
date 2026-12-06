@@ -1,7 +1,7 @@
 <% if (locals.flash && flash.length > 0) { %>
 <div class="flash-list" role="status">
   <% flash.forEach((item) => { %>
-  <p class="alert <%= item.type === 'error' ? 'alert-error' : 'alert-success' %>">
+  <p class="alert <%= item.type === 'error' ? 'alert-error' : item.type === 'warning' ? 'alert-warning' : 'alert-success' %>">
     <%= item.message %>
   </p>
   <% }) %>

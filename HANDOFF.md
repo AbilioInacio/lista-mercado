@@ -4,17 +4,18 @@
 
 ## Resumo
 
-App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família) e M2 (lista de itens) estão prontos e validados; a próxima fase é o M3 (ida ao mercado).
+App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 (base), M1 (contas e família), M2 (lista de itens) e M3 (ida ao mercado) estão prontos e validados; a próxima fase é o M4 (histórico e preços).
 
 ## Estado atual
 
-- **Fases concluídas:** DOC, M0, M1 e M2.
-- **Fase atual:** nenhuma em andamento. Próxima: M3 (compra).
+- **Fases concluídas:** DOC, M0, M1, M2 e M3.
+- **Fase atual:** nenhuma em andamento. Próxima: M4 (histórico e preços).
 - **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001, banco em `localhost:5434`.
-- **Banco:** 3 migrations aplicadas; 7 tabelas + view `item_prices`; dados de teste removidos (1 usuário/família real preservados).
+- **Banco:** 2 migrations aplicadas; 7 tabelas + view `item_prices`. Dados de teste removidos; a conta/família real foi preservada.
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
 - **Lista (M2):** CRUD de itens e categorias, agrupamento por categoria, prioridade, autor, filtros e confirmação de remoção.
-- **Git:** `main` com commits de docs, M0, M1 e o commit do M2. Sem remote/push ainda.
+- **Compra (M3):** iniciar com loja, checklist, comprado/não comprado/sem marcação, preço total opcional, total gasto, finalizar e cancelar.
+- **Git:** `main` com commits de docs, M0, M1, M2 e o commit do M3. Sem remote/push ainda.
 
 ## O que foi feito
 
@@ -25,8 +26,9 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 5. M0: Docker Compose, Express + EJS, `helmet`, pool `pg`, runner de migrations, `/health`, 404/500 e CSS base.
 6. M1: modelos de usuário/família, repositórios, services de auth/família, sessão `connect-pg-simple`, CSRF, rate-limit, telas de login/registro/família.
 7. M2: models de categoria/item e constantes, repositórios, services, rotas de itens/categorias, views da lista e de categorias, JS de confirmação e CSS.
-8. Migrations: schema completo (incluindo `session`) e `seed_family_categories(uuid)`.
-9. Git: `git init -b main`, `.gitattributes` (LF) e identidade local configurada.
+8. M3: model de compra, repositórios de compra e itens da compra, service de compra, rotas `/compras`, telas de início/checklist, alerta de aviso, CSS e mapeamento de 409.
+9. Migrations: schema completo (incluindo `session`) e `seed_family_categories(uuid)`.
+10. Git: `git init -b main`, `.gitattributes` (LF) e identidade local configurada.
 
 ## Decisões tomadas
 
@@ -42,9 +44,15 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 | Família            | Uma por usuário, criada automaticamente no registro                 |
 | Convite            | Código de 8 caracteres (sem `I`, `O`, `0`, `1`), rotação manual     |
 | Troca de família   | Só quando o usuário é o único membro; com itens, exige confirmação  |
-| Compra             | Entidade própria, um mercado por compra                             |
+| Compra             | Entidade própria, um mercado por compra, uma compra aberta por família |
 | Item não comprado  | Continua `pending` e entra na próxima compra                        |
 | Item comprado      | Vai para histórico, mantém o mesmo `id` e o histórico de preço      |
+| Checklist          | Copia os itens pendentes no início e sincroniza a cada abertura (itens novos entram) |
+| Situação na compra | `bought` aceita `true`, `false` ou `NULL` (sem marcação)            |
+| Preço              | Opcional, por item, **total da linha**, com 2 casas; pago se comprado, visto se não comprado |
+| Total gasto        | Soma apenas itens comprados; exibido em BRL                         |
+| Finalizar          | Baixa só nos comprados (status, `bought_at`, quantidade usada); demais seguem pendentes |
+| Cancelar           | Apaga a compra e os `purchase_items`; itens permanecem pendentes    |
 | Prioridade         | 3 níveis (1 alta, 2 média, 3 baixa)                                 |
 | Categorias         | 11 padrão por família, editáveis; nome único por família (case-insensitive) |
 | Remover categoria  | Itens continuam na lista como "Sem categoria" (`ON DELETE SET NULL`) |
@@ -53,47 +61,46 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 | Confirmação        | `data-confirm` em `public/js/app.js`; ações funcionam sem JS        |
 | Quantidade         | `numeric(10,3)`; aplicação trata como string decimal (vírgula na tela) |
 | Permissões         | Todos os membros editam tudo; autor original nunca muda             |
-| Preço              | Opcional, por item, com loja herdada da compra                      |
 | Layout EJS         | Composição por `partials/head` + `nav` + `footer`, sem biblioteca   |
 | Portas do host     | App `3001` (3000 ocupada), Postgres `5434` (5433 ocupada)           |
 | Migrations no boot | Sim em dev (`RUN_MIGRATIONS=true`), configurável                    |
 
-## Validações do M2
+## Validações do M3
 
 Testado via HTTP e SQL (dados de teste removidos ao final):
 
-- `/` deslogado redireciona para `/login`; logado renderiza a lista;
-- estado vazio aparece sem itens;
-- criação de categoria e bloqueio de duplicata case-insensitive (400, sem 500);
-- criação de item com categoria, prioridade, quantidade decimal e observação;
-- grupos na ordem da categoria (`position`) e "Sem categoria" por último;
-- dentro do grupo, prioridade alta vem antes da baixa;
-- quantidade `1,5` exibida como `1,5` (sem `1,500`);
-- filtros por categoria, prioridade, autor e combinação dos três;
-- edição por outro membro mantém o autor original e atualiza `updated_at`;
-- remoção de categoria mantém o item, que passa para "Sem categoria";
-- quantidade `0`, prioridade `9` e nome vazio retornam 400 com o formulário preservado;
-- item de outra família não abre (404), não é removido e categoria de outra família é rejeitada (400);
-- POST `/itens` sem `_csrf` retorna 403 com a página de erro renderizando.
+- `/compras/nova` deslogado redireciona para `/login`; família sem itens vê o aviso e não inicia compra (400);
+- loja vazia retorna 400; compra válida copia os 3 itens pendentes sem marcação;
+- segunda compra aberta é bloqueada e redireciona para a compra existente;
+- checklist agrupa por categoria, mostra loja, resumo e total inicial `R$ 0,00`;
+- marcar comprado com quantidade e preço `12,50`; marcar não comprado com preço `9,90`;
+- total gasto soma apenas o comprado (`R$ 12,50`);
+- quantidade `0`, preço `abc` e situação inválida retornam 400 preservando o preço digitado;
+- erros de validação não alteram o item no banco;
+- compra/item de outra família retorna 404;
+- finalizar grava `status = 'finished'` e `finished_at`, dá baixa no comprado (quantidade `2.000`), mantém não comprado e sem marcação pendentes;
+- preço pago e preço visto ficam gravados em `purchase_items`;
+- compra finalizada não abre o checklist e finalizar de novo não quebra;
+- item criado durante a compra entra no checklist ao reabrir;
+- cancelar apaga a compra e mantém os itens pendentes;
+- POST sem `_csrf` retorna 403 com a página de erro renderizando.
 
 ## Pendências / dúvidas abertas
 
 - Nenhuma bloqueante.
-- `GET /itens/:id/precos` planejado no `PLANO.md` fica para o M4 (histórico de preços).
+- O detalhamento de compras finalizadas e o histórico de preços (`GET /historico`, `GET /itens/:id/precos`) ficam para o M4.
 
 ## Próximo passo
 
-Executar **M3** (ida ao mercado):
+Executar **M4** (histórico e preços):
 
-1. `purchase.service.js` e `purchases.repo.js`/`purchase-items.repo.js`.
-2. Iniciar compra com loja (uma compra aberta por família).
-3. Checklist dos itens pendentes, marcando comprado/não comprado.
-4. Registrar preço pago ou preço visto (opcional).
-5. Finalizar compra: baixa nos comprados, não comprados seguem `pending`.
-6. Retomar compra aberta.
-7. Atualizar `CONTEXT.md`, `TAREFAS.md` e este `HANDOFF.md`; commit da fase.
+1. `history.routes.js` com lista de compras finalizadas e detalhe.
+2. `reports.repo.js`/`price.service.js` para consultar `item_prices` e totais.
+3. Histórico de preço por item (pago vs. visto) e sparkline SVG.
+4. Reativar item comprado sem perder histórico.
+5. Atualizar `CONTEXT.md`, `TAREFAS.md` e este `HANDOFF.md`; commit da fase.
 
-Antes de começar, apresentar o plano detalhado do M3 e aguardar aprovação (regra 1.2 do `AGENTS.md`).
+Antes de começar, apresentar o plano detalhado do M4 e aguardar aprovação (regra 1.2 do `AGENTS.md`).
 
 ## Como rodar
 
@@ -107,6 +114,7 @@ curl http://localhost:3001/health
 - Logs: `docker compose logs -f app`
 - Migrations manualmente: `docker compose exec app npm run db:migrate`
 - Após mudar dependências: `docker compose up --build -d -V` (renova o volume anônimo de `node_modules`)
+- Após editar `src/app.js`, reiniciar: `docker compose restart app` (o `node --watch` não recarrega de forma confiável no Docker/Windows)
 
 ## Arquivos-chave
 
@@ -118,4 +126,6 @@ curl http://localhost:3001/health
 - `src/app.js` — ordem dos middlewares e rotas.
 - `src/services/auth.service.js` e `src/services/family.service.js` — regras de conta/família.
 - `src/services/item.service.js` e `src/services/category.service.js` — regras da lista.
+- `src/services/purchase.service.js` — regras da compra.
 - `src/views/items/index.ejs` — lista, formulário inline e filtros.
+- `src/views/purchases/show.ejs` — checklist e resumo da compra.

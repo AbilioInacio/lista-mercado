@@ -1,0 +1,105 @@
+<%- include('../partials/head', { title: `Compra em ${purchase.storeName}` }) %>
+<%- include('../partials/nav') %>
+
+<main class="container">
+  <%- include('../partials/flash') %>
+
+  <section class="list-head">
+    <div>
+      <p class="eyebrow">Compra em andamento</p>
+      <h1><%= purchase.storeName %></h1>
+      <p class="muted small">
+        Iniciada em <%= purchase.startedAtText %>
+        <% if (purchase.startedByName) { %>por <%= purchase.startedByName %><% } %>
+      </p>
+      <% if (purchase.notes) { %>
+      <p class="muted small"><%= purchase.notes %></p>
+      <% } %>
+    </div>
+    <div class="list-head-actions">
+      <a class="button button-secondary" href="/">Voltar para a lista</a>
+    </div>
+  </section>
+
+  <section class="card summary-card" aria-label="Resumo da compra">
+    <dl class="summary-grid">
+      <div class="summary-stat">
+        <dt>Itens</dt>
+        <dd><%= summary.totalItems %></dd>
+      </div>
+      <div class="summary-stat">
+        <dt>Comprados</dt>
+        <dd><%= summary.boughtCount %></dd>
+      </div>
+      <div class="summary-stat">
+        <dt>Não comprados</dt>
+        <dd><%= summary.notBoughtCount %></dd>
+      </div>
+      <div class="summary-stat">
+        <dt>Sem marcação</dt>
+        <dd><%= summary.unmarkedCount %></dd>
+      </div>
+      <div class="summary-stat summary-total">
+        <dt>Total gasto</dt>
+        <dd>R$ <%= summary.totalSpentText %></dd>
+      </div>
+    </dl>
+    <p class="muted small">
+      O total soma apenas os itens marcados como comprados. Itens não comprados
+      continuam pendentes para a próxima compra.
+    </p>
+  </section>
+
+  <% if (groups.length === 0) { %>
+  <section class="card empty-state">
+    <h2>Nenhum item nesta compra</h2>
+    <p class="muted">
+      Adicione itens na <a href="/">lista</a> e volte a esta página para incluí-los.
+    </p>
+  </section>
+  <% } else { %>
+  <% groups.forEach((group) => { %>
+  <section class="card item-group">
+    <div class="group-head">
+      <h2><%= group.name %></h2>
+      <span class="count-badge"><%= group.items.length %></span>
+    </div>
+
+    <ul class="item-list purchase-list">
+      <% group.items.forEach((item) => { %>
+      <%- include('../partials/purchase-item', { item, purchaseId: purchase.id, checklistError }) %>
+      <% }) %>
+    </ul>
+  </section>
+  <% }) %>
+  <% } %>
+
+  <section class="card purchase-actions">
+    <div>
+      <p class="eyebrow">Finalizar</p>
+      <h2>Fechar a compra</h2>
+      <p class="muted small">
+        Itens comprados saem da lista. Itens não comprados ou sem marcação continuam
+        pendentes.
+      </p>
+    </div>
+    <div class="form-actions">
+      <form method="post" action="/compras/<%= purchase.id %>/finalizar">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button class="button" type="submit">Finalizar compra</button>
+      </form>
+      <form method="post" action="/compras/<%= purchase.id %>/cancelar">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button
+          class="button button-secondary link-danger"
+          type="submit"
+          data-confirm="Cancelar esta compra? Os itens continuam na lista e os preços registrados serão descartados."
+        >
+          Cancelar compra
+        </button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

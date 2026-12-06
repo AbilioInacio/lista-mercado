@@ -9,11 +9,12 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `errors.js` | `AppError` + `ValidationError` (400), `UnauthorizedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409), `TooManyRequestsError` (429). Carregam `status`, `code` e `fieldErrors` |
-| `constants.js` | `PRIORITIES` (1 alta, 2 média, 3 baixa), `PRIORITY_LABELS`, `PRIORITY_BY_KEY`, `UNITS` (`un, kg, g, L, ml, pct`), limites de item/categoria e `isUuid` |
+| `constants.js` | `PRIORITIES` (1 alta, 2 média, 3 baixa), `PRIORITY_LABELS`, `PRIORITY_BY_KEY`, `UNITS` (`un, kg, g, L, ml, pct`), limites de item, categoria e compra (`PURCHASE_LIMITS`) e `isUuid` |
 | `user.model.js` | `normalizeName`, `normalizeEmail`, `validateRegistration`, `validateLogin`, `fromRow`, `toPublic`. `fromRow(row, { withSecret: true })` inclui `passwordHash` só para o login |
 | `family.model.js` | `normalizeFamilyName`, `normalizeInviteCode`, `isValidInviteCode`, `validateFamilyName`, `defaultFamilyName`, `fromRow` |
 | `category.model.js` | `normalizeName`, `validateCategoryName` (2–40 caracteres), `fromRow` (inclui `itemCount` quando a query trouxer `item_count`) |
 | `item.model.js` | `normalizeName`, `normalizeNotes`, `parseQuantity`, `parsePriority`, `canonicalQuantity`, `formatQuantity`, `validateItem`, `fromRow` |
+| `purchase.model.js` | `validateStart` (loja + observação), `validateChecklistItem` (situação, quantidade, preço e observação), `parsePrice`/`formatPrice`, `parseBought`, conversores de compra, item e resumo, formatadores de data e helpers de formulário |
 
 ## Contrato
 
@@ -32,6 +33,8 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 - **Quantidade** é validada e devolvida como **string decimal** (aceita vírgula), nunca `Number` de domínio; o banco usa `numeric(10,3)`.
 - Prioridade só aceita `1`, `2`, `3` ou as chaves `alta`, `media`/`média`, `baixa`.
 - Observação: até 500 caracteres; vazia vira `null`.
+- **Preço** é dinheiro: validado e devolvido como string com 2 casas (`"12.50"`), aceitando `12,50`, `12.50` e `1.234,56`. O formulário usa o **total da linha**, não o preço unitário.
+- Situação no checklist: `bought` aceita `true/false` (ou vazio para "sem marcação"); valor desconhecido é erro.
 
 ## Depende de / é usado por
 
@@ -44,3 +47,5 @@ Camada de **domínio**: entidades em JavaScript puro, com validação, normaliza
 - `defaultFamilyName` corta o primeiro nome em 45 caracteres para respeitar o limite de 60 do nome da família.
 - `parseQuantity` não pode virar `float`: o retorno é sempre a string canônica.
 - `formatQuantity` remove zeros à direita (`1,500` → `1,5`); a exibição usa vírgula.
+- `parsePrice`/`formatPrice` também trabalham com string; nunca converter preço para `Number` de domínio.
+- No checklist, quantidade e preço sempre acompanham a situação (`bought`), porque o preço pode ser "pago" ou apenas "visto".

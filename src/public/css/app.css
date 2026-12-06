@@ -647,6 +647,115 @@ code {
   margin-bottom: 0.25rem;
 }
 
+/* ── Compra (M3) ───────────────────────────────────────── */
+
+.list-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.purchase-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-left: 4px solid var(--primary);
+}
+
+.purchase-banner h2 {
+  margin: 0;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.summary-stat dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.summary-stat dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.summary-total dd {
+  color: var(--primary);
+}
+
+.purchase-list .purchase-item {
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.purchase-list .purchase-item:first-child {
+  border-top: 0;
+}
+
+.purchase-form {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.status-options {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+
+.status-options legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+
+.status-options label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.purchase-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.purchase-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.purchase-actions h2 {
+  margin: 0;
+}
+
+.purchase-actions .form-actions {
+  margin-top: 0;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 560px) {
   .filter-row {
     grid-template-columns: 1fr;
@@ -654,6 +763,14 @@ code {
 
   .list-head {
     flex-direction: column;
+  }
+
+  .list-head-actions {
+    justify-content: flex-start;
+  }
+
+  .purchase-fields {
+    grid-template-columns: 1fr;
   }
 
   .item-actions {

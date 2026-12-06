@@ -22,7 +22,7 @@
 | M0   | Base técnica (Docker, Express, migrations)   | ✅     |
 | M1   | Contas e família                             | ✅     |
 | M2   | Lista de itens                               | ✅     |
-| M3   | Ida ao mercado (compra)                      | ⬜     |
+| M3   | Ida ao mercado (compra)                      | ✅     |
 | M4   | Histórico e preços                           | ⬜     |
 | M5   | Polimento e PWA                              | ⬜     |
 | GIT  | Repositório e commits                        | 🔄     |
@@ -48,11 +48,11 @@
 | M2-3  | M2    | CRUD de itens                                                             | Agente      | ✅     | 2026-12-06    |
 | M2-4  | M2    | Lista agrupada por categoria e ordenada por prioridade                    | Agente      | ✅     | 2026-12-06    |
 | M2-5  | M2    | Filtros (categoria, prioridade, autor)                                    | Agente      | ✅     | 2026-12-06    |
-| M3-1  | M3    | Iniciar compra (loja + puxar itens pendentes)                              | Agente      | ⬜     | —             |
-| M3-2  | M3    | Checklist: marcar comprado / não comprado                                 | Agente      | ⬜     | —             |
-| M3-3  | M3    | Registrar preço pago ou preço visto                                       | Agente      | ⬜     | —             |
-| M3-4  | M3    | Finalizar compra e dar baixa nos itens comprados                          | Agente      | ⬜     | —             |
-| M3-5  | M3    | Retomar compra aberta (uma por família)                                   | Agente      | ⬜     | —             |
+| M3-1  | M3    | Iniciar compra (loja + puxar itens pendentes)                              | Agente      | ✅     | 2026-12-06    |
+| M3-2  | M3    | Checklist: marcar comprado / não comprado                                 | Agente      | ✅     | 2026-12-06    |
+| M3-3  | M3    | Registrar preço pago ou preço visto                                       | Agente      | ✅     | 2026-12-06    |
+| M3-4  | M3    | Finalizar compra e dar baixa nos itens comprados                          | Agente      | ✅     | 2026-12-06    |
+| M3-5  | M3    | Retomar compra aberta (uma por família)                                   | Agente      | ✅     | 2026-12-06    |
 | M4-1  | M4    | Lista de compras finalizadas com total gasto                              | Agente      | ⬜     | —             |
 | M4-2  | M4    | Detalhe da compra (itens, preços, quem marcou)                            | Agente      | ⬜     | —             |
 | M4-3  | M4    | Histórico de preço por item + sparkline SVG                               | Agente      | ⬜     | —             |
@@ -74,3 +74,4 @@
 | 2026-12-06 | Repositório git inicializado, convenções e 2 commits iniciais   |
 | 2026-12-06 | M1 concluído e validado (contas, sessão, família e convite)     |
 | 2026-12-06 | M2 concluído e validado (itens, categorias, agrupamento e filtros) |
+| 2026-12-06 | M3 concluído e validado (compra, checklist, preços, finalizar e cancelar) |

@@ -32,11 +32,11 @@ App de lista de compras compartilhada por família (MVP web/PWA). Este arquivo �
     ├── config/           # env.js
     ├── db/               # pool + migrations + seed
     ├── models/           # entidades, validação e erros
-    ├── repositories/     # SQL puro (users, families, categories, items)
-    ├── services/         # regras (auth, family, category, item)
-    ├── routes/           # health, items, categories, auth, family
+    ├── repositories/     # SQL puro (users, families, categories, items, purchases)
+    ├── services/         # regras (auth, family, category, item, purchase)
+    ├── routes/           # health, items, categories, purchases, auth, family
     ├── middleware/       # session, auth, flash, locals, csrf, rate-limit, error
-    ├── views/            # partials, auth, family, items, categories, errors
+    ├── views/            # partials, auth, family, items, categories, purchases, errors
     └── public/           # css e js
 ```
 
@@ -80,6 +80,7 @@ route (HTTP) → service (regra) → model (entidade + validação) → reposito
 - SQL só em `repositories/`, sempre parametrizado.
 - Interface e documentação em PT-BR; moeda BRL.
 - Lista principal em `/`, agrupada por categoria e prioridade; categorias em `/categorias`.
+- Compra em `/compras` (uma aberta por família); finalizar dá baixa só nos itens comprados.
 - Toda alteração de pasta exige atualizar o `CONTEXT.md` dela.
 - Ao concluir cada fase, um commit (regra 9 do `AGENTS.md`).
 

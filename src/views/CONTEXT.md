@@ -28,6 +28,7 @@ Não há biblioteca de layout. Cada página segue:
 | `partials/footer.ejs` | Rodapé, script `/js/app.js` e fechamento de `<body>`/`<html>` |
 | `partials/item-fields.ejs` | Campos reutilizáveis de item: nome, categoria, prioridade, quantidade + unidade e observação |
 | `partials/item-card.ejs` | Item na lista: nome, prioridade, quantidade, autor, observação, editar e remover |
+| `partials/purchase-item.ejs` | Item do checklist: situação, quantidade, preço total, observação e formulário de salvar |
 | `auth/login.ejs` | Formulário de login (e-mail + senha) |
 | `auth/registro.ejs` | Formulário de registro (nome, e-mail, senha, confirmação) |
 | `family/index.ejs` | Nome editável, código de convite, rotação e lista de membros |
@@ -35,12 +36,15 @@ Não há biblioteca de layout. Cada página segue:
 | `items/index.ejs` | Lista pendente agrupada por categoria, formulário inline, filtros e estado vazio |
 | `items/form.ejs` | Edição de item |
 | `categories/index.ejs` | Criar, renomear e remover categorias (mostra contagem de itens) |
+| `purchases/start.ejs` | Início da compra: loja, observação e aviso de itens pendentes |
+| `purchases/show.ejs` | Checklist agrupado, resumo (comprados/não comprados/sem marcação, total) e finalizar/cancelar |
 | `errors/403.ejs` | CSRF inválido / acesso negado |
 | `errors/404.ejs` | Rota inexistente |
+| `errors/409.ejs` | Conflito de estado (ex.: compra já finalizada) |
 | `errors/429.ejs` | Rate-limit de login/registro |
 | `errors/500.ejs` | Erro interno |
 
-Planejados (M3+): `purchases/*`, `history/*`.
+Planejados (M4+): `history/*`.
 
 ## Convenções
 
@@ -52,6 +56,8 @@ Planejados (M3+): `purchases/*`, `history/*`.
 - O formulário inline de item usa `<details>`; em erro de validação a rota reabre com `openForm`.
 - `item-fields.ejs` recebe `values`, `categories`, `units`, `priorities` e `errors`; não busca dados sozinho.
 - A confirmação de remoção vem do atributo `data-confirm` (ver `public/js/app.js`).
+- No checklist, `purchase-item.ejs` recebe `item`, `purchaseId` e `checklistError`; o erro só se aplica ao item com o mesmo `itemId`.
+- `purchases/show.ejs` usa `groups` já montados pelo service; a view não agrupa nem calcula total.
 
 ## Depende de / é usado por
 

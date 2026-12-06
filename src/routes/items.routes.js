@@ -3,17 +3,22 @@
 const express = require('express')
 
 const itemService = require('../services/item.service')
+const purchaseService = require('../services/purchase.service')
 const { requireFamily } = require('../middleware/auth')
 const { ValidationError } = require('../models/errors')
 
 const router = express.Router()
 
 async function renderList(req, res, { status = 200, errors = {}, values, openForm = false } = {}) {
-  const board = await itemService.getBoard(req.user, {})
+  const [board, openPurchase] = await Promise.all([
+    itemService.getBoard(req.user, {}),
+    purchaseService.getOpenSummary(req.user)
+  ])
 
   return res.status(status).render('items/index', {
     title: 'Lista de compras',
     ...board,
+    openPurchase,
     errors,
     values: values || itemService.emptyValues(),
     openForm
@@ -22,11 +27,15 @@ async function renderList(req, res, { status = 200, errors = {}, values, openFor
 
 router.get('/', requireFamily, async (req, res, next) => {
   try {
-    const board = await itemService.getBoard(req.user, req.query)
+    const [board, openPurchase] = await Promise.all([
+      itemService.getBoard(req.user, req.query),
+      purchaseService.getOpenSummary(req.user)
+    ])
 
     return res.render('items/index', {
       title: 'Lista de compras',
       ...board,
+      openPurchase,
       errors: {},
       values: itemService.emptyValues(),
       openForm: false

@@ -57,6 +57,12 @@ const CATEGORY_LIMITS = Object.freeze({
   nameMax: 40
 })
 
+const PURCHASE_LIMITS = Object.freeze({
+  storeNameMin: 2,
+  storeNameMax: 80,
+  notesMax: 500
+})
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function isUuid(value) {
@@ -73,5 +79,6 @@ module.exports = {
   UNIT_LABELS,
   ITEM_LIMITS,
   CATEGORY_LIMITS,
+  PURCHASE_LIMITS,
   isUuid
 }

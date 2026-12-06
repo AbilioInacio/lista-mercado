@@ -138,7 +138,7 @@ WHERE pi.price IS NOT NULL AND p.status = 'finished';
 | `GET /`                                                                      | lista ativa agrupada por categoria e prioridade   |
 | `GET /itens/:id/editar`, `POST /itens`, `POST /itens/:id/editar`, `POST /itens/:id/remover`, `POST /itens/:id/reativar` | CRUD de item |
 | `GET /compras/nova` → `POST /compras`                                        | iniciar ida ao mercado                            |
-| `GET /compras/:id`, `POST /compras/:id/itens/:itemId`, `POST /compras/:id/finalizar` | checklist da compra                       |
+| `GET /compras/:id`, `POST /compras/:id/itens/:itemId`, `POST /compras/:id/finalizar`, `POST /compras/:id/cancelar` | checklist da compra |
 | `GET /historico`, `GET /historico/:id`                                       | compras finalizadas + total                       |
 | `GET /itens/:id/precos`                                                      | histórico de preço (tabela + sparkline em SVG)    |
 | `GET /categorias`, `POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` | categorias |

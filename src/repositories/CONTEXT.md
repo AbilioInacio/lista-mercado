@@ -12,8 +12,10 @@
 | `families.repo.js` | `create`, `findById`, `findByInviteCode`, `updateName`, `updateInviteCode`, `setCreatedBy`, `seedCategories`, `countItems`, `remove` |
 | `categories.repo.js` | `listByFamily` (com contagem de itens pendentes), `findById`, `findByName`, `create`, `updateName`, `countItems`, `remove` |
 | `items.repo.js` | `listPending` (joins com categoria/autor e filtros opcionais), `listAuthors`, `findById`, `create`, `update`, `remove`, `countPending` |
+| `purchases.repo.js` | `create`, `findById`, `findOpenByFamily`, `finish`, `remove` — compra sempre filtrada por `family_id` |
+| `purchase-items.repo.js` | `syncPending` (copia itens pendentes), `listByPurchase`, `summary` (contagens + total gasto), `updateState`, `markBoughtItems` (baixa nos comprados) |
 
-Planejados para as próximas fases: `purchases.repo.js`, `purchase-items.repo.js`, `reports.repo.js`.
+Planejados para as próximas fases: `reports.repo.js` (M4).
 
 ## Contrato
 
@@ -47,3 +49,8 @@ async function create(data, client = db) { ... }
 - `categories.repo.remove` **não** apaga itens: o FK `items.category_id` é `ON DELETE SET NULL`. Use `countItems` antes para informar quantos ficaram sem categoria.
 - `items.repo.listPending` recebe filtros já validados; valores inválidos devem chegar como `null` para não quebrar o cast `$2::uuid`.
 - O `ORDER BY` da lista (`c.position NULLS LAST`, `lower(c.name)`, `priority`, `created_at`) é o que garante o agrupamento e a ordem exibidos.
+- `purchase_items` guarda um retrato do item na compra (`quantity`, `price`, `note`); a única coluna mutável do item é a situação.
+- `purchase-items.repo.syncPending` usa `ON CONFLICT (purchase_id, item_id) DO NOTHING`, então pode rodar a cada abertura do checklist sem duplicar linhas.
+- `updateState` faz join com `purchases` para exigir `family_id` e `status = 'open'` no próprio SQL; se a compra fechar no meio, nada é gravado.
+- `markBoughtItems` só altera itens `pending` comprados naquela compra; os demais continuam pendentes.
+- `price` e `quantity` saem do banco com `::text` para não virarem `Number` no driver.

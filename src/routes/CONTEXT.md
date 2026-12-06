@@ -13,7 +13,7 @@ Camada HTTP: define rotas, lê entrada, valida o mínimo, chama um service e res
 | `family.routes.js` | `GET /familia`, `POST /familia/renomear`, `POST /familia/codigo`, `GET/POST /familia/entrar` |
 | `items.routes.js` | `GET /` (lista), `POST /itens`, `GET/POST /itens/:id/editar`, `POST /itens/:id/remover` |
 | `categories.routes.js` | `GET /categorias`, `POST /categorias`, `POST /categorias/:id/editar`, `POST /categorias/:id/remover` |
-| `purchases.routes.js` (M3) | iniciar, checklist e finalizar compra |
+| `purchases.routes.js` | `GET /compras/nova`, `POST /compras`, `GET /compras/:id`, `POST /compras/:id/itens/:itemId`, `POST /compras/:id/finalizar`, `POST /compras/:id/cancelar` |
 | `history.routes.js` (M4) | compras finalizadas e detalhe |
 
 > `GET /` era um redirect em `app.js`; desde o M2 é a lista principal, em `items.routes.js`, protegida por `requireFamily`.
@@ -36,8 +36,10 @@ router.post('/familia/renomear', async (req, res, next) => {
 - Após POST bem-sucedido: `redirect` (Post/Redirect/Get), nunca renderizar direto.
 - Erros de formulário são capturados na rota e re-renderizados com `errors` e `values`.
 - Erros inesperados vão para `middleware/error.js`.
-- Rotas de item usam `requireFamily` (redireciona para `/login` ou `/familia`); `/categorias` protege o prefixo com `router.use('/categorias', requireFamily)`.
-- Em erro de validação, a rota precisa recarregar os dados da tela (`getBoard`/`listCategories`) e responder com o status do erro.
+- Rotas de item usam `requireFamily` (redireciona para `/login` ou `/familia`); `/categorias` e `/compras` protegem o prefixo com `router.use(..., requireFamily)`.
+- Em erro de validação, a rota precisa recarregar os dados da tela (`getBoard`/`listCategories`/`getPurchase`) e responder com o status do erro.
+- `ConflictError` em compra (compra já aberta/finalizada) vira flash + redirect, nunca página de erro.
+- O checklist guarda o erro de validação por item (`checklistError`) para reabrir o formulário certo com os valores digitados.
 
 ## Depende de / é usado por
 

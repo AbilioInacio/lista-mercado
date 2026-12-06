@@ -3,12 +3,14 @@
 const VIEW_BY_STATUS = {
   403: 'errors/403',
   404: 'errors/404',
+  409: 'errors/409',
   429: 'errors/429'
 }
 
 const TITLE_BY_STATUS = {
   403: 'Acesso negado',
   404: 'Página não encontrada',
+  409: 'Conflito',
   429: 'Muitas tentativas'
 }
 

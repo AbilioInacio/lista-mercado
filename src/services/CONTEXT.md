@@ -12,8 +12,9 @@ Regras de negócio. Orquestram models e repositories, sem conhecer HTTP (`req`/`
 | `family.service.js` | `generateInviteCode`, `createFamily`, `getOverview`, `renameFamily`, `rotateInviteCode`, `getJoinContext`, `joinByCode` |
 | `category.service.js` | `listCategories`, `createCategory`, `renameCategory`, `removeCategory` (nome único por família, remoção preserva itens) |
 | `item.service.js` | `getBoard` (lista + grupos + filtros), `getItem`, `getItemForm`, `createItem`, `updateItem`, `removeItem`, helpers de valores de formulário |
+| `purchase.service.js` | `getStartContext`, `getOpenSummary`, `startPurchase`, `getPurchase`, `saveItemState`, `finishPurchase`, `cancelPurchase` (uma compra aberta por família, checklist sincronizado) |
 
-Planejados: `purchase.service.js`, `price.service.js`, `stats.service.js`.
+Planejados: `price.service.js`, `stats.service.js` (M4).
 
 ## Regras de domínio implementadas
 
@@ -29,6 +30,13 @@ Planejados: `purchase.service.js`, `price.service.js`, `stats.service.js`.
 - O autor (`created_by`) é definido na criação e **nunca** muda na edição.
 - Lista pendente é agrupada por categoria na ordem de `position` (com "Sem categoria" por último) e, dentro do grupo, por prioridade e criação.
 - Filtros por categoria, prioridade e autor são combináveis; IDs inválidos na query são ignorados, não repassados ao SQL.
+- **Compra** copia os itens pendentes no início e sincroniza novamente a cada abertura do checklist, então itens criados durante a compra entram nela.
+- Só existe **uma compra aberta por família** (índice único `purchases_one_open`); tentar abrir outra vira `ConflictError`.
+- Iniciar compra sem itens pendentes é `ValidationError`; iniciar com compra aberta redireciona para a existente.
+- **Finalizar** dá baixa só nos itens comprados (`status = 'bought'`, `bought_at`, quantidade usada). Não comprados e sem marcação continuam `pending`.
+- O preço do item não comprado fica gravado como "preço visto" no histórico da compra.
+- **Cancelar** apaga a compra (e seus `purchase_items` por cascade) e mantém os itens pendentes.
+- Compra finalizada não aceita edição: `getPurchase` e `saveItemState` respondem `ConflictError`.
 
 ## Contrato
 
@@ -53,3 +61,7 @@ async function joinByCode(user, { code, confirm }) { ... }
 - Em `category.service`/`item.service`, valide o UUID **antes** de consultar e sempre passe `family_id`; consulta sem escopo é falha de segurança.
 - `item.service.getBoard` não renderiza nem conhece `req`/`res`: recebe a query string já como objeto simples.
 - `valuesFromBody`/`valuesFromItem`/`emptyValues` existem para a view reexibir o formulário; não são regra de negócio.
+- Em `purchase.service`, valide a loja **antes** de abrir a transação; a checagem de compra aberta e a contagem de pendentes acontecem dentro dela.
+- `finishPurchase` e `startPurchase` são transacionais; `cancelPurchase` depende do `DELETE` com `status = 'open'` para não apagar histórico por engano.
+- `saveItemState` valida situação/quantidade/preço no model antes de chamar o repositório; o repositório repete o escopo de família e status no SQL.
+- `getPurchase` sincroniza itens pendentes a cada abertura; é intencional e idempotente.

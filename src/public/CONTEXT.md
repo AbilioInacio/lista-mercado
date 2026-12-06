@@ -8,7 +8,7 @@ Arquivos estáticos servidos pelo Express em `/`: CSS, JavaScript de interface e
 
 | Caminho | Papel |
 | --- | --- |
-| `css/app.css` | Estilos mobile-first: tokens, reset, container, cards, botões, tipografia, lista/grupos de item, filtros, categorias e classes de prioridade |
+| `css/app.css` | Estilos mobile-first: tokens, reset, container, cards, botões, tipografia, lista/grupos de item, filtros, categorias, compra (checklist, resumo, situação) e classes de prioridade |
 | `js/app.js` | Confirmação leve de ações destrutivas via `data-confirm` (funciona sem JS) |
 | `manifest.webmanifest` | (a criar no M5) nome, ícones, tema e `display: standalone` |
 | `icons/` | (a criar no M5) ícones 192 e 512 px |

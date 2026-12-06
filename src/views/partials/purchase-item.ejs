@@ -1,0 +1,101 @@
+<%
+  const hasError = locals.checklistError && checklistError.itemId === item.itemId
+  const override = hasError ? checklistError.values : null
+  const errors = hasError ? checklistError.errors : {}
+  const boughtValue = override
+    ? String(override.bought || '')
+    : item.bought === null
+      ? ''
+      : String(item.bought)
+  const quantityValue = override ? override.quantity : item.quantity
+  const priceValue = override ? override.price : item.priceText || ''
+  const noteValue = override ? override.note : item.note || ''
+%>
+<li class="purchase-item" id="item-<%= item.itemId %>">
+  <div class="purchase-item-head">
+    <p class="item-name"><%= item.name %></p>
+    <p class="item-meta">
+      <span class="priority-badge priority-<%= item.priority %>"><%= item.priorityLabel %></span>
+      <span><%= item.quantityText %> <%= item.unit %></span>
+      <span>Atual: <%= item.boughtLabel %></span>
+    </p>
+    <% if (item.itemNotes) { %>
+    <p class="item-notes"><%= item.itemNotes %></p>
+    <% } %>
+  </div>
+
+  <form
+    method="post"
+    action="/compras/<%= purchaseId %>/itens/<%= item.itemId %>"
+    class="form purchase-form"
+  >
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+    <fieldset class="status-options">
+      <legend>Situação</legend>
+      <label>
+        <input type="radio" name="bought" value="true" <%= boughtValue === 'true' ? 'checked' : '' %> />
+        Comprado
+      </label>
+      <label>
+        <input type="radio" name="bought" value="false" <%= boughtValue === 'false' ? 'checked' : '' %> />
+        Não comprado
+      </label>
+      <label>
+        <input type="radio" name="bought" value="" <%= boughtValue === '' ? 'checked' : '' %> />
+        Sem marcação
+      </label>
+    </fieldset>
+    <% if (errors.bought) { %>
+    <p class="field-error"><%= errors.bought %></p>
+    <% } %>
+
+    <div class="purchase-fields">
+      <div class="field">
+        <label for="purchase-quantity-<%= item.itemId %>">Quantidade</label>
+        <input
+          id="purchase-quantity-<%= item.itemId %>"
+          name="quantity"
+          type="text"
+          inputmode="decimal"
+          maxlength="9"
+          required
+          value="<%= quantityValue %>"
+        />
+        <% if (errors.quantity) { %>
+        <p class="field-error"><%= errors.quantity %></p>
+        <% } %>
+      </div>
+
+      <div class="field">
+        <label for="purchase-price-<%= item.itemId %>">Preço total (R$)</label>
+        <input
+          id="purchase-price-<%= item.itemId %>"
+          name="price"
+          type="text"
+          inputmode="decimal"
+          maxlength="9"
+          placeholder="0,00"
+          value="<%= priceValue %>"
+        />
+        <% if (errors.price) { %>
+        <p class="field-error"><%= errors.price %></p>
+        <% } %>
+      </div>
+    </div>
+
+    <label for="purchase-note-<%= item.itemId %>">Observação (opcional)</label>
+    <input
+      id="purchase-note-<%= item.itemId %>"
+      name="note"
+      type="text"
+      maxlength="500"
+      value="<%= noteValue %>"
+    />
+    <% if (errors.note) { %>
+    <p class="field-error"><%= errors.note %></p>
+    <% } %>
+
+    <button class="button button-secondary" type="submit">Salvar item</button>
+  </form>
+</li>

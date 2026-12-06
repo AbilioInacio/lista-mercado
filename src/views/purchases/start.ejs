@@ -1,0 +1,67 @@
+<%- include('../partials/head', { title: 'Ir ao mercado' }) %>
+<%- include('../partials/nav') %>
+
+<main class="container">
+  <%- include('../partials/flash') %>
+
+  <section class="card">
+    <p class="eyebrow">Compra</p>
+    <h1>Ir ao mercado</h1>
+
+    <% if (locals.errors && errors.form) { %>
+    <p class="alert alert-error"><%= errors.form %></p>
+    <% } %>
+
+    <% if (pendingCount === 0) { %>
+    <p class="alert alert-warning">
+      Não há itens pendentes na lista. Adicione itens antes de iniciar a compra.
+    </p>
+    <% } else { %>
+    <p class="muted">
+      Você tem <strong><%= pendingCount %></strong> item(ns) pendente(s). Todos serão copiados
+      para esta compra.
+    </p>
+
+    <form method="post" action="/compras" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <label for="storeName">Loja</label>
+      <input
+        id="storeName"
+        name="storeName"
+        type="text"
+        maxlength="80"
+        required
+        autocomplete="off"
+        placeholder="Ex.: Mercado do bairro"
+        value="<%= (locals.values && values.storeName) || '' %>"
+      />
+      <% if (locals.errors && errors.storeName) { %>
+      <p class="field-error"><%= errors.storeName %></p>
+      <% } %>
+
+      <label for="notes">Observação (opcional)</label>
+      <textarea
+        id="notes"
+        name="notes"
+        rows="2"
+        maxlength="500"
+        placeholder="Ex.: comprar no sábado"
+      ><%= (locals.values && values.notes) || '' %></textarea>
+      <% if (locals.errors && errors.notes) { %>
+      <p class="field-error"><%= errors.notes %></p>
+      <% } %>
+
+      <button class="button" type="submit">Iniciar compra</button>
+    </form>
+
+    <p class="muted small">
+      Preço é opcional e pode ser preenchido durante o checklist.
+    </p>
+    <% } %>
+
+    <p><a href="/">Voltar para a lista</a></p>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

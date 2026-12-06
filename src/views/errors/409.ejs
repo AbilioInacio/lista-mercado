@@ -1,0 +1,16 @@
+<%- include('../partials/head', { title: 'Conflito' }) %>
+<%- include('../partials/nav') %>
+
+<main class="container">
+  <section class="card empty-state">
+    <h1>Não foi possível concluir</h1>
+    <p class="muted">
+      <%= typeof message !== 'undefined' && message
+        ? message
+        : 'A ação entrou em conflito com o estado atual. Atualize a página e tente de novo.' %>
+    </p>
+    <p><a class="button button-secondary" href="/">Voltar para a lista</a></p>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>
