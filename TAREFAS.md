@@ -1,6 +1,6 @@
 # TAREFAS — índice de fases e status
 
-Última atualização: 2026-12-06
+Última atualização: 2026-12-08
 
 ## Legenda
 
@@ -49,6 +49,7 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M11 | [Calculadora simples A × B](.devSpecs/tasks/M11-calculadora-simples.md) | ✅ Concluído |
 | M12 | [Preços vistos e embalagem](.devSpecs/tasks/M12-precos-e-embalagem.md) | ✅ Concluído |
 | M13 | [Comparação do produto](.devSpecs/tasks/M13-comparacao-produto.md) | ✅ Concluído |
+| INFRA-1 | [Nome dos containers](.devSpecs/tasks/INFRA-1-nome-dos-containers.md) | ✅ Concluído |
 
 ## Detalhamento
 
@@ -136,6 +137,7 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M13-3 | M13   | View: seção comparativa, filtros e ordenação                              | Agente      | ✅     | 2026-12-06    |
 | M13-4 | M13   | CSS e acessibilidade da tabela comparativa                                | Agente      | ✅     | 2026-12-06    |
 | M13-5 | M13   | Testes, validação, documentação e commit                                  | Agente      | ✅     | 2026-12-06    |
+| INFRA-1 | INFRA | `container_name` `lista-mercado`/`lista-mercado-db` e limpeza de lixo do projeto | Agente | ✅ | 2026-12-08 |
 
 > **Nota DOC-4 (2026-12-06):** "`CONTEXT.md` em todas as pastas" (DOC-1) passa a valer literalmente: toda pasta versionada tem o arquivo, exceto `.git/` e `node_modules/`. As subpastas de `src/views/`, `src/public/`, `src/db/migrations/`, `docs/m6/` e `skills/` também têm o seu.
 
@@ -191,3 +193,4 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | 2026-12-06 | M11 concluído (calculadora A × B no frontend, `m`/`cm`, migration 005 e remoção do comparador de backend) |
 | 2026-12-06 | M12 concluído (mercados, preço visto/pago, produto/marca/embalagem, histórico unificado e normalização) |
 | 2026-12-06 | M13 concluído (comparação do produto por marca, mercado, embalagem e base) |
+| 2026-12-08 | INFRA-1 concluído (containers `lista-mercado`/`lista-mercado-db` e limpeza só do projeto) |

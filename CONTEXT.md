@@ -29,7 +29,7 @@ App de lista de compras compartilhada por família (MVP web/PWA). Este arquivo �
 │   ├── history.md        # histórico append-only
 │   └── tasks/            # detalhe de cada fase (M8, M9...) + CONTEXT.md
 ├── docs/                 # decisões, ADRs e registro visual do M6
-├── docker-compose.yml    # app + Postgres 16 (host: app 3001, db 5434)
+├── docker-compose.yml    # app + Postgres 16 (host: app 3001, db 5434; containers `lista-mercado`/`lista-mercado-db`)
 ├── Dockerfile            # node:22-alpine, non-root
 ├── .env.example          # variáveis de ambiente documentadas
 ├── .gitattributes        # normalização de fim de linha (LF)
@@ -77,11 +77,14 @@ route (HTTP) → service (regra) → model (entidade + validação) → reposito
 
 ## Ambiente local
 
-| Serviço | Endereço |
-| --- | --- |
-| App | http://localhost:3001 |
-| Health | http://localhost:3001/health |
-| Postgres (host) | localhost:5434 (`app`/`app`, banco `mercado`) |
+| Serviço | Endereço | Container |
+| --- | --- | --- |
+| App | http://localhost:3001 | `lista-mercado` |
+| Health | http://localhost:3001/health | `lista-mercado` |
+| Postgres (host) | localhost:5434 (`app`/`app`, banco `mercado`) | `lista-mercado-db` |
+
+- Os nomes fixos vêm de `container_name` no `docker-compose.yml`; projeto Compose, imagem, rede e volume continuam `testeopencode*` (o banco fica em `testeopencode_pgdata`).
+- `docker compose ps` lista `lista-mercado` e `lista-mercado-db`; comandos por serviço (`docker compose exec app …`) seguem iguais.
 
 ## Convenções rápidas
 

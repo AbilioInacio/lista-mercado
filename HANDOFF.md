@@ -1,6 +1,6 @@
 # HANDOFF — estado atual do projeto
 
-Última atualização: 2026-12-06
+Última atualização: 2026-12-08
 
 ## Resumo
 
@@ -8,12 +8,12 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 
 ## Estado atual
 
-- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12 e M13.
+- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13 e INFRA-1.
 - **Fase atual:** nenhuma; o MVP está fechado. Novas fases, se houver, entram em `.devSpecs/tasks/` antes da implementação.
 - **Planejamento (DOC-2):** `.devSpecs/` com `status.md`, `history.md` e `tasks/`; `TAREFAS.md` virou índice das novas fases.
 - **Regras de planejamento (DOC-3):** todo novo planejamento de fase/feature vira um arquivo em `.devSpecs/tasks/` antes da implementação, com `status.md` e `history.md`; formalizado no `AGENTS.md` (seção 10).
 - **Regras de documentação (DOC-4):** toda pasta versionada tem `CONTEXT.md` (exceto `.git/` e `node_modules/`); antes de alterar plano ou código o agente pergunta se pode iniciar, e após o alinhamento faz uma pergunta final sobre algo mais a informar.
-- **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`.
+- **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`. Containers com nome fixo: **`lista-mercado`** (app) e **`lista-mercado-db`** (banco) via `container_name`; projeto Compose, imagem, rede e volume continuam `testeopencode*`.
 - **Banco:** 6 migrations aplicadas; 9 tabelas + views `item_prices`/`item_price_history`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
 - **Lista (M2):** CRUD de itens e categorias, agrupamento por categoria, prioridade, autor, filtros e confirmação de remoção.
@@ -63,6 +63,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 18. M11: unidades `m`/`cm` (migration 005), `calculator.js` com cálculo A × B no navegador, `/comparar` GET-only, remoção do comparador de backend (`comparison.model/service`), view em fichas com destaque ao vivo e `<noscript>`.
 19. M12: migration 006 (`stores`, produto/marca/embalagem, snapshot da embalagem, `price_observations` e `item_price_history`), observação manual de preço, autocomplete por nome-base, normalização por conteúdo e integração com o carrinho/calculadora.
 20. M13: `listProductVariants` com filtros SQL, normalização/ordenação/agrupamento por base, melhor oferta por seção, seção comparativa com filtros na página de preços e CSS responsivo.
+21. INFRA-1: `container_name` `lista-mercado`/`lista-mercado-db` no compose, containers recriados sem perder dados e limpeza restrita aos órfãos do projeto (volume anônimo + cache de build).
 
 ## Validações do DOC-2 (2026-12-06)
 
@@ -344,11 +345,21 @@ M13 validado (2026-12-06):
 - contadores restaurados (13 itens, 5 mercados, 0 observações, 5 compras, 21 linhas);
 - limitação: sem navegador redimensionável, 320 px/teclado/contraste foram validados por CSS/estrutura; não houve captura de tela.
 
+INFRA-1 validado (2026-12-08):
+
+- `container_name` aplicado: `docker compose ps` mostra **`lista-mercado`** e **`lista-mercado-db`** (banco healthy);
+- `GET /health` 200 (`{"status":"ok","db":"ok"}`) e `GET /login` 200 pelos novos containers;
+- dados preservados no volume `testeopencode_pgdata`: 5 famílias, 6 usuários, 15 itens, 5 compras e 21 `purchase_items` antes e depois do rename;
+- `npm test` no container renomeado: **43/43**, com contadores restaurados;
+- limpeza restrita ao projeto: `docker volume prune` liberou 4,26 MB, `docker builder prune` 46,62 MB; `docker volume ls -f dangling=true` vazio e **0 B** de volume recuperável no `docker system df`;
+- recursos de outros projetos (`sistemalima`, `infra`/`acta_opus`, `achei-minha-casa`, imagem `gcc:latest`) intocados por decisão do usuário.
+
 ## Pendências / dúvidas abertas
 
 - Nenhuma bloqueante.
-- M13 concluído; o MVP está fechado.
-- O push do M13 não foi feito (commit local); o push fica a critério do usuário.
+- M13 e INFRA-1 concluídos; o MVP está fechado.
+- O push do M13 e do INFRA-1 não foi feito (commits locais); o push fica a critério do usuário.
+- Limpeza pendente **de outros projetos** (não autorizada): stack órfã `achei-minha-casa` (~265 MB, com volume de banco) e imagem `gcc:latest` (2,22 GB). Só saem com autorização explícita.
 
 ## Próximo passo
 
@@ -373,6 +384,7 @@ O MVP está fechado (M0–M13). Próximas fases, se houver, devem ser planejadas
 11. ~~M11 — calculadora A × B no navegador, `m`/`cm`, migration 005 e remoção do comparador de backend.~~ ✅
 12. ~~M12 — mercados, preço visto/pago, produto/marca/embalagem, histórico unificado e normalização por conteúdo.~~ ✅
 13. ~~M13 — comparação do produto por marca, mercado, embalagem e base, com filtros e melhor oferta.~~ ✅
+14. ~~INFRA-1 — containers renomeados para `lista-mercado`/`lista-mercado-db` e limpeza restrita ao projeto.~~ ✅
 
 ## Como rodar
 
@@ -381,16 +393,18 @@ docker compose up --build -d
 curl http://localhost:3001/health
 ```
 
-- App: http://localhost:3001
+- App: http://localhost:3001 — container **`lista-mercado`**
 - Pelo celular (mesma rede Wi-Fi): `http://<IP-da-máquina>:3001` — ex.: http://192.168.0.70:3001. O PWA/offline só instala em contexto seguro (localhost ou HTTPS).
-- Banco no host: `localhost:5434` (`app` / `app`, banco `mercado`)
-- Logs: `docker compose logs -f app`
+- Banco no host: `localhost:5434` (`app` / `app`, banco `mercado`) — container **`lista-mercado-db`**
+- Logs: `docker compose logs -f app` (ou `docker logs -f lista-mercado`)
 - Migrations manualmente: `docker compose exec app npm run db:migrate`
 - Seed de demonstração: `docker compose exec app npm run db:seed:demo` (recriar com `-- --reset`); login `demo@lista.local` / `demo1234`
 - Testes: `docker compose exec app npm test` (ou `npm test` fora do Docker)
+- Psql direto: `docker exec -it lista-mercado-db psql -U app -d mercado`
 - Limpar a demo: executar o seed com `--reset` ou remover a família `Família Demo` (cascata) e o usuário `demo@lista.local`
 - Após mudar dependências: `docker compose up --build -d -V` (renova o volume anônimo de `node_modules`)
 - Após editar `src/app.js`, reiniciar: `docker compose restart app` (o `node --watch` não recarrega de forma confiável no Docker/Windows)
+- Os nomes dos containers vêm de `container_name` (`lista-mercado`/`lista-mercado-db`); o projeto Compose, a imagem (`testeopencode-app`), a rede e o volume (`testeopencode_pgdata`) continuam com o nome antigo de propósito, para não recriar o volume do banco.
 
 ## Arquivos-chave
 
@@ -401,6 +415,7 @@ curl http://localhost:3001/health
 - `.devSpecs/status.md` — tarefa em andamento e progresso.
 - `.devSpecs/history.md` — histórico append-only de alterações.
 - `.devSpecs/tasks/M8-meu-carrinho.md` … `.devSpecs/tasks/M13-comparacao-produto.md` — especificações das fases recentes.
+- `.devSpecs/tasks/INFRA-1-nome-dos-containers.md` — rename dos containers e limpeza restrita ao projeto.
 - `src/db/migrations/001_init.sql` — schema completo; `003_cart.sql` — loja padrão/unitário; `004_cart_units.sql` — unidade por compra; `005_length_units.sql` — `m`/`cm`; `006_prices_stores.sql` — mercados, produto/marca/embalagem, observações e view unificada.
 - `src/app.js` — ordem dos middlewares e rotas.
 - `src/services/auth.service.js` e `src/services/family.service.js` — regras de conta/família.

@@ -21,6 +21,25 @@
 
 ---
 
+## 2026-12-08 — INFRA-1 — Containers renomeados para `lista-mercado`
+
+- **Tipo:** chore
+- **O que mudou:**
+  - `docker-compose.yml` ganhou `container_name: lista-mercado` no serviço `app` e `container_name: lista-mercado-db` no serviço `db`;
+  - containers recriados: `lista-mercado` (app, 3001→3000) e `lista-mercado-db` (Postgres 16, 5434→5432);
+  - projeto Compose, imagem (`testeopencode-app`), rede e volume (`testeopencode_pgdata`) mantidos de propósito;
+  - limpeza restrita ao projeto: volume anônimo órfão e cache de build; nenhum recurso de outros projetos da máquina foi tocado.
+- **Por quê:** o nome derivado da pasta (`testeopencode-*`) não era previsível; `container_name` dá nomes estáveis sem arriscar o banco (renomear o projeto criaria um volume novo e vazio).
+- **Arquivos principais:** `docker-compose.yml`, `CONTEXT.md`, `HANDOFF.md`, `TAREFAS.md`, `.devSpecs/status.md`, `.devSpecs/history.md`, `.devSpecs/tasks/INFRA-1-nome-dos-containers.md`, `.devSpecs/tasks/CONTEXT.md`.
+- **Validação:**
+  - `docker compose ps` → `lista-mercado` e `lista-mercado-db` (healthy);
+  - `GET /health` 200 com `{"status":"ok","db":"ok"}` e `GET /login` 200;
+  - dados preservados no volume `testeopencode_pgdata`: 5 famílias, 6 usuários, 15 itens, 5 compras e 21 `purchase_items` antes e depois;
+  - `docker volume prune` liberou 4,26 MB e `docker builder prune` 46,62 MB; `docker volume ls -f dangling=true` ficou vazio;
+  - `npm test` no container renomeado: 43/43.
+- **Problemas e solução:** `docker compose down` fica desnecessário para o rename — o `up -d` recria os containers com o nome novo e herda o volume anônimo de `node_modules` (nada de lixo novo). O risco de banco vazio ao usar `name:` no Compose foi evitado mantendo a opção de `container_name`.
+- **Commit:** `chore: renomeia containers para lista-mercado (INFRA-1)`
+
 ## 2026-12-06 — M13 — Comparação do produto por marca, mercado e embalagem
 
 - **Tipo:** feat

@@ -1,6 +1,6 @@
 # STATUS — tarefa em andamento
 
-> Última atualização: 2026-12-06
+> Última atualização: 2026-12-08
 > Regra: apenas **uma** tarefa em andamento. Ao concluir, aponte para a próxima.
 
 ## Tarefa atual
@@ -10,11 +10,11 @@
 | ID | — |
 | Nome | Nenhuma tarefa em andamento |
 | Arquivo | — |
-| Status | ✅ M13 concluída; MVP fechado |
-| Progresso | M13 5/5 |
+| Status | ✅ INFRA-1 concluída; MVP fechado |
+| Progresso | INFRA-1 7/7 |
 | Subtarefa atual | — |
 | Bloqueios | Nenhum |
-| Próximo passo | Push do M13 e definição de novas fases, se houver |
+| Próximo passo | Definição de novas fases, se houver |
 
 ## Checklist rápido
 
@@ -50,6 +50,7 @@
 | 2 | M11 | Calculadora simples de comparação (A × B) | [tasks/M11-calculadora-simples.md](tasks/M11-calculadora-simples.md) | ✅ Concluído |
 | 3 | M12 | Preços vistos, mercados, marca e embalagem | [tasks/M12-precos-e-embalagem.md](tasks/M12-precos-e-embalagem.md) | ✅ Concluído |
 | 4 | M13 | Comparação do produto (marca/mercado/embalagem) | [tasks/M13-comparacao-produto.md](tasks/M13-comparacao-produto.md) | ✅ Concluído |
+| 5 | INFRA-1 | Nome dos containers (`lista-mercado`) | [tasks/INFRA-1-nome-dos-containers.md](tasks/INFRA-1-nome-dos-containers.md) | ✅ Concluído |
 
 ## Observações
 
