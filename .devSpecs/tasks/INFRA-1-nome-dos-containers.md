@@ -11,12 +11,12 @@
 
 ## Objetivo
 
-Dar nomes previsíveis aos containers do projeto. Hoje o Compose deriva o nome da pasta (`teste opencode` → `testeopencode-app-1` / `testeopencode-db-1`). Com `container_name`, o app passa a ser **`lista-mercado`** e o banco **`lista-mercado-db`**.
+Dar nomes previsíveis aos containers do projeto. Antes o Compose derivava o prefixo do nome da pasta (ex.: `<pasta>-app-1` / `<pasta>-db-1`). Com `container_name`, o app passa a ser **`lista-mercado`** e o banco **`lista-mercado-db`**.
 
 ## Decisões
 
 - **Opção A** escolhida pelo usuário: `container_name` explícito nos dois serviços.
-- O **projeto Compose** continua `testeopencode`; imagem, rede e volume mantêm os nomes atuais — assim o banco (`testeopencode_pgdata`) e os dados **não mudam**.
+- O **projeto Compose** continua com o nome derivado da pasta nesta etapa; imagem, rede e volume mantêm os nomes de então — assim o banco e os dados **não mudam**. O rename completo do projeto ficou para a INFRA-2.
 - Nada de `name:` no topo do arquivo (opção B descartada): evitaria criar um volume `lista-mercado_pgdata` vazio.
 - **Limpeza:** só o lixo gerado por este projeto. Volumes/containers/imagens de outros projetos da máquina (`sistemalima`, `infra`/`acta_opus`, `achei-minha-casa`, `gcc:latest`) **não** são tocados.
 - Sem dependências novas.
@@ -62,7 +62,7 @@ Dar nomes previsíveis aos containers do projeto. Hoje o Compose deriva o nome d
 
 - `docker compose ps` mostra `lista-mercado` e `lista-mercado-db`.
 - `GET /health` responde `{"status":"ok","db":"ok"}` em http://localhost:3001/health.
-- O banco continua no volume `testeopencode_pgdata`, com a mesma contagem de famílias/itens/compras de antes do rename.
+- O banco continua no mesmo volume nomeado, com a mesma contagem de famílias/itens/compras de antes do rename.
 - Nenhum volume anônimo órfão do projeto sobra após o `up`.
 - Recursos de outros projetos intactos.
 
@@ -88,6 +88,6 @@ Dar nomes previsíveis aos containers do projeto. Hoje o Compose deriva o nome d
 | --- | --- | --- |
 | 2026-12-08 | Inventário do Docker da máquina e plano aprovado (opção A, limpeza só do projeto) | Inventário de volumes/containers/imagens via `docker system df -v` |
 | 2026-12-08 | `container_name: lista-mercado` (app) e `lista-mercado-db` (db); `docker compose up -d` recriou os containers | `docker compose ps` → `lista-mercado` e `lista-mercado-db`; `db` healthy |
-| 2026-12-08 | Dados conferidos antes/depois no volume `testeopencode_pgdata` | 5 famílias, 6 usuários, 15 itens, 5 compras, 21 `purchase_items` — idênticos; `/health` 200 (`db: ok`) |
+| 2026-12-08 | Dados conferidos antes/depois no volume do banco | 5 famílias, 6 usuários, 15 itens, 5 compras, 21 `purchase_items` — idênticos; `/health` 200 (`db: ok`) |
 | 2026-12-08 | Limpeza restrita ao projeto: volume anônimo órfão + cache de build | `docker volume prune` 4,26 MB e `docker builder prune` 46,62 MB; `docker volume ls -f dangling=true` vazio; volumes de outros projetos intactos |
 | 2026-12-08 | `npm test` dentro do container renomeado | 43/43 testes; contadores globais restaurados |

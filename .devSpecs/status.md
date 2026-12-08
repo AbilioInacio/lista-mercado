@@ -10,8 +10,8 @@
 | ID | — |
 | Nome | Nenhuma tarefa em andamento |
 | Arquivo | — |
-| Status | ✅ INFRA-1 concluída; MVP fechado |
-| Progresso | INFRA-1 7/7 |
+| Status | ✅ INFRA-2 concluída; MVP fechado |
+| Progresso | INFRA-2 8/8 |
 | Subtarefa atual | — |
 | Bloqueios | Nenhum |
 | Próximo passo | Definição de novas fases, se houver |
@@ -51,6 +51,7 @@
 | 3 | M12 | Preços vistos, mercados, marca e embalagem | [tasks/M12-precos-e-embalagem.md](tasks/M12-precos-e-embalagem.md) | ✅ Concluído |
 | 4 | M13 | Comparação do produto (marca/mercado/embalagem) | [tasks/M13-comparacao-produto.md](tasks/M13-comparacao-produto.md) | ✅ Concluído |
 | 5 | INFRA-1 | Nome dos containers (`lista-mercado`) | [tasks/INFRA-1-nome-dos-containers.md](tasks/INFRA-1-nome-dos-containers.md) | ✅ Concluído |
+| 6 | INFRA-2 | Zerar vestígios do prefixo antigo | [tasks/INFRA-2-vestigios-do-nome.md](tasks/INFRA-2-vestigios-do-nome.md) | ✅ Concluído |
 
 ## Observações
 

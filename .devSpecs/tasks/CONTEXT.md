@@ -16,6 +16,7 @@ Guardar **um arquivo por fase/feature** com o planejamento detalhado e o log de 
 | `M12-precos-e-embalagem.md` | Preço sem abrir compra, mercados, marca e embalagem |
 | `M13-comparacao-produto.md` | Visão de decisão por marca × mercado × embalagem × tipo × período |
 | `INFRA-1-nome-dos-containers.md` | `container_name` `lista-mercado`/`lista-mercado-db` e limpeza restrita ao projeto |
+| `INFRA-2-vestigios-do-nome.md` | `name: lista-mercado`, migração do volume por cópia e remoção dos objetos antigos |
 
 ## Convenções
 

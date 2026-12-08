@@ -1,3 +1,5 @@
+name: lista-mercado
+
 services:
   db:
     image: postgres:16-alpine
@@ -46,3 +48,5 @@ services:
 
 volumes:
   pgdata:
+    # Nome fixo: se mudar o nome do projeto, o banco continua no mesmo volume.
+    name: lista-mercado_pgdata

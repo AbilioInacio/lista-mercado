@@ -8,12 +8,12 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 
 ## Estado atual
 
-- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13 e INFRA-1.
+- **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, INFRA-1 e INFRA-2.
 - **Fase atual:** nenhuma; o MVP está fechado. Novas fases, se houver, entram em `.devSpecs/tasks/` antes da implementação.
 - **Planejamento (DOC-2):** `.devSpecs/` com `status.md`, `history.md` e `tasks/`; `TAREFAS.md` virou índice das novas fases.
 - **Regras de planejamento (DOC-3):** todo novo planejamento de fase/feature vira um arquivo em `.devSpecs/tasks/` antes da implementação, com `status.md` e `history.md`; formalizado no `AGENTS.md` (seção 10).
 - **Regras de documentação (DOC-4):** toda pasta versionada tem `CONTEXT.md` (exceto `.git/` e `node_modules/`); antes de alterar plano ou código o agente pergunta se pode iniciar, e após o alinhamento faz uma pergunta final sobre algo mais a informar.
-- **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`. Containers com nome fixo: **`lista-mercado`** (app) e **`lista-mercado-db`** (banco) via `container_name`; projeto Compose, imagem, rede e volume continuam `testeopencode*`.
+- **Ambiente:** `docker compose up -d` sobe app + Postgres. App em http://localhost:3001 e, na mesma rede Wi-Fi, por IP da máquina (ex.: http://192.168.0.70:3001); banco em `localhost:5434`. Nomes fixos: **`lista-mercado`** (app) e **`lista-mercado-db`** (banco) via `container_name`; o projeto Compose usa `name: lista-mercado` (imagem `lista-mercado-app`, rede `lista-mercado_default`, volume `lista-mercado_pgdata`).
 - **Banco:** 6 migrations aplicadas; 9 tabelas + views `item_prices`/`item_price_history`. A conta/família real foi preservada e há uma família **Família Demo** criada pelo seed (2 usuários, 2 famílias, 12 itens, 3 compras).
 - **Auth:** registro/login/logout, sessão em Postgres (30 dias, `rolling`), CSRF, rate-limit, família automática e convite por código.
 - **Lista (M2):** CRUD de itens e categorias, agrupamento por categoria, prioridade, autor, filtros e confirmação de remoção.
@@ -64,6 +64,7 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 19. M12: migration 006 (`stores`, produto/marca/embalagem, snapshot da embalagem, `price_observations` e `item_price_history`), observação manual de preço, autocomplete por nome-base, normalização por conteúdo e integração com o carrinho/calculadora.
 20. M13: `listProductVariants` com filtros SQL, normalização/ordenação/agrupamento por base, melhor oferta por seção, seção comparativa com filtros na página de preços e CSS responsivo.
 21. INFRA-1: `container_name` `lista-mercado`/`lista-mercado-db` no compose, containers recriados sem perder dados e limpeza restrita aos órfãos do projeto (volume anônimo + cache de build).
+22. INFRA-2: `name: lista-mercado` no Compose, volume do banco migrado por cópia para `lista-mercado_pgdata` e remoção do volume, imagem e rede antigos; docs reescritas sem o nome derivado da pasta.
 
 ## Validações do DOC-2 (2026-12-06)
 
@@ -349,10 +350,20 @@ INFRA-1 validado (2026-12-08):
 
 - `container_name` aplicado: `docker compose ps` mostra **`lista-mercado`** e **`lista-mercado-db`** (banco healthy);
 - `GET /health` 200 (`{"status":"ok","db":"ok"}`) e `GET /login` 200 pelos novos containers;
-- dados preservados no volume `testeopencode_pgdata`: 5 famílias, 6 usuários, 15 itens, 5 compras e 21 `purchase_items` antes e depois do rename;
+- dados preservados no volume do banco: 5 famílias, 6 usuários, 15 itens, 5 compras e 21 `purchase_items` antes e depois do rename;
 - `npm test` no container renomeado: **43/43**, com contadores restaurados;
 - limpeza restrita ao projeto: `docker volume prune` liberou 4,26 MB, `docker builder prune` 46,62 MB; `docker volume ls -f dangling=true` vazio e **0 B** de volume recuperável no `docker system df`;
 - recursos de outros projetos (`sistemalima`, `infra`/`acta_opus`, `achei-minha-casa`, imagem `gcc:latest`) intocados por decisão do usuário.
+
+INFRA-2 validado (2026-12-08):
+
+- `name: lista-mercado` aplicado; `docker compose ps` mostra projeto `lista-mercado`, containers `lista-mercado`/`lista-mercado-db`, imagem `lista-mercado-app` e rede `lista-mercado_default`;
+- volume migrado por cópia com o banco parado (`docker volume create` + `cp -a`, 23 entradas copiadas) e recriado pelo Compose com labels (`docker compose create`) para não emitir aviso de volume externo;
+- dados preservados: 5 famílias, 6 usuários, 15 itens, 5 compras e 21 `purchase_items` antes e depois; `/health` 200 (`db: ok`) e `/login` 200;
+- `npm test` no container novo: **43/43**;
+- removidos após validação: volume antigo, imagem antiga, rede antiga e volume anônimo órfão (9,0 MB) + cache (0,9 MB);
+- varredura `git grep -i` pelo prefixo antigo sem resultados no conteúdo final; `docker ps -a`/`docker volume ls`/`docker image ls`/`docker network ls` sem nenhum objeto com o nome antigo;
+- exceção consciente: o commit da INFRA-1 (`c0e0988`) mantém as menções antigas em `git show` (decisão de não reescrever histórico); a pasta no disco segue com o nome original dela.
 
 ## Pendências / dúvidas abertas
 
@@ -385,6 +396,7 @@ O MVP está fechado (M0–M13). Próximas fases, se houver, devem ser planejadas
 12. ~~M12 — mercados, preço visto/pago, produto/marca/embalagem, histórico unificado e normalização por conteúdo.~~ ✅
 13. ~~M13 — comparação do produto por marca, mercado, embalagem e base, com filtros e melhor oferta.~~ ✅
 14. ~~INFRA-1 — containers renomeados para `lista-mercado`/`lista-mercado-db` e limpeza restrita ao projeto.~~ ✅
+15. ~~INFRA-2 — projeto/imagem/rede/volume com prefixo `lista-mercado` e docs sem o nome antigo.~~ ✅
 
 ## Como rodar
 
@@ -404,7 +416,7 @@ curl http://localhost:3001/health
 - Limpar a demo: executar o seed com `--reset` ou remover a família `Família Demo` (cascata) e o usuário `demo@lista.local`
 - Após mudar dependências: `docker compose up --build -d -V` (renova o volume anônimo de `node_modules`)
 - Após editar `src/app.js`, reiniciar: `docker compose restart app` (o `node --watch` não recarrega de forma confiável no Docker/Windows)
-- Os nomes dos containers vêm de `container_name` (`lista-mercado`/`lista-mercado-db`); o projeto Compose, a imagem (`testeopencode-app`), a rede e o volume (`testeopencode_pgdata`) continuam com o nome antigo de propósito, para não recriar o volume do banco.
+- Os nomes dos containers vêm de `container_name` (`lista-mercado`/`lista-mercado-db`) e o projeto Compose usa `name: lista-mercado` (imagem `lista-mercado-app`, rede `lista-mercado_default`, volume `lista-mercado_pgdata`).
 
 ## Arquivos-chave
 

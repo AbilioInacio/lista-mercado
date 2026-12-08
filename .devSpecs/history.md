@@ -21,20 +21,40 @@
 
 ---
 
+## 2026-12-08 — INFRA-2 — Projeto, imagem, rede e volume com prefixo `lista-mercado`
+
+- **Tipo:** chore
+- **O que mudou:**
+  - `docker-compose.yml` ganhou `name: lista-mercado` no topo e `volumes.pgdata.name: lista-mercado_pgdata`;
+  - projeto, imagem, rede e volume passaram a `lista-mercado` / `lista-mercado-app` / `lista-mercado_default` / `lista-mercado_pgdata`;
+  - volume do banco migrado por cópia (`docker volume create` + `cp -a` com os containers parados) e recriado pelo Compose com labels (`docker compose create`) para não gerar aviso de volume externo;
+  - removidos após validação: volume, imagem, rede e volume anônimo do projeto antigo;
+  - menções ao prefixo antigo reescritas em `CONTEXT.md`, `HANDOFF.md`, `INFRA-1-nome-dos-containers.md` e na entrada INFRA-1 do `history.md`.
+- **Por quê:** o prefixo vinha do nome da pasta e aparecia em todo objeto Docker e na documentação; quem retomar o projeto não deve encontrar vestígio do nome antigo.
+- **Arquivos principais:** `docker-compose.yml`, `CONTEXT.md`, `HANDOFF.md`, `TAREFAS.md`, `.devSpecs/status.md`, `.devSpecs/history.md`, `.devSpecs/tasks/INFRA-1-nome-dos-containers.md`, `.devSpecs/tasks/INFRA-2-vestigios-do-nome.md`, `.devSpecs/tasks/CONTEXT.md`.
+- **Validação:**
+  - `docker compose ps` → containers `lista-mercado`/`lista-mercado-db`, imagem `lista-mercado-app`, rede `lista-mercado_default`;
+  - contagens no volume novo: 5 famílias, 6 usuários, 15 itens, 5 compras, 21 `purchase_items`; `/health` 200 e `/login` 200;
+  - `npm test`: 43/43;
+  - varredura `git grep -i` pelo prefixo antigo sem resultados no conteúdo atual; nenhum objeto Docker com o nome antigo; `docker system df` com 0 B de volume recuperável;
+  - `docker compose up` sem aviso de volume externo.
+- **Problemas e solução:** o primeiro `up` avisou que `lista-mercado_pgdata` existia fora do Compose; resolvido recriando o volume via `docker compose create` (com labels) e copiando os dados com o banco parado — sem aviso e sem perder nada. A cópia só foi possível porque o volume antigo foi mantido intacto até a validação final.
+- **Commit:** `chore: unifica nomes em lista-mercado e remove vestígios (INFRA-2)`
+
 ## 2026-12-08 — INFRA-1 — Containers renomeados para `lista-mercado`
 
 - **Tipo:** chore
 - **O que mudou:**
   - `docker-compose.yml` ganhou `container_name: lista-mercado` no serviço `app` e `container_name: lista-mercado-db` no serviço `db`;
   - containers recriados: `lista-mercado` (app, 3001→3000) e `lista-mercado-db` (Postgres 16, 5434→5432);
-  - projeto Compose, imagem (`testeopencode-app`), rede e volume (`testeopencode_pgdata`) mantidos de propósito;
+  - projeto Compose, imagem, rede e volume mantidos de propósito nesta etapa (o rename completo ficou para a INFRA-2);
   - limpeza restrita ao projeto: volume anônimo órfão e cache de build; nenhum recurso de outros projetos da máquina foi tocado.
-- **Por quê:** o nome derivado da pasta (`testeopencode-*`) não era previsível; `container_name` dá nomes estáveis sem arriscar o banco (renomear o projeto criaria um volume novo e vazio).
+- **Por quê:** o nome derivado da pasta do projeto não era previsível; `container_name` dá nomes estáveis sem arriscar o banco (renomear o projeto criaria um volume novo e vazio).
 - **Arquivos principais:** `docker-compose.yml`, `CONTEXT.md`, `HANDOFF.md`, `TAREFAS.md`, `.devSpecs/status.md`, `.devSpecs/history.md`, `.devSpecs/tasks/INFRA-1-nome-dos-containers.md`, `.devSpecs/tasks/CONTEXT.md`.
 - **Validação:**
   - `docker compose ps` → `lista-mercado` e `lista-mercado-db` (healthy);
   - `GET /health` 200 com `{"status":"ok","db":"ok"}` e `GET /login` 200;
-  - dados preservados no volume `testeopencode_pgdata`: 5 famílias, 6 usuários, 15 itens, 5 compras e 21 `purchase_items` antes e depois;
+  - dados preservados no volume do banco: 5 famílias, 6 usuários, 15 itens, 5 compras e 21 `purchase_items` antes e depois;
   - `docker volume prune` liberou 4,26 MB e `docker builder prune` 46,62 MB; `docker volume ls -f dangling=true` ficou vazio;
   - `npm test` no container renomeado: 43/43.
 - **Problemas e solução:** `docker compose down` fica desnecessário para o rename — o `up -d` recria os containers com o nome novo e herda o volume anônimo de `node_modules` (nada de lixo novo). O risco de banco vazio ao usar `name:` no Compose foi evitado mantendo a opção de `container_name`.

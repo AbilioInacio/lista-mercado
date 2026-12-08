@@ -83,7 +83,7 @@ route (HTTP) → service (regra) → model (entidade + validação) → reposito
 | Health | http://localhost:3001/health | `lista-mercado` |
 | Postgres (host) | localhost:5434 (`app`/`app`, banco `mercado`) | `lista-mercado-db` |
 
-- Os nomes fixos vêm de `container_name` no `docker-compose.yml`; projeto Compose, imagem, rede e volume continuam `testeopencode*` (o banco fica em `testeopencode_pgdata`).
+- Os nomes fixos vêm de `container_name` no `docker-compose.yml` e do `name: lista-mercado`; imagem, rede e volume também usam o prefixo `lista-mercado*` (`lista-mercado-app`, `lista-mercado_default`, `lista-mercado_pgdata`).
 - `docker compose ps` lista `lista-mercado` e `lista-mercado-db`; comandos por serviço (`docker compose exec app …`) seguem iguais.
 
 ## Convenções rápidas

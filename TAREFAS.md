@@ -50,6 +50,7 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M12 | [Preços vistos e embalagem](.devSpecs/tasks/M12-precos-e-embalagem.md) | ✅ Concluído |
 | M13 | [Comparação do produto](.devSpecs/tasks/M13-comparacao-produto.md) | ✅ Concluído |
 | INFRA-1 | [Nome dos containers](.devSpecs/tasks/INFRA-1-nome-dos-containers.md) | ✅ Concluído |
+| INFRA-2 | [Zerar vestígios do prefixo antigo](.devSpecs/tasks/INFRA-2-vestigios-do-nome.md) | ✅ Concluído |
 
 ## Detalhamento
 
@@ -138,6 +139,7 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M13-4 | M13   | CSS e acessibilidade da tabela comparativa                                | Agente      | ✅     | 2026-12-06    |
 | M13-5 | M13   | Testes, validação, documentação e commit                                  | Agente      | ✅     | 2026-12-06    |
 | INFRA-1 | INFRA | `container_name` `lista-mercado`/`lista-mercado-db` e limpeza de lixo do projeto | Agente | ✅ | 2026-12-08 |
+| INFRA-2 | INFRA | `name: lista-mercado`, volume migrado por cópia e remoção dos objetos antigos | Agente | ✅ | 2026-12-08 |
 
 > **Nota DOC-4 (2026-12-06):** "`CONTEXT.md` em todas as pastas" (DOC-1) passa a valer literalmente: toda pasta versionada tem o arquivo, exceto `.git/` e `node_modules/`. As subpastas de `src/views/`, `src/public/`, `src/db/migrations/`, `docs/m6/` e `skills/` também têm o seu.
 
@@ -194,3 +196,4 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | 2026-12-06 | M12 concluído (mercados, preço visto/pago, produto/marca/embalagem, histórico unificado e normalização) |
 | 2026-12-06 | M13 concluído (comparação do produto por marca, mercado, embalagem e base) |
 | 2026-12-08 | INFRA-1 concluído (containers `lista-mercado`/`lista-mercado-db` e limpeza só do projeto) |
+| 2026-12-08 | INFRA-2 concluído (projeto/imagem/rede/volume `lista-mercado*` e docs sem o prefixo antigo) |
