@@ -363,7 +363,8 @@ INFRA-2 validado (2026-12-08):
 - `npm test` no container novo: **43/43**;
 - removidos após validação: volume antigo, imagem antiga, rede antiga e volume anônimo órfão (9,0 MB) + cache (0,9 MB);
 - varredura `git grep -i` pelo prefixo antigo sem resultados no conteúdo final; `docker ps -a`/`docker volume ls`/`docker image ls`/`docker network ls` sem nenhum objeto com o nome antigo;
-- exceção consciente: o commit da INFRA-1 (`c0e0988`) mantém as menções antigas em `git show` (decisão de não reescrever histórico); a pasta no disco segue com o nome original dela.
+- exceção consciente: o commit da INFRA-1 (`c0e0988`) mantém as menções antigas em `git show` (decisão de não reescrever histórico);
+- 2026-12-08: a pasta no disco foi renomeada para `C:\Users\abili\Desktop\lista-mercado` e a sessão migrou para o novo caminho; containers recriados para o bind mount apontar para lá (health/dados revalidados) e volume anônimo antigo podado (4,5 MB).
 
 ## Pendências / dúvidas abertas
 

@@ -21,6 +21,24 @@
 
 ---
 
+## 2026-12-08 — INFRA-2 — Pasta renomeada para `lista-mercado` e correção da varredura
+
+- **Tipo:** chore
+- **O que mudou:**
+  - a pasta do repositório no disco passou a `C:\Users\abili\Desktop\lista-mercado` e a sessão foi movida para o novo caminho;
+  - containers recriados para o bind mount apontar para o novo caminho (o volume `lista-mercado_pgdata` não mudou);
+  - volume anônimo antigo de `node_modules` podado (4,5 MB);
+  - corrigido o `INFRA-2-vestigios-do-nome.md`, que ainda citava o prefixo antigo no título/objetivo e escapava da varredura por estar fora do índice naquele momento (a varredura passou a usar `git grep --untracked`).
+- **Por quê:** fechar o objetivo da INFRA-2: não deixar o nome antigo nem nos objetos Docker, nem na documentação, nem no caminho da pasta.
+- **Arquivos principais:** `HANDOFF.md`, `.devSpecs/tasks/INFRA-2-vestigios-do-nome.md`, `.devSpecs/history.md`.
+- **Validação:**
+  - bind mount de `lista-mercado` aponta para `C:\Users\abili\Desktop\lista-mercado`;
+  - `/health` 200 (`db: ok`) e `/login` 200; contagens idênticas (5 famílias, 6 usuários, 15 itens, 5 compras, 21 `purchase_items`);
+  - `docker volume prune` liberou 4,5 MB; `docker volume ls -f dangling=true` vazio;
+  - varredura `git grep --untracked -i` pelo prefixo antigo sem resultados.
+- **Problemas e solução:** a renomeação da pasta falhou duas vezes com "arquivo em uso" (VS Code e o próprio terminal aberto no diretório); resolvida pelo usuário fechando os processos e renomeando; o Docker Desktop também foi reiniciado e os containers recriados. A varredura anterior não pegou o arquivo da INFRA-2 porque ele ainda não estava versionado — corrigido.
+- **Commit:** `docs: registra rename da pasta e corrige varredura (INFRA-2)`
+
 ## 2026-12-08 — INFRA-2 — Projeto, imagem, rede e volume com prefixo `lista-mercado`
 
 - **Tipo:** chore

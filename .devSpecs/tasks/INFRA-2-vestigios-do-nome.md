@@ -1,4 +1,4 @@
-# INFRA-2 — Zerar vestígios do nome antigo (`testeopencode`)
+# INFRA-2 — Zerar vestígios do prefixo antigo
 
 | Campo | Valor |
 | --- | --- |
@@ -11,15 +11,15 @@
 
 ## Objetivo
 
-Eliminar o nome derivado da pasta (`teste opencode` → `testeopencode`) dos objetos Docker e da documentação viva, para que quem retomar o projeto não encontre vestígios do nome antigo.
+Eliminar o prefixo que o Compose derivava do nome antigo da pasta dos objetos Docker e da documentação viva, para que quem retomar o projeto não encontre vestígios dele.
 
 ## Decisões
 
 - Adotar `name: lista-mercado` no topo do `docker-compose.yml`: projeto, imagem, rede e volume passam a `lista-mercado*`.
-- **Migrar o volume** `testeopencode_pgdata` para `lista-mercado_pgdata` por cópia (db parado), em vez de deixar o nome antigo. Volume declarado com `name: lista-mercado_pgdata` explícito.
-- Apagar depois da validação: volume antigo, imagem `testeopencode-app:latest` e rede `testeopencode_default`.
-- Docs atuais reescritas sem citar `testeopencode`; a entrada INFRA-1 do `history.md` é ajustada (exceção autorizada pelo usuário).
-- O commit INFRA-1 **não** é reescrito (decisão do usuário): o nome antigo continua visível em `git show c0e0988`, mas não no conteúdo final do repositório.
+- **Migrar o volume do banco** para `lista-mercado_pgdata` por cópia (db parado), em vez de deixar o nome derivado da pasta. Volume declarado com `name: lista-mercado_pgdata` explícito.
+- Apagar depois da validação: volume, imagem e rede antigos.
+- Docs atuais reescritas sem citar o prefixo antigo; a entrada INFRA-1 do `history.md` é ajustada (exceção autorizada pelo usuário).
+- O commit INFRA-1 **não** é reescrito (decisão do usuário): as menções antigas continuam visíveis em `git show c0e0988`, mas não no conteúdo final do repositório.
 - Sem dependências novas.
 
 ## Escopo
@@ -33,7 +33,7 @@ Eliminar o nome derivado da pasta (`teste opencode` → `testeopencode`) dos obj
 
 **Não entra**
 
-- Renomear a pasta no disco (`C:\Users\abili\Desktop\teste opencode`).
+- Renomear a pasta no disco (feito depois, à parte, e registrado no `HANDOFF.md` e no `history.md`).
 - Reescrever commits já criados.
 - Tocar em recursos de outros projetos da máquina.
 
@@ -53,21 +53,21 @@ Eliminar o nome derivado da pasta (`teste opencode` → `testeopencode`) dos obj
 | Arquivo | Mudança |
 | --- | --- |
 | `docker-compose.yml` | `name: lista-mercado` e `volumes.pgdata.name: lista-mercado_pgdata` |
-| `CONTEXT.md` | Ambiente local sem o nome antigo |
-| `HANDOFF.md` | Ambiente, validações e comandos sem o nome antigo |
+| `CONTEXT.md` | Ambiente local sem o prefixo antigo |
+| `HANDOFF.md` | Ambiente, validações e comandos sem o prefixo antigo |
 | `TAREFAS.md` | Linha INFRA-2 e histórico |
 | `.devSpecs/status.md` | Tarefa atual e progresso |
 | `.devSpecs/history.md` | Entrada nova + ajuste da entrada INFRA-1 |
 | `.devSpecs/tasks/CONTEXT.md` | Item novo na tabela |
-| `.devSpecs/tasks/INFRA-1-nome-dos-containers.md` | Menções ao nome antigo generalizadas |
+| `.devSpecs/tasks/INFRA-1-nome-dos-containers.md` | Menções ao prefixo antigo generalizadas |
 | `.devSpecs/tasks/INFRA-2-vestigios-do-nome.md` | Este arquivo |
 
 ## Critérios de aceite
 
 - `docker compose ps` mostra `lista-mercado` e `lista-mercado-db`; projeto `lista-mercado`.
-- `docker system df`/`docker volume ls`/`docker image ls`/`docker network ls` sem nenhum objeto `testeopencode*`.
+- `docker system df`/`docker volume ls`/`docker image ls`/`docker network ls` sem nenhum objeto com o prefixo antigo.
 - `/health` 200 e dados preservados (5 famílias, 6 usuários, 15 itens, 5 compras, 21 `purchase_items`).
-- `git grep -i opencode` vazio no conteúdo atual (exceto, se inevitável, nome da pasta citado como caminho local).
+- Varredura pelo prefixo antigo vazia no conteúdo atual (incluindo arquivos novos, com `git grep --untracked`).
 - Recursos de outros projetos intactos.
 
 ## Testes / validação
@@ -75,7 +75,7 @@ Eliminar o nome derivado da pasta (`teste opencode` → `testeopencode`) dos obj
 - `docker volume inspect` do volume novo; contagens via `psql`.
 - `curl http://localhost:3001/health` e `GET /login`.
 - `npm test` no container novo.
-- Varredura `git grep -n -i "opencode\|teste"` e `docker ps -a`, `docker volume ls`, `docker image ls`, `docker network ls`.
+- Varredura `git grep --untracked -n -i` pelo prefixo antigo e `docker ps -a`, `docker volume ls`, `docker image ls`, `docker network ls`.
 
 ## Riscos
 
@@ -95,5 +95,6 @@ Eliminar o nome derivado da pasta (`teste opencode` → `testeopencode`) dos obj
 | 2026-12-08 | Cópia do volume para `lista-mercado_pgdata` (23 entradas) e volume recriado via `docker compose create` para receber labels do Compose | `docker volume inspect` com labels `com.docker.compose.project=lista-mercado` |
 | 2026-12-08 | `name: lista-mercado` + `volumes.pgdata.name`; `up -d --build` criou imagem `lista-mercado-app` e rede `lista-mercado_default` | `docker compose ps`; `up` sem aviso de volume externo |
 | 2026-12-08 | Banco e app validados no volume novo | 5 famílias, 6 usuários, 15 itens, 5 compras, 21 `purchase_items`; `/health` 200; `/login` 200; `npm test` 43/43 |
-| 2026-12-08 | Remoção dos objetos antigos e do volume anônimo órfão | 9,0 MB de volume e 0,9 MB de cache liberados; `docker volume ls`/`image ls`/`network ls` sem prefixo antigo |
-| 2026-12-08 | Docs reescritas sem o prefixo antigo | `git grep -i opencode` sem resultados no conteúdo atual |
+| 2026-12-08 | Remoção dos objetos antigos e do volume anônimo órfão | 9,0 MB de volume e 0,9 MB de cache liberados; `docker volume ls`/`image ls`/`network ls` sem o prefixo antigo |
+| 2026-12-08 | Docs reescritas e varredura final incluindo arquivos novos (`--untracked`); este arquivo ainda citava o prefixo e foi corrigido | Varredura final sem resultados no repositório |
+| 2026-12-08 | Pasta no disco renomeada para `lista-mercado`; sessão migrada; containers recriados para o bind mount novo | Bind em `C:\Users\abili\Desktop\lista-mercado`; `/health` 200; contagens idênticas; volume anônimo antigo podado (4,5 MB) |
