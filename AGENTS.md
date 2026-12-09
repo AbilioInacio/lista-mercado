@@ -99,10 +99,10 @@ Portas: app em **3001** no host (3000 já ocupada), Postgres em **5434** no host
 - Branch principal: `main`. No MVP, trabalhar direto nela; features maiores podem usar branch curta.
 - Identidade local do repositório: `Abílio Inácio <181597487+AbilioInacio@users.noreply.github.com>`.
 - Conventional Commits em PT-BR, imperativo: `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`.
-- Um commit por entrega validada, sempre **depois** de atualizar `CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`, o arquivo da tarefa, `.devSpecs/status.md` e `.devSpecs/history.md`.
-- **Ao concluir cada bloco de tarefas (M0, M1, M2...), fazer um commit** com a mensagem `feat:`/`chore:` correspondente à fase.
+- Um commit por entrega validada, sempre **depois** de atualizar `CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`, o arquivo da tarefa, `.devSpecs/status.md` e `.devSpecs/history.md`, e **somente após autorização explícita do usuário**.
+- **Ao concluir cada bloco de tarefas (M0, M1, M2...), propor um commit** com a mensagem `feat:`/`chore:` correspondente à fase; o commit só é criado depois que o usuário autorizar.
 - Nunca commitar `.env`, `node_modules/` ou dumps de banco.
-- Antes de commitar: `git status` e `git diff --staged`.
+- **Nenhum commit sem autorização:** antes de commitar, executar `git status` e `git diff --staged`, apresentar os dois e a mensagem proposta ao usuário, e aguardar uma resposta explícita de autorização.
 - Push só quando o usuário pedir; **nunca** `force-push` na `main`.
 
 ## 10. Estratégia de arquivos e planejamento

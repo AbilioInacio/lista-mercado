@@ -124,6 +124,7 @@ Plano aprovado em 2026-12-09 a partir de inspeção real da lista, do carrinho, 
 | Layout EJS         | Composição por `partials/head` + `nav` + `footer`, sem biblioteca   |
 | Portas do host     | App `3001` (3000 ocupada), Postgres `5434` (5433 ocupada)           |
 | Migrations no boot | Sim em dev (`RUN_MIGRATIONS=true`), configurável                    |
+| Commits            | Só com autorização explícita; mostrar `git status`, `git diff --staged` e a mensagem proposta antes |
 
 ## Validações do M3
 

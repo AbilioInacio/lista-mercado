@@ -21,6 +21,21 @@
 
 ---
 
+## 2026-12-09 — GOV-1 — Commits passam a exigir autorização
+
+- **Tipo:** docs
+- **O que mudou:**
+  - `AGENTS.md` (seção 9) passou a exigir **autorização explícita do usuário antes de qualquer commit**;
+  - ao concluir um bloco, o agente deve **propor** o commit, mostrar `git status`, `git diff --staged` e a mensagem, e aguardar o “sim”;
+  - `HANDOFF.md` registra a decisão na tabela de decisões.
+- **Por quê:** solicitação do usuário em 2026-12-09 para que nenhum commit seja criado sem autorização.
+- **Arquivos principais:** `AGENTS.md`, `HANDOFF.md`, `.devSpecs/history.md`.
+- **Validação:** regra revisada no texto; nenhum código de aplicação alterado.
+- **Problemas e solução:** nenhum.
+- **Commit:** `docs: exige autorização antes de commits` (a criar somente após autorização)
+
+---
+
 ## 2026-12-09 — M14–M17 — Planejamento do redesign e melhorias de UX
 
 - **Tipo:** docs
