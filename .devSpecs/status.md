@@ -1,20 +1,20 @@
 # STATUS — tarefa em andamento
 
-> Última atualização: 2026-12-08
+> Última atualização: 2026-12-09
 > Regra: apenas **uma** tarefa em andamento. Ao concluir, aponte para a próxima.
 
 ## Tarefa atual
 
 | Campo | Valor |
 | --- | --- |
-| ID | — |
-| Nome | Nenhuma tarefa em andamento |
-| Arquivo | — |
-| Status | ✅ INFRA-2 concluída; MVP fechado |
-| Progresso | INFRA-2 8/8 |
-| Subtarefa atual | — |
+| ID | M14 |
+| Nome | Design system 2.0 e navegação |
+| Arquivo | [tasks/M14-design-system-e-navegacao.md](tasks/M14-design-system-e-navegacao.md) |
+| Status | 🔄 Em andamento (plano aprovado; implementação não iniciada) |
+| Progresso | 0/5 |
+| Subtarefa atual | M14-1 — Auditoria formal e inventário |
 | Bloqueios | Nenhum |
-| Próximo passo | Definição de novas fases, se houver |
+| Próximo passo | Executar a M14-1 e registrar os achados no arquivo da tarefa |
 
 ## Checklist rápido
 
@@ -41,20 +41,27 @@
 - [x] M13-5 — Testes, validação, documentação e commit
 - [x] M8-1 … M8-6 — Meu carrinho
 - [x] M9-1 … M9-5 — Comparação
+- [ ] M14-1 — Auditoria formal e inventário (próxima)
+- [ ] M14-2 — Tokens v2
+- [ ] M14-3 — Shell e navegação
+- [ ] M14-4 — Componentes e layout
+- [ ] M14-5 — Limpeza, validação, docs e commit
 
 ## Fila
 
 | Ordem | ID | Tarefa | Arquivo | Status |
 | --- | --- | --- | --- | --- |
-| 1 | M10 | Carrinho rápido e compacto | [tasks/M10-carrinho-rapido.md](tasks/M10-carrinho-rapido.md) | ✅ Concluído |
-| 2 | M11 | Calculadora simples de comparação (A × B) | [tasks/M11-calculadora-simples.md](tasks/M11-calculadora-simples.md) | ✅ Concluído |
-| 3 | M12 | Preços vistos, mercados, marca e embalagem | [tasks/M12-precos-e-embalagem.md](tasks/M12-precos-e-embalagem.md) | ✅ Concluído |
-| 4 | M13 | Comparação do produto (marca/mercado/embalagem) | [tasks/M13-comparacao-produto.md](tasks/M13-comparacao-produto.md) | ✅ Concluído |
-| 5 | INFRA-1 | Nome dos containers (`lista-mercado`) | [tasks/INFRA-1-nome-dos-containers.md](tasks/INFRA-1-nome-dos-containers.md) | ✅ Concluído |
-| 6 | INFRA-2 | Zerar vestígios do prefixo antigo | [tasks/INFRA-2-vestigios-do-nome.md](tasks/INFRA-2-vestigios-do-nome.md) | ✅ Concluído |
+| 1 | M14 | Design system 2.0 e navegação | [tasks/M14-design-system-e-navegacao.md](tasks/M14-design-system-e-navegacao.md) | 🔄 Em andamento |
+| 2 | M15 | Lista de compras e carrinho | [tasks/M15-lista-e-carrinho.md](tasks/M15-lista-e-carrinho.md) | ⬜ Pendente |
+| 3 | M16 | Preços, comparação e histórico | [tasks/M16-precos-comparacao-historico.md](tasks/M16-precos-comparacao-historico.md) | ⬜ Pendente |
+| 4 | M17 | Conta, família, estados e validação | [tasks/M17-conta-estados-e-validacao.md](tasks/M17-conta-estados-e-validacao.md) | ⬜ Pendente |
+
+> As fases M8–M13 e as INFRA-1/INFRA-2 estão concluídas e continuam indexadas no [TAREFAS.md](../TAREFAS.md).
 
 ## Observações
 
+- 2026-12-09: redesign e melhorias de UX planejados em **M14–M17**, a partir de inspeção do app com a conta demo (lista, carrinho, histórico e preços, temas claro e escuro). Nenhum código foi alterado nesta etapa.
+- A M14 começa pela auditoria formal; as fases seguintes podem ter detalhes ajustados após os achados da M14-1, sempre com registro no arquivo da tarefa.
 - A estratégia de arquivos foi formalizada no `AGENTS.md` (DOC-3): todo novo planejamento de fase/feature vira um arquivo em `tasks/` antes da implementação.
 - DOC-4 (2026-12-06): `CONTEXT.md` passou a existir em todas as pastas; o `AGENTS.md` ganhou a pergunta final de alinhamento (§1.4) e a autorização antes de iniciar plano/código (§1.2).
 - O histórico detalhado de alterações fica em [history.md](history.md).

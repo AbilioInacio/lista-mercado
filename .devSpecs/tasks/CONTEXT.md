@@ -15,6 +15,10 @@ Guardar **um arquivo por fase/feature** com o planejamento detalhado e o log de 
 | `M11-calculadora-simples.md` | Duas fichas A × B, cálculo de economia e substituição da UI de 6 linhas |
 | `M12-precos-e-embalagem.md` | Preço sem abrir compra, mercados, marca e embalagem |
 | `M13-comparacao-produto.md` | Visão de decisão por marca × mercado × embalagem × tipo × período |
+| `M14-design-system-e-navegacao.md` | Design system 2.0, shell, navegação e componentes |
+| `M15-lista-e-carrinho.md` | Cadastro rápido, filtros recolhíveis, linha compacta e carrinho com total/ações |
+| `M16-precos-comparacao-historico.md` | Página de preços reordenada, comparação, sparkline e histórico compacto |
+| `M17-conta-estados-e-validacao.md` | Categorias/família sob demanda, auth, glossário, estados e validação final |
 | `INFRA-1-nome-dos-containers.md` | `container_name` `lista-mercado`/`lista-mercado-db` e limpeza restrita ao projeto |
 | `INFRA-2-vestigios-do-nome.md` | `name: lista-mercado`, migração do volume por cópia e remoção dos objetos antigos |
 
@@ -35,4 +39,4 @@ Guardar **um arquivo por fase/feature** com o planejamento detalhado e o log de 
 
 - Não começar a codar antes de o arquivo estar aprovado e apontado no `status.md`.
 - Não duplicar aqui o progresso resumido do `status.md`; o detalhe fica no log de progresso.
-- A tabela “Tarefas detalhadas (M8+)” do `TAREFAS.md` lista só M8/M9; o detalhamento de M10–M13 está na tabela “Detalhamento”.
+- A tabela “Tarefas detalhadas (M8+)” do `TAREFAS.md` lista M8–M17; o detalhamento por subtarefa está na tabela “Detalhamento”.

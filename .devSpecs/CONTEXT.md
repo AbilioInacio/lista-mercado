@@ -11,7 +11,7 @@ Planejamento vivo do projeto: qual tarefa está em andamento, o detalhe de cada 
 | `CONTEXT.md` | Este arquivo |
 | `status.md` | Única fonte da tarefa em andamento: ID, progresso, subtarefa atual, bloqueios e próximo passo |
 | `history.md` | Registro append-only: tipo, o que mudou, por quê, arquivos, validação, problemas/solução e commit |
-| `tasks/` | Um arquivo por fase/feature (M8–M13), com objetivo, escopo, decisões, subtarefas, critérios, riscos e log |
+| `tasks/` | Um arquivo por fase/feature (M8–M17), com objetivo, escopo, decisões, subtarefas, critérios, riscos e log |
 
 ## Regras
 
@@ -30,4 +30,4 @@ Planejamento vivo do projeto: qual tarefa está em andamento, o detalhe de cada 
 
 - Não duplicar em `status.md` o detalhe que pertence ao arquivo da tarefa.
 - Não usar `history.md` como rascunho: cada entrada precisa de validação e commit.
-- A tabela “Tarefas detalhadas (M8+)” do `TAREFAS.md` linka M8–M13; o detalhamento por subtarefa continua na tabela seguinte (“Detalhamento”).
+- A tabela “Tarefas detalhadas (M8+)” do `TAREFAS.md` linka M8–M17; o detalhamento por subtarefa continua na tabela seguinte (“Detalhamento”).

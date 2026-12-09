@@ -21,6 +21,22 @@
 
 ---
 
+## 2026-12-09 — M14–M17 — Planejamento do redesign e melhorias de UX
+
+- **Tipo:** docs
+- **O que mudou:**
+  - criados os arquivos `M14-design-system-e-navegacao.md`, `M15-lista-e-carrinho.md`, `M16-precos-comparacao-historico.md` e `M17-conta-estados-e-validacao.md` em `.devSpecs/tasks/`;
+  - `status.md` passou a apontar a M14 como tarefa atual (0/5, começando pela auditoria);
+  - `TAREFAS.md` ganhou as fases M14–M17, as subtarefas e a linha no histórico;
+  - `HANDOFF.md` e `.devSpecs/CONTEXT.md` atualizados com o novo roadmap.
+- **Por quê:** após inspeção do app com a conta demo (lista, carrinho, histórico e preços nos temas claro e escuro), foi aprovado um plano de redesign e melhorias de UX em quatro fases, sem mudar schema, rotas ou regras de negócio.
+- **Arquivos principais:** `.devSpecs/tasks/M14-design-system-e-navegacao.md`, `.devSpecs/tasks/M15-lista-e-carrinho.md`, `.devSpecs/tasks/M16-precos-comparacao-historico.md`, `.devSpecs/tasks/M17-conta-estados-e-validacao.md`, `.devSpecs/status.md`, `.devSpecs/CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`.
+- **Validação:** arquivos criados e linkados; links relativos revisados; nenhum código de aplicação alterado; `npm test` não executado nesta etapa por não haver mudança de código.
+- **Problemas e solução:** nenhum. As decisões visuais e de navegação registradas são propostas e podem ser confirmadas ou ajustadas na M14-1.
+- **Commit:** `docs: planeja redesign e melhorias de UX (M14–M17)`
+
+---
+
 ## 2026-12-08 — INFRA-2 — Pasta renomeada para `lista-mercado` e correção da varredura
 
 - **Tipo:** chore

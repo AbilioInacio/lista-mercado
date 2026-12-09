@@ -1,6 +1,6 @@
 # TAREFAS — índice de fases e status
 
-Última atualização: 2026-12-08
+Última atualização: 2026-12-09
 
 ## Legenda
 
@@ -34,6 +34,10 @@
 | M11  | Calculadora simples de comparação (A × B)    | ✅     |
 | M12  | Preços vistos, mercados e embalagem          | ✅     |
 | M13  | Comparação do produto (marca/mercado)        | ✅     |
+| M14  | Design system 2.0 e navegação                | 🔄     |
+| M15  | Lista de compras e carrinho                  | ⬜     |
+| M16  | Preços, comparação e histórico               | ⬜     |
+| M17  | Conta, família, estados e validação          | ⬜     |
 
 ## Tarefas detalhadas (M8+)
 
@@ -49,6 +53,10 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M11 | [Calculadora simples A × B](.devSpecs/tasks/M11-calculadora-simples.md) | ✅ Concluído |
 | M12 | [Preços vistos e embalagem](.devSpecs/tasks/M12-precos-e-embalagem.md) | ✅ Concluído |
 | M13 | [Comparação do produto](.devSpecs/tasks/M13-comparacao-produto.md) | ✅ Concluído |
+| M14 | [Design system 2.0 e navegação](.devSpecs/tasks/M14-design-system-e-navegacao.md) | 🔄 Em andamento |
+| M15 | [Lista de compras e carrinho](.devSpecs/tasks/M15-lista-e-carrinho.md) | ⬜ Pendente |
+| M16 | [Preços, comparação e histórico](.devSpecs/tasks/M16-precos-comparacao-historico.md) | ⬜ Pendente |
+| M17 | [Conta, família, estados e validação](.devSpecs/tasks/M17-conta-estados-e-validacao.md) | ⬜ Pendente |
 | INFRA-1 | [Nome dos containers](.devSpecs/tasks/INFRA-1-nome-dos-containers.md) | ✅ Concluído |
 | INFRA-2 | [Zerar vestígios do prefixo antigo](.devSpecs/tasks/INFRA-2-vestigios-do-nome.md) | ✅ Concluído |
 
@@ -140,6 +148,27 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | M13-5 | M13   | Testes, validação, documentação e commit                                  | Agente      | ✅     | 2026-12-06    |
 | INFRA-1 | INFRA | `container_name` `lista-mercado`/`lista-mercado-db` e limpeza de lixo do projeto | Agente | ✅ | 2026-12-08 |
 | INFRA-2 | INFRA | `name: lista-mercado`, volume migrado por cópia e remoção dos objetos antigos | Agente | ✅ | 2026-12-08 |
+| M14-1 | M14   | Auditoria formal, inventário de componentes e confirmação das decisões    | Agente | ⬜ | 2026-12-09 |
+| M14-2 | M14   | Tokens v2: tipografia, espaçamento, raios, elevação e densidade           | Agente | ⬜ | 2026-12-09 |
+| M14-3 | M14   | Shell e navegação: topbar, família, “Comparar” e menu                    | Agente | ⬜ | 2026-12-09 |
+| M14-4 | M14   | Componentes e layout: botões, campos, chips, listas, tabelas e sidebar   | Agente | ⬜ | 2026-12-09 |
+| M14-5 | M14   | Limpeza do CSS, validação, screenshots, docs e commit                    | Agente | ⬜ | 2026-12-09 |
+| M15-1 | M15   | Lista: cadastro rápido e hierarquia do formulário                        | Agente | ⬜ | 2026-12-09 |
+| M15-2 | M15   | Lista: filtros recolhíveis, chips e agrupamento                          | Agente | ⬜ | 2026-12-09 |
+| M15-3 | M15   | Lista: linha compacta, menu de ações e prévia de preço                   | Agente | ⬜ | 2026-12-09 |
+| M15-4 | M15   | Carrinho: informação, total, sidebar/sticky e feedback                   | Agente | ⬜ | 2026-12-09 |
+| M15-5 | M15   | Testes, validação, documentação e commit                                 | Agente | ⬜ | 2026-12-09 |
+| M16-1 | M16   | Preços: ordem das seções e registro recolhível                           | Agente | ⬜ | 2026-12-09 |
+| M16-2 | M16   | Comparação do produto: oferta única, cards e filtros                     | Agente | ⬜ | 2026-12-09 |
+| M16-3 | M16   | Sparkline com 2+ pontos e registros mais escaneáveis                     | Agente | ⬜ | 2026-12-09 |
+| M16-4 | M16   | Histórico: lista compacta e detalhe enxuto                               | Agente | ⬜ | 2026-12-09 |
+| M16-5 | M16   | Calculadora `/comparar`: hierarquia e estados                            | Agente | ⬜ | 2026-12-09 |
+| M16-6 | M16   | Testes, validação, documentação e commit                                 | Agente | ⬜ | 2026-12-09 |
+| M17-1 | M17   | Categorias: edição sob demanda                                           | Agente | ⬜ | 2026-12-09 |
+| M17-2 | M17   | Família: copiar/compartilhar convite e renomear sob demanda              | Agente | ⬜ | 2026-12-09 |
+| M17-3 | M17   | Auth, microcopy e glossário do produto                                   | Agente | ⬜ | 2026-12-09 |
+| M17-4 | M17   | Estados vazios, onboarding e erros                                       | Agente | ⬜ | 2026-12-09 |
+| M17-5 | M17   | Validação final, screenshots, docs e commit                              | Agente | ⬜ | 2026-12-09 |
 
 > **Nota DOC-4 (2026-12-06):** "`CONTEXT.md` em todas as pastas" (DOC-1) passa a valer literalmente: toda pasta versionada tem o arquivo, exceto `.git/` e `node_modules/`. As subpastas de `src/views/`, `src/public/`, `src/db/migrations/`, `docs/m6/` e `skills/` também têm o seu.
 
@@ -197,3 +226,4 @@ O detalhe de cada tarefa fica em `.devSpecs/tasks/` e o progresso ao vivo em `.d
 | 2026-12-06 | M13 concluído (comparação do produto por marca, mercado, embalagem e base) |
 | 2026-12-08 | INFRA-1 concluído (containers `lista-mercado`/`lista-mercado-db` e limpeza só do projeto) |
 | 2026-12-08 | INFRA-2 concluído (projeto/imagem/rede/volume `lista-mercado*` e docs sem o prefixo antigo) |
+| 2026-12-09 | M14–M17 planejados (design system, lista/carrinho, preços/histórico e conta/estados); M14 em andamento |

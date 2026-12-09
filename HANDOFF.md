@@ -1,15 +1,15 @@
 # HANDOFF — estado atual do projeto
 
-Última atualização: 2026-12-08
+Última atualização: 2026-12-09
 
 ## Resumo
 
-App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 a M13 prontos e validados, incluindo **M8 (Meu carrinho)**, **M9 (comparação)**, **M10 (carrinho rápido e compacto)**, **M11 (calculadora A × B)**, **M12 (preços vistos, mercados, marca e embalagem)** e **M13 (comparação do produto)**. O planejamento das fases fica em `.devSpecs/`.
+App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Express + EJS + PostgreSQL + Docker, SQL puro e renderização no servidor. M0 a M13 prontos e validados, incluindo **M8 (Meu carrinho)**, **M9 (comparação)**, **M10 (carrinho rápido e compacto)**, **M11 (calculadora A × B)**, **M12 (preços vistos, mercados, marca e embalagem)** e **M13 (comparação do produto)**. O planejamento das fases fica em `.devSpecs/`. Em 2026-12-09, o redesign e as melhorias de UX foram planejados em **M14–M17**; a M14 (design system e navegação) está em andamento.
 
 ## Estado atual
 
 - **Fases concluídas:** DOC, DOC-2, M0, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, INFRA-1 e INFRA-2.
-- **Fase atual:** nenhuma; o MVP está fechado. Novas fases, se houver, entram em `.devSpecs/tasks/` antes da implementação.
+- **Fase atual:** **M14 (Design system 2.0 e navegação)** — plano aprovado, implementação não iniciada; a primeira subtarefa é a auditoria formal (M14-1). O MVP anterior (M0–M13) está fechado. Novas fases entram em `.devSpecs/tasks/` antes da implementação.
 - **Planejamento (DOC-2):** `.devSpecs/` com `status.md`, `history.md` e `tasks/`; `TAREFAS.md` virou índice das novas fases.
 - **Regras de planejamento (DOC-3):** todo novo planejamento de fase/feature vira um arquivo em `.devSpecs/tasks/` antes da implementação, com `status.md` e `history.md`; formalizado no `AGENTS.md` (seção 10).
 - **Regras de documentação (DOC-4):** toda pasta versionada tem `CONTEXT.md` (exceto `.git/` e `node_modules/`); antes de alterar plano ou código o agente pergunta se pode iniciar, e após o alinhamento faz uma pergunta final sobre algo mais a informar.
@@ -40,6 +40,22 @@ App de lista de compras compartilhada por família. MVP web/PWA com Node.js + Ex
 - **Calculadora (M11):** `/comparar` tem duas fichas (preço, medida por unidade, unidade e quantos) e calcula **100% no navegador** por R$/kg, R$/L, R$/m ou R$/un, com diferença, economia no mesmo tamanho e destaque ao vivo do cartão mais barato (borda + selo “Mais barato”). `m`/`cm` entraram nas unidades (migration 005); o backend é GET-only, sem POST, sem cálculo e sem persistência. Pré-preenche a ficha A por `?item=`/link do carrinho e mantém o painel de histórico do item.
 - **Preços e embalagem (M12):** `stores` reutilizáveis, `price_observations` para preço visto/pago sem abrir compra e view `item_price_history` unindo compras + observações. `items.name` é o produto (nome-base), com `brand` e embalagem (`is_package`, `package_quantity`, `package_unit`); o carrinho/histórico mostram `2 × 800 g` e o custo normalizado por kg/L/m/un. `/itens/:id/precos` ganhou o formulário de registro e `GET /itens/sugestoes` alimenta o autocomplete; `/comparar` aceita `count` e o link do carrinho usa conteúdo + quantidade.
 - **Comparação do produto (M13):** `/itens/:id/precos` mostra “Comparar marcas e mercados” com filtros de marca, mercado, tipo e período e ordenação por menor preço/recente/marca/mercado. As variantes do mesmo `product_name` são agrupadas por base (kg/L/m/un); cada seção tem uma melhor oferta destacada com selo textual. Bases diferentes não são cruzadas e a tabela rola horizontalmente no mobile.
+
+## Redesign e UX (M14–M17)
+
+Plano aprovado em 2026-12-09 a partir de inspeção real da lista, do carrinho, do histórico e da página de preços (temas claro e escuro). A base é incremental: **sem schema, rotas ou regras de negócio novas**.
+
+| Fase | Objetivo | Status |
+| --- | --- | --- |
+| M14 | Design system 2.0, shell e navegação | 🔄 Em andamento (auditoria pendente) |
+| M15 | Lista de compras e carrinho | ⬜ Pendente |
+| M16 | Preços, comparação e histórico | ⬜ Pendente |
+| M17 | Conta, família, estados e validação final | ⬜ Pendente |
+
+- **M14:** tokens v2, topbar/navegação (incluindo “Comparar”), componentes, layout com sidebar e limpeza do CSS.
+- **M15:** cadastro rápido, filtros recolhíveis, linha de item compacta, carrinho com total antes das ações e sidebar/sticky.
+- **M16:** página de preços reordenada, registro recolhível, sparkline só com 2+ pontos, comparação em cards no mobile e histórico compacto.
+- **M17:** categorias/família sob demanda, copiar convite, auth, glossário, estados e validação final.
 
 ## O que foi feito
 
@@ -375,8 +391,10 @@ INFRA-2 validado (2026-12-08):
 
 ## Próximo passo
 
-O MVP está fechado (M0–M13). Próximas fases, se houver, devem ser planejadas em `.devSpecs/tasks/` antes da implementação. Candidatos naturais: exportação/relatórios, histórico de preço por período com gráficos, listas recorrentes ou melhorias de acessibilidade/offline.
+O redesign/UX 2.0 está planejado em **M14–M17**. A tarefa atual é a **M14 (Design system 2.0 e navegação)**, que começa pela auditoria formal (M14-1); nenhuma alteração de código foi feita ainda.
 
+- Ordem de execução: **M14 → M15 → M16 → M17**, uma fase por vez, com commit ao final de cada uma.
+- A auditoria da M14-1 pode ajustar detalhes das fases seguintes; mudanças de escopo exigem aprovação e registro no arquivo da tarefa.
 - Para evoluir: atualizar a tarefa em `.devSpecs/tasks/`, o `status.md` e o `history.md` a cada entrega.
 - A documentação viva (`CONTEXT.md`, `TAREFAS.md`, `HANDOFF.md`, `.devSpecs/`) deve ser atualizada a cada entrega.
 - A skill de redesign fica em `skills/frontend-mobile-first/`; a paleta em `references/palette.md`.
@@ -428,6 +446,7 @@ curl http://localhost:3001/health
 - `.devSpecs/status.md` — tarefa em andamento e progresso.
 - `.devSpecs/history.md` — histórico append-only de alterações.
 - `.devSpecs/tasks/M8-meu-carrinho.md` … `.devSpecs/tasks/M13-comparacao-produto.md` — especificações das fases recentes.
+- `.devSpecs/tasks/M14-design-system-e-navegacao.md` … `.devSpecs/tasks/M17-conta-estados-e-validacao.md` — planejamento do redesign e das melhorias de UX.
 - `.devSpecs/tasks/INFRA-1-nome-dos-containers.md` — rename dos containers e limpeza restrita ao projeto.
 - `src/db/migrations/001_init.sql` — schema completo; `003_cart.sql` — loja padrão/unitário; `004_cart_units.sql` — unidade por compra; `005_length_units.sql` — `m`/`cm`; `006_prices_stores.sql` — mercados, produto/marca/embalagem, observações e view unificada.
 - `src/app.js` — ordem dos middlewares e rotas.
